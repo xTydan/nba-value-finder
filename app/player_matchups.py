@@ -424,6 +424,9 @@ def enrich_player_matchups(
                 "out_games": n_out, "active_games": n_active,
                 "raw_delta": round(raw_delta, 2),
                 "shrunk_delta": round(shrunk_delta, 2),
+                "minutes_with_active": _number(split, "minutes_with_active"),
+                "minutes_with_out": _number(split, "minutes_with_out"),
+                "per_minute_delta_pct": _number(split, "per_minute_delta_pct"),
                 "confidence": "limited" if min(n_out, n_active) < 5 else "moderate",
                 "source": "ESPN current injury report + SportsDataverse historical official injury reports",
             })
