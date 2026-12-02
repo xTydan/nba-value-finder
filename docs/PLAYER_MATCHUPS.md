@@ -8,7 +8,8 @@ The pre-game player context is split into separate, inspectable signals:
 2. **Direct defender matchup** — when NBA Stats `LeagueSeasonMatchups` returns a historical pairing for this exact offensive player against a defender on the upcoming opponent, the highest-minute pairing is shown as a historical direct matchup.
 3. **Likely defenders** — if no direct pairing exists, the app lists the opponent defenders who historically spent the most matchup minutes against players in the same broad role group (Guard, Forward or Center). This is a candidate list, not a projected starting lineup or guaranteed assignment. Candidates are limited to defenders who historically guarded at least three current teammates from the same broad role group for a combined 60+ matchup minutes.
 4. **Confirmed teammate absences** — only current ESPN statuses explicitly marked Out/Inactive are eligible. The player must also have a historical OUT-versus-active split from official-report-derived SportsDataverse injury data. Questionable, Doubtful, Day-To-Day, unknown, and missing report entries do not receive an absence adjustment.
-5. **Adjusted reference** — starts from the player's L10 mean, applies a shrunk and capped position-defense adjustment (maximum ±8%), then a shrunk historical confirmed-absence delta (capped to ±15% of the baseline). It is displayed beside the original L10 mean and offered line.
+5. **Rest and schedule density** — days since the player's and both teams' previous games, back-to-back flags, and games in the prior seven days are displayed as context only; no unsupported fatigue coefficient is applied.
+6. **Adjusted reference** — starts from the player's L10 mean, applies a shrunk and capped position-defense adjustment (maximum ±8%), then a shrunk historical confirmed-absence delta (capped to ±15% of the baseline). It is displayed beside the original L10 mean and offered line.
 
 ## Important limits
 
