@@ -121,7 +121,8 @@ def test_unknown_or_non_out_injury_does_not_change_reference():
     assert any(x["status"] == "Questionable" and not x["confirmed_out"] for x in context["team_injuries"])
     assert context["target_injury"]["status"] == "Out"
     assert context["target_injury"]["confirmed_out"] is True
-    assert context["adjusted_reference"] == 20
+    assert context["adjusted_reference"] is None
+    assert "OUT" in context["reference_note"]
 
 
 
