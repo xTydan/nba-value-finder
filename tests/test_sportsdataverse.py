@@ -157,7 +157,7 @@ def test_lineup_splits_ignore_teammates_below_fifteen_minutes():
         target_rows.append({
             "player_id": "target", "player_name": "Target Player",
             "game_id": game, "team_id": "10", "game_date": f"2026-11-{i + 1:02d}",
-            "min": "34", "pts": "20", "reb": "5", "ast": "4",
+            "min": "34", "pts": "10" if i < 2 else "20", "reb": "5", "ast": "4",
         })
         teammates = []
         if i < 2:
