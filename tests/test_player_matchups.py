@@ -246,7 +246,14 @@ def test_board_schema_uses_top_level_l10_average_for_reference():
         "player_id": "10", "player": "Target", "market": "player_points",
         "line": 19.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
         "average_l10": 20.4, "average_minutes_l10": 32.5,
-        "recent_values": [22, 18, 21, 20, 19, 20, 22, 17, 24, 21],
+        "recent_values": [22, 20, 21, 18, 19, 20, 22, 17, 24, 21],
+        "recent_games": [
+            {"value": 18, "home_away": "home"},
+            {"value": 19, "home_away": "home"},
+            {"value": 22, "home_away": "away"},
+            {"value": 20, "home_away": "away"},
+            {"value": 21, "home_away": "away"},
+        ],
         "best_side": "over",
     }
     enriched, _ = enrich_player_matchups(
@@ -256,3 +263,9 @@ def test_board_schema_uses_top_level_l10_average_for_reference():
     assert context["baseline_l10"] == 20.4
     assert context["adjusted_reference"] == 20.4
     assert context["reference_side"] == "Over"
+    assert context["recent_form"]["average_l5"] == 20
+    assert context["recent_form"]["delta_l5_vs_l10"] == -0.4
+    assert context["recent_form"]["average_minutes_l10"] == 32.5
+    assert context["venue_split"]["target_venue"] == "away"
+    assert context["venue_split"]["away_average"] == 21
+    assert context["venue_split"]["target_venue_average"] == 21
