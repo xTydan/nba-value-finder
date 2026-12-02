@@ -15,6 +15,10 @@ def _board():
         "away_team": "Away",
         "commence_time": "2026-11-24T00:00:00Z",
         "sample_size": 10,
+        "player_matchup": {
+            "available": True, "adjusted_reference": 15.2,
+            "reference_side": "Over", "position_defense_delta_pct": 5.0,
+        },
         "over_hits": 9,
         "under_hits": 1,
         "over_quotes": [{"odds": 1.90, "bookmaker": "Book A"}, {"odds": 1.55, "bookmaker": "Book B"}],
@@ -39,6 +43,9 @@ def test_captures_before_first_tipoff_when_valid_picks_exist(tmp_path, monkeypat
     assert result["capture_day"] == "2026-11-24"
     saved = json.loads((tmp_path / "data" / "pick_history.json").read_text())
     assert len(saved["days"]["2026-11-24"]["picks"]) == 1
+    archived = saved["days"]["2026-11-24"]["picks"][0]
+    assert archived["player_matchup"]["adjusted_reference"] == 15.2
+    assert archived["matchup_context_version"] == 1
 
 
 
@@ -305,6 +312,8 @@ def test_separate_all_archive_captures_each_eligible_side_from_nov_25(tmp_path, 
     assert {pick["side"] for pick in all_picks} == {"OVER", "UNDER"}
     assert len(all_picks) == 2
     assert {pick["bookmaker"] for pick in all_picks} == {"Book A", "Book Under"}
+    assert all(pick["player_matchup"]["reference_side"] == "Over" for pick in all_picks)
+    assert all(pick["matchup_context_version"] == 1 for pick in all_picks)
 
 
 def test_all_archive_is_settled_by_same_official_finalized_game_check(tmp_path, monkeypatch):
