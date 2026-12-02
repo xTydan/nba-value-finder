@@ -24,7 +24,7 @@ from app.matchup_context import TEAM_ALIASES
 
 BASE_URL = "https://stats.nba.com/stats/leagueseasonmatchups"
 TIMEOUT = 25.0
-CACHE_TTL_SECONDS = 12 * 60 * 60
+CACHE_TTL_SECONDS = 24 * 60 * 60
 DATA_CACHE_DIR = Path(os.getenv("NBA_DATA_CACHE_DIR", "data_cache"))
 _CACHE: dict[tuple[str, str], tuple[float, list[dict[str, Any]]]] = {}
 POSITION_GROUPS = {
