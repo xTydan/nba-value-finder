@@ -5,8 +5,8 @@
 The pre-game player context is split into separate, inspectable signals:
 
 1. **Opponent production allowed by position group** — the target player's current ESPN roster position is grouped into Guard, Forward or Center. Historical opponent box scores are grouped by team-game and position. At least five complete team games are required. The displayed value is production allowed to that group, not a claim that the opponent is weak against every player at that position.
-2. **Direct defender matchup** — when NBA Stats `BoxScoreMatchupsV3 game-level matchup release` returns a historical pairing for this exact offensive player against a defender on the upcoming opponent, the highest-minute pairing is shown as a historical direct matchup.
-3. **Likely defenders** — if no direct pairing exists, the app lists the opponent defenders who historically spent the most matchup minutes against players in the same broad role group (Guard, Forward or Center). This is a candidate list, not a projected starting lineup or guaranteed assignment. Candidates are limited to defenders who historically guarded at least three current teammates from the same broad role group for a combined 60+ matchup minutes. Since season-level NBA matchup rows do not include the team for each historical game, players with multi-team or roster/log team mismatches are excluded rather than attributing old-team matchups to a new team.
+2. **Direct defender matchup** — when the current-season SportsDataverse `nba_stats_game_matchups` release contains a historical pairing for this exact offensive player against a defender on the upcoming opponent, the highest-minute pairing is shown as a historical direct matchup.
+3. **Likely defenders** — if no direct pairing exists, the app lists the opponent defenders who historically spent the most matchup minutes against players in the same broad role group (Guard, Forward or Center). This is a candidate list, not a projected starting lineup or guaranteed assignment. Candidates are limited to defenders who historically guarded at least three current teammates from the same broad role group for a combined 60+ matchup minutes. The source is game-level: the offensive and defensive team IDs are retained for each actual game, so historical trade assignments are attributed to the team that played that game.
 4. **Confirmed teammate absences** — only current ESPN statuses explicitly marked Out/Inactive are eligible. The player must also have a historical OUT-versus-active split from official-report-derived SportsDataverse injury data. Questionable, Doubtful, Day-To-Day, unknown, and missing report entries do not receive an absence adjustment.
 5. **Recent form and venue split** — the L5 average versus L10, average L10 minutes, and home/away averages from the recent sample are displayed separately; home/away splits are descriptive and are not given a numeric multiplier.
 6. **Rest and schedule density** — days since the player's and both teams' previous games, back-to-back flags, and games in the prior seven days are displayed as context only; no unsupported fatigue coefficient is applied.
@@ -21,23 +21,23 @@ The pre-game player context is split into separate, inspectable signals:
 ## Important limits
 
 - The reference estimate is **not a calibrated probability**, a betting recommendation, or a replacement for the market. The existing ranking and pick-history settlement logic are not changed by this feature.
-- Direct NBA matchup tracking is historical season-to-date data. It does not reveal the coach's intended assignment for tonight.
+- Direct NBA matchup tracking is historical season-to-date data. It does not reveal the coach's intended assignment for tonight. For that reason, direct defender history is shown as context but is not converted into a numerical projection adjustment.
 - Position groups are coarse. A modern NBA defense switches, doubles, zones up and changes assignments by lineup, screen coverage and game situation.
 - Position-based allowed production can be distorted by lineup composition, pace, minutes, opponent quality, injuries and small samples. It is displayed with its sample size and is not treated as an isolated causal effect.
 - Historical OUT/ACTIVE splits are observational. The same games can differ in pace, opponents, game script and other absences. Shrinkage reduces small-sample influence but cannot remove confounding.
 - Missing fields stay unavailable. No missing player position, injury designation, defender assignment or stat is imputed as a favorable value.
-- If NBA Stats blocks or rate-limits the endpoint, the board still builds. Position and injury context can still appear where the underlying sources support it; direct defender data remains unavailable.
+- If the SportsDataverse matchup release is temporarily unavailable, the board still builds. Position and injury context can still appear where the underlying sources support them; only direct/likely defender context is unavailable.
 
 ## Data sources and definitions
 
-- [NBA Stats `BoxScoreMatchupsV3 game-level matchup release`](https://github.com/swar/nba_api/blob/master/docs/nba_api/stats/endpoints/leagueseasonmatchups.md): offensive player, defensive player, matchup minutes, matchup points, field-goal attempts/makes, assists, turnovers and blocks.
+- [SportsDataverse game-level matchup dataset](https://hoopr.sportsdataverse.org/reference/load_nba_stats_game_matchups.html), built from official NBA `BoxScoreMatchupsV3` captures: offensive/defensive player and team IDs, matchup minutes, points, assists, turnovers, blocks and shooting.
 - [NBA.com Stats glossary](https://www.nba.com/stats/help/glossary): defensive matchup percentage, defended field-goal percentage, player points difference, rebound chances and other tracking definitions.
 - [ESPN public NBA endpoints](https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard): current roster positions, current injury report and official event box scores.
 - [SportsDataverse NBA datasets](https://github.com/sportsdataverse/sportsdataverse-data): current-season player game logs and historical official-report-derived injury designations.
 
 ## Validation policy
 
-The engine requires deterministic player IDs for direct pairings, exact team resolution for the opponent, pre-game game-log cutoffs for position context, and explicit Out/Inactive status for injury adjustments. The test suite covers parser normalization, position grouping, direct defender joins, shrinkage, and exclusion of Questionable statuses.
+The engine requires a normalized full-name crosswalk between ESPN props and NBA Stats player IDs, exact game-level team IDs for defender attribution, exact team resolution for the opponent, pre-game game-log cutoffs for position context, and explicit Out/Inactive status for injury adjustments. The test suite covers game-level aggregation, current-opponent filtering, trade-safe team attribution, direct defender joins, shrinkage, and exclusion of Questionable statuses.
 
 The next step before using the adjusted reference as a probability model is historical walk-forward backtesting with archived pre-game inputs, calibration (Brier score/log loss), and comparison against a no-context baseline. Until then, the reference is explanatory context only.
 
@@ -52,3 +52,10 @@ Source documentation: https://hoopr.sportsdataverse.org/reference/load_nba_stats
 Dataset release: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_matchups
 
 A defender shown in the card is a historical observed matchup, not a forecast of the defender who will guard the player next game. Current likely defenders are inferred only from repeated matchup history against multiple current teammates and remain labelled as candidates.
+
+
+### Why direct defender history is not a projection multiplier
+
+The NBA's matchup tracking reports who actually defended whom and the outcomes while that pairing was on court; it does not identify the next game's intended assignment. A recent 2026 preprint on role similarity and teammate minutes found a small within-game association with minutes allocation, but did not find a statistically detectable reduction in retrospective minute-forecast error from that similarity feature. The app therefore keeps defender history descriptive and does not add a made-up universal points/assists/rebounds multiplier. The adjusted reference uses only the independently measured position-defense, pace and confirmed-absence adjustments described above.
+
+Research: [Who Fills the Gap? Role Similarity and Teammates' Minutes When NBA Players Are Ruled Out](https://arxiv.org/abs/2611.34688).
