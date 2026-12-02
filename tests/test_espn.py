@@ -68,3 +68,14 @@ def test_boxscore_fetch_skips_non_final_events(monkeypatch):
     assert logs == []
     assert calls == []
     assert meta["finalized_events_checked"] == 0
+
+
+
+def test_roster_slug_aliases_keep_canonical_team_abbreviations():
+    from app.espn import ESPN_TEAM_SLUGS
+
+    assert ESPN_TEAM_SLUGS["GSW"] == "gs"
+    assert ESPN_TEAM_SLUGS["NOP"] == "no"
+    assert ESPN_TEAM_SLUGS["NYK"] == "ny"
+    assert ESPN_TEAM_SLUGS["SAS"] == "sa"
+    assert ESPN_TEAM_SLUGS["UTA"] == "utah"
