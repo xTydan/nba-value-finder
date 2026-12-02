@@ -150,13 +150,15 @@ def _player_latest_team(offers: list[dict[str, Any]], logs: list[dict[str, Any]]
     return found
 
 
-def _safe_float(value: Any) -> float:
+def _optional_float(value: Any) -> float | None:
+    """Parse a provider number without converting missing data into a false zero."""
     try:
         if value in (None, "", "N/A"):
-            return 0.0
-        return float(value)
+            return None
+        parsed = float(value)
+        return parsed if parsed == parsed and abs(parsed) != float("inf") else None
     except (TypeError, ValueError):
-        return 0.0
+        return None
 
 
 def _aggregate_game_matchup_rows(
@@ -189,6 +191,8 @@ def _aggregate_game_matchup_rows(
             ).strip() or str(raw.get("def_name_i") or ""),
             "def_team_id": def_team_id,
             "_games": set(),
+            "_last_game_date": None,
+            "_missing": set(),
             "_minutes": 0.0,
             "_points": 0.0,
             "_assists": 0.0,
@@ -202,22 +206,38 @@ def _aggregate_game_matchup_rows(
         game_id = str(raw.get("game_id") or "").strip()
         if game_id:
             item["_games"].add(game_id)
-        seconds = raw.get("matchup_minutes_sort")
-        if seconds in (None, ""):
+        game_date = str(raw.get("game_date") or "").strip()[:10]
+        if game_date and (item["_last_game_date"] is None or game_date > item["_last_game_date"]):
+            item["_last_game_date"] = game_date
+        seconds = _optional_float(raw.get("matchup_minutes_sort"))
+        if seconds is None:
             raw_minutes = str(raw.get("matchup_minutes") or "")
             if ":" in raw_minutes:
                 mm, ss = raw_minutes.split(":", 1)
-                seconds = _safe_float(mm) * 60 + _safe_float(ss)
+                parsed_mm, parsed_ss = _optional_float(mm), _optional_float(ss)
+                seconds = parsed_mm * 60 + parsed_ss if parsed_mm is not None and parsed_ss is not None else None
             else:
-                seconds = _safe_float(raw_minutes) * 60
-        item["_minutes"] += _safe_float(seconds) / 60.0
-        item["_points"] += _safe_float(raw.get("player_points"))
-        item["_assists"] += _safe_float(raw.get("matchup_assists"))
-        item["_turnovers"] += _safe_float(raw.get("matchup_turnovers"))
-        item["_blocks"] += _safe_float(raw.get("matchup_blocks"))
-        item["_fgm"] += _safe_float(raw.get("matchup_field_goals_made"))
-        item["_fga"] += _safe_float(raw.get("matchup_field_goals_attempted"))
-        item["_fg3m"] += _safe_float(raw.get("matchup_three_pointers_made"))
+                parsed_minutes = _optional_float(raw_minutes)
+                seconds = parsed_minutes * 60 if parsed_minutes is not None else None
+        if seconds is None:
+            item["_missing"].add("minutes")
+        else:
+            item["_minutes"] += seconds / 60.0
+        for field, metric in (
+            ("player_points", "points"),
+            ("matchup_assists", "assists"),
+            ("matchup_turnovers", "turnovers"),
+            ("matchup_blocks", "blocks"),
+            ("matchup_field_goals_made", "fgm"),
+            ("matchup_field_goals_attempted", "fga"),
+            ("matchup_three_pointers_made", "fg3m"),
+            ("matchup_three_pointers_attempted", "fg3a"),
+        ):
+            value = _optional_float(raw.get(field))
+            if value is None:
+                item["_missing"].add(metric)
+            else:
+                item[f"_{metric}"] += value
 
     output = []
     for item in grouped.values():
@@ -229,14 +249,16 @@ def _aggregate_game_matchup_rows(
             "def_player_name": item["def_player_name"],
             "def_team_id": item["def_team_id"],
             "gp": len(item["_games"]),
-            "matchup_min": round(item["_minutes"], 2),
-            "player_pts": round(item["_points"], 2),
-            "matchup_ast": round(item["_assists"], 2),
-            "matchup_tov": round(item["_turnovers"], 2),
-            "matchup_blk": round(item["_blocks"], 2),
-            "matchup_fg_pct": round(item["_fgm"] / item["_fga"], 4) if item["_fga"] else None,
-            "matchup_fg3m": round(item["_fg3m"], 2),
-            "matchup_fg3a": round(item["_fg3a"], 2),
+            "last_game_date": item["_last_game_date"],
+            "matchup_min": round(item["_minutes"], 2) if "minutes" not in item["_missing"] else None,
+            "player_pts": round(item["_points"], 2) if "points" not in item["_missing"] else None,
+            "matchup_ast": round(item["_assists"], 2) if "assists" not in item["_missing"] else None,
+            "matchup_tov": round(item["_turnovers"], 2) if "turnovers" not in item["_missing"] else None,
+            "matchup_blk": round(item["_blocks"], 2) if "blocks" not in item["_missing"] else None,
+            "matchup_fg_pct": round(item["_fgm"] / item["_fga"], 4)
+                if "fgm" not in item["_missing"] and "fga" not in item["_missing"] and item["_fga"] else None,
+            "matchup_fg3m": round(item["_fg3m"], 2) if "fg3m" not in item["_missing"] else None,
+            "matchup_fg3a": round(item["_fg3a"], 2) if "fg3a" not in item["_missing"] else None,
         })
     return output
 
@@ -314,7 +336,19 @@ def fetch_defensive_matchups(
             import pyarrow.parquet as parquet
 
             table = parquet.read_table(io.BytesIO(response.content))
-            all_rows = _aggregate_game_matchup_rows(table.to_pylist())
+            # The matchup release is keyed by game_id; join the authoritative
+            # US/Eastern game date from the same-season player game-log feed.
+            game_dates: dict[str, str] = {}
+            for log in logs:
+                game_id = str(log.get("game_id") or "").strip()
+                game_date = str(log.get("game_date") or "").strip()[:10]
+                if game_id and game_date and game_date > game_dates.get(game_id, ""):
+                    game_dates[game_id] = game_date
+            source_rows = table.to_pylist()
+            for source_row in source_rows:
+                if not source_row.get("game_date"):
+                    source_row["game_date"] = game_dates.get(str(source_row.get("game_id") or "").strip())
+            all_rows = _aggregate_game_matchup_rows(source_rows)
             if not all_rows:
                 failures.append("SportsDataverse game matchups: release contained no usable regular-season rows")
             else:
@@ -548,7 +582,7 @@ def enrich_player_matchups(
             },
             "position_sample_games": 0, "position_allowed": None,
             "league_position_average": None, "position_defense_delta_pct": None,
-            "likely_defenders": [], "direct_matchup": None,
+            "likely_defenders": [], "direct_matchup": None, "direct_matchups": [],
             "injury_adjustment": None, "pace_adjustment_pct": None,
             "adjusted_reference": None, "confidence": "unavailable",
             "note": "Brak wystarczających danych do oceny matchup.",
@@ -595,7 +629,7 @@ def enrich_player_matchups(
                 ):
                     direct.append(row)
                 if (
-                    _group(off_pos) == group and def_id and def_pos
+                    _group(off_pos) == group and def_id
                     and own_team_id and off_team_id == str(own_team_id)
                 ):
                     same_role.append(row)
@@ -611,12 +645,25 @@ def enrich_player_matchups(
                     "matchup_fg_pct": round((_num(row, "matchup_fg_pct") or 0) * 100, 1) if _num(row, "matchup_fg_pct") is not None else None,
                     "matchup_fg3m": round(_num(row, "matchup_fg3m") or 0, 1),
                     "matchup_assists": round(_num(row, "matchup_ast") or 0, 1),
-                    "matchup_turnovers": round(_num(row, "matchup_tov") or 0, 1),
+                    "matchup_turnovers": round(_num(row, "matchup_tov"), 1) if _num(row, "matchup_tov") is not None else None,
+                    "last_game_date": row.get("last_game_date"),
                     "basis": label,
                 }
             if direct:
-                direct.sort(key=lambda r: _num(r, "matchup_min") or 0, reverse=True)
-                context["direct_matchup"] = defender_summary(direct[0], "direct historical matchup")
+                # A historically frequent but stale assignment should not
+                # outrank a defender seen much more recently in this season.
+                direct.sort(
+                    key=lambda r: (
+                        str(r.get("last_game_date") or ""),
+                        _num(r, "matchup_min") or 0,
+                    ),
+                    reverse=True,
+                )
+                context["direct_matchups"] = [
+                    defender_summary(row, "direct historical matchup")
+                    for row in direct[:3]
+                ]
+                context["direct_matchup"] = context["direct_matchups"][0]
                 context["available"] = True
                 context["confidence"] = "historical_direct"
                 context["note"] = "Bezpośredni historyczny matchup z danych NBA Stats; nie jest gwarancją przypisania w nadchodzącym meczu."
@@ -638,10 +685,23 @@ def enrich_player_matchups(
                     entry = by_defender.setdefault(def_id, {"row": row, "minutes": 0.0})
                     entry["minutes"] += _num(row, "matchup_min") or 0
                 ranked = sorted(by_defender.values(), key=lambda x: x["minutes"], reverse=True)[:3]
-                context["likely_defenders"] = [
-                    defender_summary({**x["row"], "matchup_min": x["minutes"]}, "historical positional matchup usage")
-                    for x in ranked
-                ]
+                context["likely_defenders"] = []
+                for candidate in ranked:
+                    summary = defender_summary(
+                        {**candidate["row"], "matchup_min": candidate["minutes"]},
+                        "historical positional matchup usage",
+                    )
+                    summary["players_guarded"] = len({
+                        str(row.get("off_player_id") or row.get("offplayerid") or "")
+                        or normalize_name(row.get("off_player_name") or row.get("offplayername"))
+                        for row in same_role
+                        if str(row.get("def_player_id") or row.get("defplayerid") or "") == str(candidate["row"].get("def_player_id") or candidate["row"].get("defplayerid") or "")
+                    })
+                    # The totals below span several offensive players and are
+                    # not a single-player matchup line, so do not display them.
+                    summary["matchup_points"] = None
+                    summary["matchup_games"] = None
+                    context["likely_defenders"].append(summary)
                 context["available"] = True
                 context["confidence"] = "limited_historical_candidates"
                 context["note"] = "Prawdopodobni obrońcy wybrani z historycznych matchupów przeciwko obecnym teammate'om na podobnej roli; przypisanie nie jest pewne."
@@ -781,6 +841,6 @@ def enrich_player_matchups(
         "offers_enriched": len(enriched),
         "nba_stats_matchup_rows": len(matchup_rows),
         "position_defense_method": "historical opponent box-score production by exact current ESPN roster position, using all NBA team rosters; minimum 5 team games",
-        "direct_matchup_method": "NBA Stats BoxScoreMatchupsV3 via SportsDataverse; direct historical pairing or top historical defenders vs same position",
+        "direct_matchup_method": "NBA Stats BoxScoreMatchupsV3 via SportsDataverse; up to three direct pairings ranked by most recent observation; candidates from current teammates at the same broad role",
         "reference_projection": "L10 mean with conservative capped game-pace, exact-position defense and confirmed-out teammate split adjustments; not calibrated",
     }
