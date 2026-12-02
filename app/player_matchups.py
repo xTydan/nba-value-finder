@@ -501,9 +501,20 @@ def enrich_player_matchups(
                 "player": x.get("player"), "status": x.get("status"),
                 "details": x.get("details"), "date": x.get("date"),
                 "confirmed_out": str(x.get("status") or "").strip().casefold() in {"out", "out for season", "inactive"},
+                "is_target": normalize_name(x.get("player")) == pname,
             }
             for x in team_injury_rows
         ]
+        target_report = next(
+            (x for x in team_injury_rows if normalize_name(x.get("player")) == pname),
+            None,
+        )
+        if target_report:
+            context["target_injury"] = {
+                "status": target_report.get("status"),
+                "details": target_report.get("details"),
+                "confirmed_out": str(target_report.get("status") or "").strip().casefold() in {"out", "out for season", "inactive"},
+            }
         out_injuries = [
             x for x in team_injury_rows
             if str(x.get("status") or "").strip().casefold() in {"out", "out for season", "inactive"}
