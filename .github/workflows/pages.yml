@@ -61,7 +61,10 @@ jobs:
             git add data/pick_history.json data/all_pick_history.json
             if ! git diff --cached --quiet; then
               git commit -m "Update daily NBA pick history [skip ci]"
-              git push
+              # A code or documentation commit can land while this snapshot is building.
+              # Rebase the generated archive commit onto the latest branch before pushing.
+              git pull --rebase origin "$GITHUB_REF_NAME"
+              git push origin "HEAD:$GITHUB_REF_NAME"
             fi
           fi
       - name: Upload static site artifact
