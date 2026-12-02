@@ -11,6 +11,12 @@ The pre-game player context is split into separate, inspectable signals:
 5. **Rest and schedule density** — days since the player's and both teams' previous games, back-to-back flags, and games in the prior seven days are displayed as context only; no unsupported fatigue coefficient is applied.
 6. **Adjusted reference** — starts from the player's L10 mean, applies a shrunk and capped position-defense adjustment (maximum ±8%), then a shrunk historical confirmed-absence delta (capped to ±15% of the baseline). It is displayed beside the original L10 mean and offered line, with a directional Over/Under reference and an indication of whether that direction agrees with the board's existing selected side. This contextual alignment does not alter the current ranking.
 
+## Why these factors are treated differently
+
+- **Pace is adjusted modestly** because the [NBA Stats FAQ](https://www.nba.com/stats/help/faq) explicitly notes that faster/slower pace inflates/deflates per-game player and team totals. The reference correction is shrunk by sample size and capped at ±4%.
+- **Rest and back-to-back status are shown, not converted into a fixed player-stat multiplier.** Research on NBA schedule congestion reports associations with team performance and shooting efficacy, but that does not justify applying one universal individual points/rebounds/assists penalty to every player and role. See [Esteves et al., European Journal of Sport Science](https://doi.org/10.1080/17461391.2020.1736179).
+- **Teammate absence effects use the player's own recent split** where the historical sample exists. Both OUT and ACTIVE sample sizes contribute to shrinkage; target-player minutes and production per minute are shown separately so the user can see whether the observed change is mostly opportunity or rate.
+
 ## Important limits
 
 - The reference estimate is **not a calibrated probability**, a betting recommendation, or a replacement for the market. The existing ranking and pick-history settlement logic are not changed by this feature.
