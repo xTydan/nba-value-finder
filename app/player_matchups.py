@@ -157,6 +157,12 @@ def fetch_defensive_matchups(
     abbr_to_id, name_to_abbr = _team_maps(logs)
     latest = _player_latest_team(offers, logs)
     positions = positions or {}
+    player_team_history: dict[str, set[str]] = defaultdict(set)
+    for row in logs:
+        player_id = str(row.get("player_id") or "").strip()
+        team_id = str(row.get("team_id") or "").strip()
+        if player_id and team_id:
+            player_team_history[player_id].add(team_id)
     opponent_ids: set[str] = set()
     for offer in offers:
         player_id = str(offer.get("player_id") or "").strip()
@@ -228,7 +234,15 @@ def fetch_defensive_matchups(
                 defender = positions.get(normalize_name(item.get("def_player_name"))) or {}
                 defender_abbr = str(defender.get("team_abbreviation") or "").upper()
                 defender_team_id = abbr_to_id.get(defender_abbr)
-                if defender_team_id:
+                defender_id = str(item.get("def_player_id") or "").strip()
+                historical_teams = player_team_history.get(defender_id, set())
+                # Season aggregates contain no game-level team ID. Exclude traded
+                # or newly acquired defenders so old-team assignments are not
+                # misattributed to their current roster.
+                if (
+                    defender_team_id and len(historical_teams) == 1
+                    and defender_team_id in historical_teams
+                ):
                     item["def_team_id"] = defender_team_id
                     all_rows.append(item)
             if not all_rows:
@@ -365,11 +379,13 @@ def enrich_player_matchups(
         if nba_player_id and roster_position:
             position_lookup[nba_player_id] = roster_position
     all_player_teams: dict[str, str] = {}
+    all_player_team_history: dict[str, set[str]] = defaultdict(set)
     for row in sorted(logs, key=lambda x: str(x.get("game_date") or ""), reverse=True):
         pid = str(row.get("player_id") or "").strip()
         team_id = str(row.get("team_id") or "").strip()
         if pid and team_id:
             all_player_teams.setdefault(pid, team_id)
+            all_player_team_history[pid].add(team_id)
     allowed, allowed_counts = _build_position_allowed(logs, position_lookup)
 
     league_position: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
@@ -502,11 +518,16 @@ def enrich_player_matchups(
                 def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
                 off_pos = _row_position(off_id, position_lookup, row.get("off_player_name") or row.get("offplayername"))
                 def_pos = _row_position(def_id, position_lookup, row.get("def_player_name") or row.get("defplayername"))
-                if pid and off_id == pid:
+                if (
+                    pid and off_id == pid
+                    and len(all_player_team_history.get(pid, set())) == 1
+                    and own_team_id in all_player_team_history.get(pid, set())
+                ):
                     direct.append(row)
                 if (
                     _group(off_pos) == group and def_id and def_pos
                     and own_team_id and all_player_teams.get(off_id) == own_team_id
+                    and len(all_player_team_history.get(off_id, set())) == 1
                 ):
                     same_role.append(row)
             def defender_summary(row: dict[str, Any], label: str) -> dict[str, Any]:
