@@ -412,6 +412,7 @@ def _build_position_allowed(
         team_ids = list(teams)
         for defense_id, offense_id in ((team_ids[0], team_ids[1]), (team_ids[1], team_ids[0])):
             grouped: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+            grouped_minutes: dict[str, float] = defaultdict(float)
             seen_fields: dict[str, dict[str, bool]] = defaultdict(lambda: defaultdict(lambda: True))
             for row in teams[offense_id]:
                 pid = str(row.get("player_id") or "")
@@ -419,6 +420,12 @@ def _build_position_allowed(
                 group = pos
                 if not group:
                     continue
+                minutes = _number(row, "min")
+                if minutes is None:
+                    minutes = _number(row, "minutes")
+                if minutes is None or minutes <= 0:
+                    continue
+                grouped_minutes[group] += minutes
                 for market, fields in MARKET_FIELDS.items():
                     components = [_number(row, field) for field in fields]
                     if any(value is None for value in components):
@@ -426,9 +433,16 @@ def _build_position_allowed(
                     else:
                         grouped[group][market] += sum(components)
             for group, market_values in grouped.items():
+                role_minutes = grouped_minutes.get(group, 0.0)
+                if role_minutes <= 0:
+                    continue
                 for market, total in market_values.items():
                     if seen_fields[group][market]:
-                        values[defense_id][group].append((game_id, market, total))
+                        # Normalize the opposing position's production for
+                        # playing time; raw per-team-game totals are distorted
+                        # by how many minutes that role happened to receive.
+                        per_36 = total / role_minutes * 36.0
+                        values[defense_id][group].append((game_id, market, per_36))
                         games[defense_id][group].add(game_id)
 
     # Convert the internal (game, market, value) tuples into per-market lists.
@@ -635,17 +649,24 @@ def enrich_player_matchups(
                     same_role.append(row)
             def defender_summary(row: dict[str, Any], label: str) -> dict[str, Any]:
                 def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
+                games_played = int(_num(row, "gp") or 0)
+                matchup_minutes = _num(row, "matchup_min")
+                def per_game(field: str) -> float | None:
+                    total = _num(row, field)
+                    return round(total / games_played, 2) if total is not None and games_played > 0 else None
                 return {
                     "player_id": def_id,
                     "player": row.get("def_player_name") or row.get("defplayername") or "Unknown defender",
                     "position": _row_position(def_id, position_lookup, row.get("def_player_name") or row.get("defplayername")),
-                    "matchup_games": int(_num(row, "gp") or 0),
-                    "matchup_minutes": round(_num(row, "matchup_min") or 0, 1),
-                    "matchup_points": round(_num(row, "player_pts") or 0, 1),
+                    "matchup_games": games_played,
+                    "matchup_minutes": round(matchup_minutes, 1) if matchup_minutes is not None else None,
+                    "matchup_points": round(_num(row, "player_pts"), 1) if _num(row, "player_pts") is not None else None,
+                    "matchup_points_per_game": per_game("player_pts"),
+                    "matchup_assists_per_game": per_game("matchup_ast"),
+                    "matchup_turnovers_per_game": per_game("matchup_tov"),
+                    "matchup_blocks_per_game": per_game("matchup_blk"),
+                    "matchup_threes_per_game": per_game("matchup_fg3m"),
                     "matchup_fg_pct": round((_num(row, "matchup_fg_pct") or 0) * 100, 1) if _num(row, "matchup_fg_pct") is not None else None,
-                    "matchup_fg3m": round(_num(row, "matchup_fg3m") or 0, 1),
-                    "matchup_assists": round(_num(row, "matchup_ast") or 0, 1),
-                    "matchup_turnovers": round(_num(row, "matchup_tov"), 1) if _num(row, "matchup_tov") is not None else None,
                     "last_game_date": row.get("last_game_date"),
                     "basis": label,
                 }
@@ -701,6 +722,12 @@ def enrich_player_matchups(
                     # not a single-player matchup line, so do not display them.
                     summary["matchup_points"] = None
                     summary["matchup_games"] = None
+                    summary["matchup_points_per_game"] = None
+                    summary["matchup_assists_per_game"] = None
+                    summary["matchup_turnovers_per_game"] = None
+                    summary["matchup_blocks_per_game"] = None
+                    summary["matchup_threes_per_game"] = None
+                    summary["matchup_fg_pct"] = None
                     context["likely_defenders"].append(summary)
                 context["available"] = True
                 context["confidence"] = "limited_historical_candidates"
@@ -840,7 +867,7 @@ def enrich_player_matchups(
         "offers_with_rest_context": rest_count,
         "offers_enriched": len(enriched),
         "nba_stats_matchup_rows": len(matchup_rows),
-        "position_defense_method": "historical opponent box-score production by exact current ESPN roster position, using all NBA team rosters; minimum 5 team games",
+        "position_defense_method": "historical opponent box-score production per 36 minutes by exact current ESPN roster position, using all NBA team rosters; minimum 5 team games",
         "direct_matchup_method": "NBA Stats BoxScoreMatchupsV3 via SportsDataverse; up to three direct pairings ranked by most recent observation; candidates from current teammates at the same broad role",
         "reference_projection": "L10 mean with conservative capped game-pace, exact-position defense and confirmed-out teammate split adjustments; not calibrated",
     }
