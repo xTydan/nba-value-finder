@@ -113,6 +113,8 @@ def test_unknown_or_non_out_injury_does_not_change_reference():
     )
     context = enriched[0]["player_matchup"]
     assert context["injury_adjustment"] is None
+    assert context["team_injuries"][0]["status"] == "Questionable"
+    assert context["team_injuries"][0]["confirmed_out"] is False
     assert context["adjusted_reference"] == 20
 
 
