@@ -209,8 +209,8 @@ def test_fetch_defensive_matchups_queries_upcoming_opponents_and_normalizes_rows
             return {
                 "resultSets": [{
                     "name": "SeasonMatchups",
-                    "headers": ["OFF_PLAYER_ID", "DEF_PLAYER_ID", "MATCHUP_MIN"],
-                    "rowSet": [[10, 20, "12:30"]],
+                    "headers": ["OFF_PLAYER_ID", "DEF_PLAYER_ID", "DEF_PLAYER_NAME", "MATCHUP_MIN"],
+                    "rowSet": [[10, 20, "Defender", "12:30"]],
                 }]
             }
 
@@ -229,12 +229,16 @@ def test_fetch_defensive_matchups_queries_upcoming_opponents_and_normalizes_rows
         "player_id": "10", "player": "Target",
         "home_team": "Boston Celtics", "away_team": "New York Knicks",
     }]
-    positions = {"10": {"team_abbreviation": "NYK", "position": "PG"}}
+    positions = {
+        "10": {"team_abbreviation": "NYK", "position": "PG"},
+        "defender": {"team_abbreviation": "BOS", "position": "SG"},
+    }
     rows, meta = module.fetch_defensive_matchups(offers, logs, positions)
     assert len(calls) == 1
-    assert calls[0][1]["DefTeamID"] == "1610612738"
+    assert "DefTeamID" not in calls[0][1]
     assert rows[0]["def_team_id"] == "1610612738"
     assert meta["teams_fetched"] == 1
+    assert meta["mapped_defender_rows"] == 1
 
 
 

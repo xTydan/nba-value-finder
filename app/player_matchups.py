@@ -153,7 +153,7 @@ def fetch_defensive_matchups(
     offers: list[dict[str, Any]], logs: list[dict[str, Any]],
     positions: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Fetch season-to-date defender/offender matchup rows for opponents on the slate."""
+    """Fetch one season-wide matchup feed and map defenders to current NBA teams."""
     abbr_to_id, name_to_abbr = _team_maps(logs)
     latest = _player_latest_team(offers, logs)
     positions = positions or {}
@@ -174,31 +174,41 @@ def fetch_defensive_matchups(
 
     season_end = current_season_end_year()
     season = f"{season_end - 1}-{str(season_end)[-2:]}"
-    all_rows: list[dict[str, Any]] = []
     failures: list[str] = []
-    cached_teams = 0
-    fetched_teams = 0
-    for team_id in sorted(opponent_ids):
-        key = (season, team_id)
-        cached = _CACHE.get(key)
-        if cached and time.monotonic() - cached[0] < CACHE_TTL_SECONDS:
-            all_rows.extend(cached[1])
-            cached_teams += 1
-            continue
-        cache_path = DATA_CACHE_DIR / f"nba_season_matchups_{season}_{team_id}.json"
+    all_rows: list[dict[str, Any]] = []
+    fetched = False
+    cache_hit = False
+    if not opponent_ids:
+        return [], {
+            "provider": "NBA Stats LeagueSeasonMatchups",
+            "season": season, "opponent_teams_requested": 0,
+            "teams_fetched": 0, "teams_cached": 0, "matchup_rows": 0,
+            "mapped_defender_rows": 0, "failures": [],
+            "note": "No opponent teams resolved from the current prop board.",
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+        }
+
+    key = (season, "ALL")
+    cached = _CACHE.get(key)
+    if cached and time.monotonic() - cached[0] < CACHE_TTL_SECONDS:
+        all_rows = cached[1]
+        cache_hit = True
+    else:
+        cache_path = DATA_CACHE_DIR / f"nba_season_matchups_{season}_ALL.json"
         try:
             if cache_path.is_file() and time.time() - cache_path.stat().st_mtime < CACHE_TTL_SECONDS:
                 disk_rows = json.loads(cache_path.read_text(encoding="utf-8"))
                 if isinstance(disk_rows, list) and disk_rows:
-                    _CACHE[key] = (time.monotonic(), disk_rows)
-                    all_rows.extend(disk_rows)
-                    cached_teams += 1
-                    continue
+                    all_rows = disk_rows
+                    _CACHE[key] = (time.monotonic(), all_rows)
+                    cache_hit = True
         except (OSError, ValueError, TypeError):
             pass
+
+    if not cache_hit:
         params = {
             "LeagueID": "00", "PerMode": "Totals", "Season": season,
-            "SeasonType": "Regular Season", "DefTeamID": team_id,
+            "SeasonType": "Regular Season",
         }
         headers = {
             "User-Agent": "Mozilla/5.0 (compatible; NBA-Value-Finder/1.0)",
@@ -211,33 +221,43 @@ def fetch_defensive_matchups(
             response.raise_for_status()
             payload = response.json()
             rows = _parse_result_sets(payload)
-            normalized = []
             for row in rows:
                 item = {str(k).lower(): v for k, v in row.items()}
-                item["def_team_id"] = team_id
-                normalized.append(item)
-            if not normalized:
-                failures.append(f"{team_id}: empty matchup result")
-                continue
-            _CACHE[key] = (time.monotonic(), normalized)
-            try:
-                DATA_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-                temporary = cache_path.with_suffix(".json.tmp")
-                temporary.write_text(json.dumps(normalized, separators=(",", ":")), encoding="utf-8")
-                temporary.replace(cache_path)
-            except OSError:
-                pass
-            all_rows.extend(normalized)
-            fetched_teams += 1
+                # NBA Stats does not include defender team ID in this result set.
+                # Crosswalk the defender name to the current ESPN roster.
+                defender = positions.get(normalize_name(item.get("def_player_name"))) or {}
+                defender_abbr = str(defender.get("team_abbreviation") or "").upper()
+                defender_team_id = abbr_to_id.get(defender_abbr)
+                if defender_team_id:
+                    item["def_team_id"] = defender_team_id
+                    all_rows.append(item)
+            if not all_rows:
+                failures.append("LeagueSeasonMatchups: no rows mapped to current ESPN rosters")
+            else:
+                fetched = True
+                _CACHE[key] = (time.monotonic(), all_rows)
+                try:
+                    DATA_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                    temporary = cache_path.with_suffix(".json.tmp")
+                    temporary.write_text(json.dumps(all_rows, separators=(",", ":")), encoding="utf-8")
+                    temporary.replace(cache_path)
+                except OSError:
+                    pass
         except (httpx.HTTPError, ValueError, TypeError) as exc:
-            failures.append(f"{team_id}: {type(exc).__name__}")
-    return all_rows, {
+            failures.append(f"LeagueSeasonMatchups: {type(exc).__name__}")
+
+    slate_rows = [
+        row for row in all_rows
+        if str(row.get("def_team_id") or "") in opponent_ids
+    ]
+    return slate_rows, {
         "provider": "NBA Stats LeagueSeasonMatchups",
         "season": season,
         "opponent_teams_requested": len(opponent_ids),
-        "teams_fetched": fetched_teams,
-        "teams_cached": cached_teams,
-        "matchup_rows": len(all_rows),
+        "teams_fetched": 1 if fetched else 0,
+        "teams_cached": 1 if cache_hit else 0,
+        "mapped_defender_rows": len(all_rows),
+        "matchup_rows": len(slate_rows),
         "failures": failures,
         "fetched_at": datetime.now(timezone.utc).isoformat(),
     }
