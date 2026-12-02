@@ -40,7 +40,7 @@ def test_position_allowed_uses_opponent_boxscore_by_game_and_position():
     }
     allowed, counts = _build_position_allowed(logs, positions)
     assert counts["1"]["PG"] == 5
-    assert allowed["1"]["PG:player_points"] == [20, 21, 22, 23, 24]
+    assert allowed["1"]["PG:player_points"] == [24, 25.2, 26.4, 27.6, 28.8]
 
 
 def test_enrichment_attaches_direct_defender_and_shrunk_confirmed_injury_impact():
@@ -404,6 +404,7 @@ def test_direct_matchups_keep_three_recent_pairings_and_dates():
         "Defender Two", "Defender Three", "Defender One"
     ]
     assert context["direct_matchup"]["last_game_date"] == "2026-11-28"
+    assert context["direct_matchup"]["matchup_points_per_game"] == 4
 
 
 def test_game_matchup_aggregation_preserves_missing_values_and_latest_date():
