@@ -61,7 +61,7 @@ def main():
                 f"{stats_meta['injury_report_rows']}; last game in stats feed: "
                 f"{stats_meta['last_game_date']}; matched offers: "
                 f"{analysis_summary['offers_enriched']}; roster teams: {len(roster_teams)}; "
-                f"players with positions: {len(positions)}."
+                f"players with positions: {analysis_summary['players_with_positions']}."
             )
         except Exception as exc:
             stats_status.update({
