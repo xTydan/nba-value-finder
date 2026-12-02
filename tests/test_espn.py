@@ -79,3 +79,4 @@ def test_roster_slug_aliases_keep_canonical_team_abbreviations():
     assert ESPN_TEAM_SLUGS["NYK"] == "ny"
     assert ESPN_TEAM_SLUGS["SAS"] == "sa"
     assert ESPN_TEAM_SLUGS["UTA"] == "utah"
+    assert ESPN_TEAM_SLUGS["WAS"] == "wsh"
