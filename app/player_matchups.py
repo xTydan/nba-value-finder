@@ -331,10 +331,10 @@ def enrich_player_matchups(
         if opponent_id and position:
             group = _group(position)
             market = str(offer.get("market") or "")
-            market_key = f"{group}:{market}"
+            market_key = f"{position}:{market}"
             team_values = allowed.get(opponent_id, {}).get(market_key, [])
-            league_values = league_position.get(group, {}).get(market, [])
-            sample = allowed_counts.get(opponent_id, {}).get(group, 0)
+            league_values = league_position.get(position, {}).get(market, [])
+            sample = allowed_counts.get(opponent_id, {}).get(position, 0)
             if sample >= 5 and len(team_values) >= 5 and len(league_values) >= 5:
                 defense_avg = statistics.mean(team_values)
                 league_avg = statistics.mean(league_values)
@@ -469,7 +469,7 @@ def enrich_player_matchups(
         "offers_with_confirmed_injury_split": injury_count,
         "offers_enriched": len(enriched),
         "nba_stats_matchup_rows": len(matchup_rows),
-        "position_defense_method": "historical opponent box-score production by current ESPN roster position group; minimum 5 team games",
+        "position_defense_method": "historical opponent box-score production by exact current ESPN roster position; minimum 5 team games",
         "direct_matchup_method": "NBA Stats LeagueSeasonMatchups; direct historical pairing or top historical defenders vs same position",
         "reference_projection": "L10 mean with conservative capped positional-defense and confirmed-out teammate split adjustments; not calibrated",
     }
