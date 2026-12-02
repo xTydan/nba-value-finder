@@ -233,7 +233,7 @@ def _build_position_allowed(
             for row in teams[offense_id]:
                 pid = str(row.get("player_id") or "")
                 pos = _row_position(pid, positions)
-                group = _group(pos)
+                group = pos
                 if not group:
                     continue
                 for market, fields in MARKET_FIELDS.items():
