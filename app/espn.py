@@ -19,6 +19,7 @@ BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 COMMON = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba"
 TIMEOUT = 12.0
 HEADERS = {"User-Agent": "NBA-Value-Finder/0.2 (read-only public data client)"}
+ESPN_TEAM_SLUGS = {"GSW": "gs", "NOP": "no", "NYK": "ny", "SAS": "sa", "UTA": "utah"}
 CACHE_TTL_SECONDS = 15 * 60
 ROSTER_CACHE_TTL_SECONDS = 24 * 60 * 60
 DATA_CACHE_DIR = Path(os.getenv("NBA_DATA_CACHE_DIR", "data_cache"))
@@ -259,14 +260,15 @@ def _roster_athletes(node: Any):
 
 def get_team_roster_positions(team_abbreviation: str) -> dict[str, dict[str, Any]]:
     """Return current roster positions keyed by ESPN athlete ID."""
-    slug = str(team_abbreviation or "").strip().lower()
-    if not slug:
+    abbreviation = str(team_abbreviation or "").strip().upper()
+    if not abbreviation:
         return {}
-    cache_key = ("roster", slug)
+    slug = ESPN_TEAM_SLUGS.get(abbreviation, abbreviation.lower())
+    cache_key = ("roster", abbreviation)
     cached = _CACHE.get(cache_key)
     if cached and time.monotonic() - cached[0] < ROSTER_CACHE_TTL_SECONDS:
         return cached[1]
-    cache_path = DATA_CACHE_DIR / f"espn_roster_{slug}.json"
+    cache_path = DATA_CACHE_DIR / f"espn_roster_{abbreviation}.json"
     try:
         if cache_path.is_file() and time.time() - cache_path.stat().st_mtime < ROSTER_CACHE_TTL_SECONDS:
             disk_positions = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -292,7 +294,7 @@ def get_team_roster_positions(team_abbreviation: str) -> dict[str, dict[str, Any
         record = {
             "player_id": player_id,
             "position": abbreviation, "position_name": name or abbreviation,
-            "team_abbreviation": slug.upper(),
+            "team_abbreviation": abbreviation,
             "position_source": "ESPN current team roster",
             "position_confidence": "high" if abbreviation in {"PG", "SG", "SF", "PF", "C"} else "medium",
         }
