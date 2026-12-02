@@ -234,3 +234,25 @@ def test_fetch_defensive_matchups_queries_upcoming_opponents_and_normalizes_rows
     assert calls[0][1]["DefTeamID"] == "1610612738"
     assert rows[0]["def_team_id"] == "1610612738"
     assert meta["teams_fetched"] == 1
+
+
+
+def test_board_schema_uses_top_level_l10_average_for_reference():
+    logs = [
+        _row("g1", 1, 20, "Defender", 100, "2026-11-29", "BOS"),
+        _row("g1", 2, 10, "Target", 20, "2026-11-29", "NYK"),
+    ]
+    offer = {
+        "player_id": "10", "player": "Target", "market": "player_points",
+        "line": 19.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
+        "average_l10": 20.4, "average_minutes_l10": 32.5,
+        "recent_values": [22, 18, 21, 20, 19, 20, 22, 17, 24, 21],
+        "best_side": "over",
+    }
+    enriched, _ = enrich_player_matchups(
+        [offer], logs, {"10": {"position": "PG"}, "20": {"position": "SG"}}, []
+    )
+    context = enriched[0]["player_matchup"]
+    assert context["baseline_l10"] == 20.4
+    assert context["adjusted_reference"] == 20.4
+    assert context["reference_side"] == "Over"
