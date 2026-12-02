@@ -363,7 +363,7 @@ def update_pick_history(
                     "l10_hits": hits,
                     "l10_sample": sample,
                     "player_matchup": row.get("player_matchup"),
-                    "matchup_context_version": 1 if isinstance(row.get("player_matchup"), dict) else None,
+                    "matchup_context_version": 2 if isinstance(row.get("player_matchup"), dict) else None,
                     "captured_at": now.isoformat(),
                     "result": "PENDING",
                     "actual": None,
