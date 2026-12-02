@@ -395,8 +395,45 @@ def enrich_player_matchups(
         }
         if game_day and player_days:
             rest_count += 1
+        recent_values = []
+        for raw_value in (offer.get("recent_values") or (offer.get("form") or {}).get("recent_values") or []):
+            try:
+                recent_values.append(float(raw_value))
+            except (TypeError, ValueError):
+                continue
+        recent_l5 = recent_values[:5]
+        recent_form = {
+            "average_l5": round(statistics.mean(recent_l5), 2) if recent_l5 else None,
+            "delta_l5_vs_l10": round(statistics.mean(recent_l5) - float((offer.get("average_l10") or (offer.get("form") or {}).get("average_l10"))), 2)
+                if recent_l5 and (offer.get("average_l10") or (offer.get("form") or {}).get("average_l10")) is not None else None,
+            "average_minutes_l10": _number(offer, "average_minutes_l10") or _number(offer.get("form") or {}, "average_minutes_l10"),
+            "last_game_date": (offer.get("recent_dates") or (offer.get("form") or {}).get("recent_dates") or [None])[0],
+        }
+        venue_values: dict[str, list[float]] = {"home": [], "away": []}
+        for game in offer.get("recent_games") or (offer.get("form") or {}).get("recent_games") or []:
+            venue = str(game.get("home_away") or "").strip().lower()
+            venue = "home" if venue in {"home", "vs", "v"} or venue.startswith("vs") else "away" if venue in {"away", "@"} or venue.startswith("@") else None
+            try:
+                game_value = float(game.get("value"))
+            except (TypeError, ValueError):
+                game_value = None
+            if venue and game_value is not None:
+                venue_values[venue].append(game_value)
+        target_venue = "home" if own_abbr == home else "away" if own_abbr == away else None
+        venue_split = {
+            "target_venue": target_venue,
+            "home_average": round(statistics.mean(venue_values["home"]), 2) if venue_values["home"] else None,
+            "home_games": len(venue_values["home"]),
+            "away_average": round(statistics.mean(venue_values["away"]), 2) if venue_values["away"] else None,
+            "away_games": len(venue_values["away"]),
+            "target_venue_average": (
+                round(statistics.mean(venue_values[target_venue]), 2)
+                if target_venue and len(venue_values[target_venue]) >= 3 else None
+            ),
+        }
         context: dict[str, Any] = {
             "available": False, "position": position, "opponent": opponent,
+            "recent_form": recent_form, "venue_split": venue_split,
             "schedule_context": {
                 "player": _rest_summary(player_days, game_day),
                 "team": _rest_summary(own_team_days, game_day),
