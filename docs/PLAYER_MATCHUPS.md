@@ -82,3 +82,8 @@ Direct defender cards report per-game averages of the offensive player's points,
 The current per-36 position-defense definition is matchup-context schema version 2. Earlier archived version-1 snapshots retain their original per-game position values and are not mixed into version-2 position-defense direction groups. Direct matchup, pace, injury and rest comparisons may still use earlier snapshots where those fields have the same meaning.
 
 Every build recalculates `site/data/matchup_backtest.json` from the full pick archive after settlement. Only archived pre-game snapshots and final WIN/LOSS results are used; pending, push and void picks are excluded from hit-rate/ROI calculations. The report separates settled picks with context from older settled picks without it, reports Wilson 95% hit-rate intervals and unit ROI at captured odds, and counts distinct event/player/market clusters to make correlated picks visible. Fewer than 30 distinct clusters is labelled insufficient sample. The report is descriptive and never changes the pick ranking.
+
+
+### Teammate-based defender candidates
+
+The candidate list is now independent of whether the featured player already has direct historical pairings. It uses only other current teammates in the same broad role group, matched to the opponent by official team IDs. The featured player's own direct pairings are excluded from this candidate evidence, and defenders already shown in the direct list are not repeated. At least three identified current teammates and 60 combined matchup minutes are required. The diagnostics expose how many offers had role history and how many met the threshold, so an empty candidate list can be distinguished from missing provider data.
