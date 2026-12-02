@@ -450,14 +450,6 @@ def enrich_player_matchups(
         roster_position = positions.get(nba_player_id) or positions.get(roster_name)
         if nba_player_id and roster_position:
             position_lookup[nba_player_id] = roster_position
-    all_player_teams: dict[str, str] = {}
-    all_player_team_history: dict[str, set[str]] = defaultdict(set)
-    for row in sorted(logs, key=lambda x: str(x.get("game_date") or ""), reverse=True):
-        pid = str(row.get("player_id") or "").strip()
-        team_id = str(row.get("team_id") or "").strip()
-        if pid and team_id:
-            all_player_teams.setdefault(pid, team_id)
-            all_player_team_history[pid].add(team_id)
     allowed, allowed_counts = _build_position_allowed(logs, position_lookup)
 
     league_position: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
