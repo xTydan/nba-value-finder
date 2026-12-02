@@ -19,6 +19,10 @@ Statyczny portal do przeglądania przedmeczowych linii statystycznych zawodnikó
 - Do rankingu trafiają linie z minimum 5 meczami historii. Jeśli gracz rozegrał mniej niż 10 spotkań w dostępnym feedzie sezonu, pokazujemy faktyczną liczbę, nie dopisujemy brakujących meczów.
 - Pokrycie historyczne nie jest prognozą prawdopodobieństwa ani gwarancją wyniku.
 
+## Matchupy i absencje
+
+Każda linia może otrzymać dodatkowy kontekst zawodnika: produkcję oddawaną przez rywala graczom z tej samej grupy pozycyjnej, historyczne bezpośrednie matchupy obrońca–atakujący z NBA Stats, prawdopodobnych obrońców oraz wpływ potwierdzonych absencji teammate'ów. Karta pokazuje również referencyjną średnią L10 po konserwatywnych korektach. Nie jest to skalibrowane prawdopodobieństwo i nie zmienia automatycznie rankingu ani rozliczania typów. Szczegóły metodologii: [docs/PLAYER_MATCHUPS.md](docs/PLAYER_MATCHUPS.md).
+
 ## Bukmacherzy
 
 PropLine dokumentuje Superbet PL i STS jako źródła linii meczowych NBA, ale nie potwierdza dla nich NBA player props. Dlatego portal nie będzie przypisywał im kursów zawodników, których feed faktycznie nie dostarcza. Gdy te rynki zostaną udostępnione, parser dopuści ich rzeczywiste oferty. Obecnie widoczne są wyłącznie kursy operatorów dostarczających player props.
