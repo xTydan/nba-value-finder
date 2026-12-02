@@ -5,7 +5,10 @@ ESPN's public endpoints are undocumented and may change. Parsers are defensive.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
+import json
+import os
 import time
 import re
 import unicodedata
@@ -17,6 +20,8 @@ COMMON = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba"
 TIMEOUT = 12.0
 HEADERS = {"User-Agent": "NBA-Value-Finder/0.2 (read-only public data client)"}
 CACHE_TTL_SECONDS = 15 * 60
+ROSTER_CACHE_TTL_SECONDS = 24 * 60 * 60
+DATA_CACHE_DIR = Path(os.getenv("NBA_DATA_CACHE_DIR", "data_cache"))
 _CACHE: dict[tuple[str, str], tuple[float, dict[str, Any]]] = {}
 
 
@@ -259,8 +264,17 @@ def get_team_roster_positions(team_abbreviation: str) -> dict[str, dict[str, Any
         return {}
     cache_key = ("roster", slug)
     cached = _CACHE.get(cache_key)
-    if cached and time.monotonic() - cached[0] < 24 * 60 * 60:
+    if cached and time.monotonic() - cached[0] < ROSTER_CACHE_TTL_SECONDS:
         return cached[1]
+    cache_path = DATA_CACHE_DIR / f"espn_roster_{slug}.json"
+    try:
+        if cache_path.is_file() and time.time() - cache_path.stat().st_mtime < ROSTER_CACHE_TTL_SECONDS:
+            disk_positions = json.loads(cache_path.read_text(encoding="utf-8"))
+            if isinstance(disk_positions, dict) and disk_positions:
+                _CACHE[cache_key] = (time.monotonic(), disk_positions)
+                return disk_positions
+    except (OSError, ValueError, TypeError):
+        pass
     payload = _get_json(f"{BASE}/teams/{slug}/roster")
     positions: dict[str, dict[str, Any]] = {}
     for athlete in _roster_athletes(payload):
@@ -287,6 +301,13 @@ def get_team_roster_positions(team_abbreviation: str) -> dict[str, dict[str, Any
         if name_key and name_key not in positions:
             positions[name_key] = record
     _CACHE[cache_key] = (time.monotonic(), positions)
+    try:
+        DATA_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        temporary = cache_path.with_suffix(".json.tmp")
+        temporary.write_text(json.dumps(positions, separators=(",", ":")), encoding="utf-8")
+        temporary.replace(cache_path)
+    except OSError:
+        pass
     return positions
 
 
