@@ -52,10 +52,11 @@ def test_enrichment_attaches_direct_defender_and_shrunk_confirmed_injury_impact(
             _row(f"g{i}", 2, 10, "Target Guard", 20, day, "NYK"),
             _row(f"g{i}", 2, 30, "Absent Teammate", 10, day, "NYK"),
         ])
+    # ESPN roster IDs differ from NBA person IDs; normalized names provide the crosswalk.
     positions = {
-        "10": {"position": "PG"},
-        "20": {"position": "SG"},
-        "30": {"position": "SF"},
+        "targetguard": {"position": "PG"},
+        "opponentdefender": {"position": "SG"},
+        "absentteammate": {"position": "SF"},
     }
     offer = {
         "player_id": "10", "player": "Target Guard", "market": "player_points",
