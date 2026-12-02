@@ -136,6 +136,30 @@ def _settle(day_data: dict[str, Any], logs: list[dict[str, str]], stat_value, fi
     return changed
 
 
+def _archive_matchup_context(row: dict[str, Any]) -> dict[str, Any] | None:
+    """Keep the useful pre-game context without duplicating bulky provider payloads."""
+    context = row.get("player_matchup")
+    if not isinstance(context, dict):
+        return None
+    keys = (
+        "available", "position", "opponent", "position_sample_games",
+        "position_allowed", "league_position_average", "position_defense_delta_pct",
+        "likely_defenders", "direct_matchup", "injury_adjustment", "team_injuries",
+        "target_injury", "schedule_context", "recent_form", "venue_split",
+        "pace_adjustment_pct", "baseline_l10", "adjusted_reference",
+        "difference_vs_line", "difference_vs_line_pct", "reference_side",
+        "selected_side", "side_alignment", "reference_factors", "confidence",
+        "note", "reference_note",
+    )
+    snapshot = {key: context[key] for key in keys if key in context}
+    if isinstance(snapshot.get("team_injuries"), list):
+        snapshot["team_injuries"] = [
+            {key: injury.get(key) for key in ("player", "status", "details", "confirmed_out", "is_target") if key in injury}
+            for injury in snapshot["team_injuries"] if isinstance(injury, dict)
+        ]
+    return snapshot
+
+
 def update_pick_history(
     board: list[dict[str, Any]],
     logs: list[dict[str, str]],
@@ -277,6 +301,8 @@ def update_pick_history(
                 "bookmaker": quote.get("bookmaker"),
                 "l10_hits": hits,
                 "l10_sample": int(row.get("sample_size") or 0),
+                "player_matchup": _archive_matchup_context(row),
+                "matchup_context_version": 1 if isinstance(row.get("player_matchup"), dict) else None,
                 "captured_at": now.isoformat(),
                 "result": "PENDING",
                 "actual": None,
@@ -335,6 +361,8 @@ def update_pick_history(
                     "bookmaker": quote.get("bookmaker"),
                     "l10_hits": hits,
                     "l10_sample": sample,
+                    "player_matchup": row.get("player_matchup"),
+                    "matchup_context_version": 1 if isinstance(row.get("player_matchup"), dict) else None,
                     "captured_at": now.isoformat(),
                     "result": "PENDING",
                     "actual": None,
