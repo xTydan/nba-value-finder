@@ -456,3 +456,11 @@ body{background:radial-gradient(ellipse at 50% -15%,#142d4b 0%,#0a1423 42%,#080f
 .schedule-context{display:grid;gap:5px;padding:10px 12px;border:1px solid #294968;border-radius:8px;background:#0b1a2b}
 .schedule-context>b{font-size:10px;letter-spacing:.6px;color:#b9dcff}
 .schedule-context>span{font-size:10px;line-height:1.4;color:#c0d2e5}
+
+
+.target-injury-alert{display:grid;gap:4px;padding:10px 12px;border:1px solid #9a7a3d;border-radius:8px;background:#302719}
+.target-injury-alert>b{font-size:11px;color:#ffe1a0}
+.target-injury-alert>span{font-size:10px;line-height:1.4;color:#e8d4b0}
+.target-injury-alert.out{border-color:#a94c55;background:#351d25}
+.target-injury-alert.out>b{color:#ffb7bd}
+.target-injury-alert.out>span{color:#f0c4c7}
