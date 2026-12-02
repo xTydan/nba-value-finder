@@ -6,6 +6,7 @@ never presented as certain pre-game defensive matchups.
 """
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
@@ -22,9 +23,9 @@ import httpx
 from app.sportsdataverse import _number, current_season_end_year, normalize_name
 from app.matchup_context import TEAM_ALIASES
 
-BASE_URL = "https://stats.nba.com/stats/leagueseasonmatchups"
-TIMEOUT = 25.0
-CACHE_TTL_SECONDS = 24 * 60 * 60
+MATCHUP_RELEASE_URL = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_game_matchups/game_matchups_{season_end}.parquet"
+TIMEOUT = 60.0
+CACHE_TTL_SECONDS = 6 * 60 * 60
 DATA_CACHE_DIR = Path(os.getenv("NBA_DATA_CACHE_DIR", "data_cache"))
 _CACHE: dict[tuple[str, str], tuple[float, list[dict[str, Any]]]] = {}
 POSITION_GROUPS = {
@@ -149,20 +150,110 @@ def _player_latest_team(offers: list[dict[str, Any]], logs: list[dict[str, Any]]
     return found
 
 
+def _safe_float(value: Any) -> float:
+    try:
+        if value in (None, "", "N/A"):
+            return 0.0
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _aggregate_game_matchup_rows(
+    source_rows: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Aggregate observed per-game BoxScoreMatchupsV3 rows by player pair/team."""
+    grouped: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    for raw in source_rows:
+        season_type = str(raw.get("season_type_id") or "").strip()
+        if season_type and season_type != "2":
+            continue
+        off_id = str(raw.get("off_person_id") or "").strip()
+        def_id = str(raw.get("def_person_id") or "").strip()
+        off_team_id = str(raw.get("off_team_id") or "").strip()
+        def_team_id = str(raw.get("def_team_id") or "").strip()
+        if not (off_id and def_id and off_team_id and def_team_id):
+            continue
+        key = (off_id, def_id, off_team_id, def_team_id)
+        item = grouped.setdefault(key, {
+            "off_player_id": off_id,
+            "off_player_name": " ".join(
+                str(raw.get(k) or "").strip()
+                for k in ("off_first_name", "off_family_name")
+            ).strip() or str(raw.get("off_name_i") or ""),
+            "off_team_id": off_team_id,
+            "def_player_id": def_id,
+            "def_player_name": " ".join(
+                str(raw.get(k) or "").strip()
+                for k in ("def_first_name", "def_family_name")
+            ).strip() or str(raw.get("def_name_i") or ""),
+            "def_team_id": def_team_id,
+            "_games": set(),
+            "_minutes": 0.0,
+            "_points": 0.0,
+            "_assists": 0.0,
+            "_turnovers": 0.0,
+            "_blocks": 0.0,
+            "_fgm": 0.0,
+            "_fga": 0.0,
+            "_fg3m": 0.0,
+            "_fg3a": 0.0,
+        })
+        game_id = str(raw.get("game_id") or "").strip()
+        if game_id:
+            item["_games"].add(game_id)
+        seconds = raw.get("matchup_minutes_sort")
+        if seconds in (None, ""):
+            raw_minutes = str(raw.get("matchup_minutes") or "")
+            if ":" in raw_minutes:
+                mm, ss = raw_minutes.split(":", 1)
+                seconds = _safe_float(mm) * 60 + _safe_float(ss)
+            else:
+                seconds = _safe_float(raw_minutes) * 60
+        item["_minutes"] += _safe_float(seconds) / 60.0
+        item["_points"] += _safe_float(raw.get("player_points"))
+        item["_assists"] += _safe_float(raw.get("matchup_assists"))
+        item["_turnovers"] += _safe_float(raw.get("matchup_turnovers"))
+        item["_blocks"] += _safe_float(raw.get("matchup_blocks"))
+        item["_fgm"] += _safe_float(raw.get("matchup_field_goals_made"))
+        item["_fga"] += _safe_float(raw.get("matchup_field_goals_attempted"))
+        item["_fg3m"] += _safe_float(raw.get("matchup_three_pointers_made"))
+
+    output = []
+    for item in grouped.values():
+        output.append({
+            "off_player_id": item["off_player_id"],
+            "off_player_name": item["off_player_name"],
+            "off_team_id": item["off_team_id"],
+            "def_player_id": item["def_player_id"],
+            "def_player_name": item["def_player_name"],
+            "def_team_id": item["def_team_id"],
+            "gp": len(item["_games"]),
+            "matchup_min": round(item["_minutes"], 2),
+            "player_pts": round(item["_points"], 2),
+            "matchup_ast": round(item["_assists"], 2),
+            "matchup_tov": round(item["_turnovers"], 2),
+            "matchup_blk": round(item["_blocks"], 2),
+            "matchup_fg_pct": round(item["_fgm"] / item["_fga"], 4) if item["_fga"] else None,
+            "matchup_fg3m": round(item["_fg3m"], 2),
+            "matchup_fg3a": round(item["_fg3a"], 2),
+        })
+    return output
+
+
 def fetch_defensive_matchups(
     offers: list[dict[str, Any]], logs: list[dict[str, Any]],
     positions: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Fetch one season-wide matchup feed and map defenders to current NBA teams."""
+    """Load current-season, per-game NBA defender matchups from SportsDataverse.
+
+    The release is built from official NBA BoxScoreMatchupsV3 captures. Unlike
+    the NBA Stats season aggregate, every row carries the teams from that
+    actual game, so historical trades cannot be misattributed to a current team.
+    """
     abbr_to_id, name_to_abbr = _team_maps(logs)
     latest = _player_latest_team(offers, logs)
     positions = positions or {}
-    player_team_history: dict[str, set[str]] = defaultdict(set)
-    for row in logs:
-        player_id = str(row.get("player_id") or "").strip()
-        team_id = str(row.get("team_id") or "").strip()
-        if player_id and team_id:
-            player_team_history[player_id].add(team_id)
     opponent_ids: set[str] = set()
     for offer in offers:
         player_id = str(offer.get("player_id") or "").strip()
@@ -186,7 +277,8 @@ def fetch_defensive_matchups(
     cache_hit = False
     if not opponent_ids:
         return [], {
-            "provider": "NBA Stats LeagueSeasonMatchups",
+            "provider": "SportsDataverse nba_stats_game_matchups",
+            "source": "NBA Stats BoxScoreMatchupsV3",
             "season": season, "opponent_teams_requested": 0,
             "teams_fetched": 0, "teams_cached": 0, "matchup_rows": 0,
             "mapped_defender_rows": 0, "failures": [],
@@ -194,13 +286,13 @@ def fetch_defensive_matchups(
             "fetched_at": datetime.now(timezone.utc).isoformat(),
         }
 
-    key = (season, "ALL")
+    key = (season, "GAME")
     cached = _CACHE.get(key)
+    cache_path = DATA_CACHE_DIR / f"nba_game_matchups_{season_end}.json"
     if cached and time.monotonic() - cached[0] < CACHE_TTL_SECONDS:
         all_rows = cached[1]
         cache_hit = True
     else:
-        cache_path = DATA_CACHE_DIR / f"nba_season_matchups_{season}_ALL.json"
         try:
             if cache_path.is_file() and time.time() - cache_path.stat().st_mtime < CACHE_TTL_SECONDS:
                 disk_rows = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -212,41 +304,19 @@ def fetch_defensive_matchups(
             pass
 
     if not cache_hit:
-        params = {
-            "LeagueID": "00", "PerMode": "Totals", "Season": season,
-            "SeasonType": "Regular Season",
-        }
-        headers = {
-            "User-Agent": "Mozilla/5.0 (compatible; NBA-Value-Finder/1.0)",
-            "Referer": "https://www.nba.com/", "Origin": "https://www.nba.com",
-            "x-nba-stats-origin": "stats", "x-nba-stats-token": "true",
-            "Accept": "application/json, text/plain, */*",
-        }
+        url = MATCHUP_RELEASE_URL.format(season_end=season_end)
         try:
-            response = httpx.get(BASE_URL, params=params, headers=headers, timeout=TIMEOUT)
+            response = httpx.get(
+                url, timeout=TIMEOUT, follow_redirects=True,
+                headers={"User-Agent": "Mozilla/5.0 (compatible; NBA-Value-Finder/1.0)"},
+            )
             response.raise_for_status()
-            payload = response.json()
-            rows = _parse_result_sets(payload)
-            for row in rows:
-                item = {str(k).lower(): v for k, v in row.items()}
-                # NBA Stats does not include defender team ID in this result set.
-                # Crosswalk the defender name to the current ESPN roster.
-                defender = positions.get(normalize_name(item.get("def_player_name"))) or {}
-                defender_abbr = str(defender.get("team_abbreviation") or "").upper()
-                defender_team_id = abbr_to_id.get(defender_abbr)
-                defender_id = str(item.get("def_player_id") or "").strip()
-                historical_teams = player_team_history.get(defender_id, set())
-                # Season aggregates contain no game-level team ID. Exclude traded
-                # or newly acquired defenders so old-team assignments are not
-                # misattributed to their current roster.
-                if (
-                    defender_team_id and len(historical_teams) == 1
-                    and defender_team_id in historical_teams
-                ):
-                    item["def_team_id"] = defender_team_id
-                    all_rows.append(item)
+            import pyarrow.parquet as parquet
+
+            table = parquet.read_table(io.BytesIO(response.content))
+            all_rows = _aggregate_game_matchup_rows(table.to_pylist())
             if not all_rows:
-                failures.append("LeagueSeasonMatchups: no rows mapped to current ESPN rosters")
+                failures.append("SportsDataverse game matchups: release contained no usable regular-season rows")
             else:
                 fetched = True
                 _CACHE[key] = (time.monotonic(), all_rows)
@@ -257,15 +327,16 @@ def fetch_defensive_matchups(
                     temporary.replace(cache_path)
                 except OSError:
                     pass
-        except (httpx.HTTPError, ValueError, TypeError) as exc:
-            failures.append(f"LeagueSeasonMatchups: {type(exc).__name__}")
+        except Exception as exc:
+            failures.append(f"SportsDataverse game matchups: {type(exc).__name__}")
 
     slate_rows = [
         row for row in all_rows
         if str(row.get("def_team_id") or "") in opponent_ids
     ]
     return slate_rows, {
-        "provider": "NBA Stats LeagueSeasonMatchups",
+        "provider": "SportsDataverse nba_stats_game_matchups",
+        "source": "NBA Stats BoxScoreMatchupsV3",
         "season": season,
         "opponent_teams_requested": len(opponent_ids),
         "teams_fetched": 1 if fetched else 0,
@@ -274,6 +345,7 @@ def fetch_defensive_matchups(
         "matchup_rows": len(slate_rows),
         "failures": failures,
         "fetched_at": datetime.now(timezone.utc).isoformat(),
+        "note": "Observed player-vs-defender pairings from completed games; not a prediction of the next game's assignment.",
     }
 
 
