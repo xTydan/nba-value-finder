@@ -495,6 +495,7 @@ def enrich_player_matchups(
                     "player_id": def_id,
                     "player": row.get("def_player_name") or row.get("defplayername") or "Unknown defender",
                     "position": _row_position(def_id, position_lookup, row.get("def_player_name") or row.get("defplayername")),
+                    "matchup_games": int(_num(row, "gp") or 0),
                     "matchup_minutes": round(_num(row, "matchup_min") or 0, 1),
                     "matchup_points": round(_num(row, "player_pts") or 0, 1),
                     "matchup_fg_pct": round((_num(row, "matchup_fg_pct") or 0) * 100, 1) if _num(row, "matchup_fg_pct") is not None else None,
