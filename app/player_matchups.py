@@ -352,7 +352,7 @@ def enrich_player_matchups(
             injury_by_team[team].append(injury)
 
     enriched = []
-    direct_count = positional_count = injury_count = 0
+    direct_count = positional_count = injury_count = likely_count = rest_count = 0
     for offer in offers:
         item = dict(offer)
         pid = str(offer.get("player_id") or "").strip()
@@ -381,6 +381,8 @@ def enrich_player_matchups(
             parsed for row in logs if str(row.get("team_id") or "").strip() == str(opponent_id or "")
             if (parsed := _et_date(row.get("game_date"))) is not None
         }
+        if game_day and player_days:
+            rest_count += 1
         context: dict[str, Any] = {
             "available": False, "position": position, "opponent": opponent,
             "schedule_context": {
@@ -449,6 +451,9 @@ def enrich_player_matchups(
             if direct:
                 direct.sort(key=lambda r: _num(r, "matchup_min") or 0, reverse=True)
                 context["direct_matchup"] = defender_summary(direct[0], "direct historical matchup")
+                context["available"] = True
+                context["confidence"] = "historical_direct"
+                context["note"] = "Bezpośredni historyczny matchup z danych NBA Stats; nie jest gwarancją przypisania w nadchodzącym meczu."
                 direct_count += 1
             same_role_players = {
                 str(row.get("off_player_id") or row.get("offplayerid") or "")
@@ -470,6 +475,10 @@ def enrich_player_matchups(
                     defender_summary({**x["row"], "matchup_min": x["minutes"]}, "historical positional matchup usage")
                     for x in ranked
                 ]
+                context["available"] = True
+                context["confidence"] = "limited_historical_candidates"
+                context["note"] = "Prawdopodobni obrońcy wybrani z historycznych matchupów przeciwko obecnym teammate'om na podobnej roli; przypisanie nie jest pewne."
+                likely_count += 1
 
         # Current confirmed absences are linked only to the same team and to a
         # historical OUT-vs-active split for this exact player/market.
@@ -560,6 +569,8 @@ def enrich_player_matchups(
         "offers_with_position_matchup": positional_count,
         "offers_with_direct_defender_matchup": direct_count,
         "offers_with_confirmed_injury_split": injury_count,
+        "offers_with_likely_defender_candidates": likely_count,
+        "offers_with_rest_context": rest_count,
         "offers_enriched": len(enriched),
         "nba_stats_matchup_rows": len(matchup_rows),
         "position_defense_method": "historical opponent box-score production by exact current ESPN roster position, using all NBA team rosters; minimum 5 team games",
