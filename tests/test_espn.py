@@ -106,3 +106,23 @@ def test_team_roster_keeps_team_abbreviation_separate_from_player_position(tmp_p
     assert roster["espn-123"]["team_abbreviation"] == "GSW"
     assert module.get_team_roster_positions("GSW")["espn-123"]["team_abbreviation"] == "GSW"
     assert len(calls) == 1
+
+
+
+def test_get_positions_for_teams_fetches_unique_rosters_and_merges_results(monkeypatch):
+    import app.espn as module
+
+    calls = []
+
+    def fake_roster(team):
+        calls.append(team)
+        return {
+            f"{team.lower()}-id": {"position": "PG", "team_abbreviation": team},
+            f"player-{team.lower()}": {"position": "PG", "team_abbreviation": team},
+        }
+
+    monkeypatch.setattr(module, "get_team_roster_positions", fake_roster)
+    positions = module.get_positions_for_teams(["NYK", "BOS", "NYK"])
+    assert sorted(calls) == ["BOS", "NYK"]
+    assert positions["bos-id"]["team_abbreviation"] == "BOS"
+    assert positions["nyk-id"]["team_abbreviation"] == "NYK"
