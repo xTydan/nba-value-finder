@@ -12,6 +12,7 @@ import os
 import time
 import re
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import httpx
 
@@ -314,12 +315,23 @@ def get_team_roster_positions(team_abbreviation: str) -> dict[str, dict[str, Any
 
 
 def get_positions_for_teams(team_abbreviations: list[str]) -> dict[str, dict[str, Any]]:
+    """Fetch roster positions with bounded concurrency, then merge deterministically."""
+    teams = sorted({str(x).strip().upper() for x in team_abbreviations if x})
+    results: dict[str, dict[str, dict[str, Any]]] = {}
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = {
+            executor.submit(get_team_roster_positions, team): team
+            for team in teams
+        }
+        for future in as_completed(futures):
+            team = futures[future]
+            try:
+                results[team] = future.result()
+            except ESPNError:
+                results[team] = {}
     combined: dict[str, dict[str, Any]] = {}
-    for abbreviation in sorted({str(x).strip().upper() for x in team_abbreviations if x}):
-        try:
-            combined.update(get_team_roster_positions(abbreviation))
-        except ESPNError:
-            continue
+    for team in teams:
+        combined.update(results.get(team) or {})
     return combined
 
 def get_player_gamelog(player_id: str, season: int | None = None) -> dict[str, Any]:
