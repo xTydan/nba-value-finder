@@ -34,8 +34,8 @@ def test_matchup_backtest_uses_only_settled_archived_context_and_direction():
                     }),
                     _pick("b", "LOSS", "UNDER", {
                         "direct_matchup": None,
-                        "position_defense_delta_pct": -8,
-                        "pace_adjustment_pct": -1,
+                        "position_defense_delta_pct": 8,
+                        "pace_adjustment_pct": 1,
                         "injury_adjustment": None,
                         "schedule_context": {"player": {"back_to_back": False}},
                     }),
