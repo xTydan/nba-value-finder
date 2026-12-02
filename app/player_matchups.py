@@ -590,16 +590,21 @@ def enrich_player_matchups(
                 def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
                 off_pos = _row_position(off_id, position_lookup, row.get("off_player_name") or row.get("offplayername"))
                 def_pos = _row_position(def_id, position_lookup, row.get("def_player_name") or row.get("defplayername"))
+                off_name = normalize_name(
+                    row.get("off_player_name") or row.get("offplayername")
+                )
+                off_team_id = str(row.get("off_team_id") or row.get("offteamid") or "")
+                # NBA Stats person IDs and ESPN roster IDs are different
+                # namespaces. Match the featured player by normalized name,
+                # and use the per-game team IDs as the authoritative team link.
                 if (
-                    pid and off_id == pid
-                    and len(all_player_team_history.get(pid, set())) == 1
-                    and own_team_id in all_player_team_history.get(pid, set())
+                    pname and off_name == pname
+                    and own_team_id and off_team_id == str(own_team_id)
                 ):
                     direct.append(row)
                 if (
                     _group(off_pos) == group and def_id and def_pos
-                    and own_team_id and all_player_teams.get(off_id) == own_team_id
-                    and len(all_player_team_history.get(off_id, set())) == 1
+                    and own_team_id and off_team_id == str(own_team_id)
                 ):
                     same_role.append(row)
             def defender_summary(row: dict[str, Any], label: str) -> dict[str, Any]:
@@ -626,6 +631,7 @@ def enrich_player_matchups(
                 direct_count += 1
             same_role_players = {
                 str(row.get("off_player_id") or row.get("offplayerid") or "")
+                or normalize_name(row.get("off_player_name") or row.get("offplayername"))
                 for row in same_role
             }
             same_role_minutes = sum(_num(row, "matchup_min") or 0 for row in same_role)
