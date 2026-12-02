@@ -260,15 +260,15 @@ def _roster_athletes(node: Any):
 
 def get_team_roster_positions(team_abbreviation: str) -> dict[str, dict[str, Any]]:
     """Return current roster positions keyed by ESPN athlete ID."""
-    abbreviation = str(team_abbreviation or "").strip().upper()
-    if not abbreviation:
+    team_abbreviation = str(team_abbreviation or "").strip().upper()
+    if not team_abbreviation:
         return {}
-    slug = ESPN_TEAM_SLUGS.get(abbreviation, abbreviation.lower())
-    cache_key = ("roster", abbreviation)
+    slug = ESPN_TEAM_SLUGS.get(team_abbreviation, team_abbreviation.lower())
+    cache_key = ("roster", team_abbreviation)
     cached = _CACHE.get(cache_key)
     if cached and time.monotonic() - cached[0] < ROSTER_CACHE_TTL_SECONDS:
         return cached[1]
-    cache_path = DATA_CACHE_DIR / f"espn_roster_{abbreviation}.json"
+    cache_path = DATA_CACHE_DIR / f"espn_roster_{team_abbreviation}.json"
     try:
         if cache_path.is_file() and time.time() - cache_path.stat().st_mtime < ROSTER_CACHE_TTL_SECONDS:
             disk_positions = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -285,16 +285,16 @@ def get_team_roster_positions(team_abbreviation: str) -> dict[str, dict[str, Any
             continue
         raw = athlete.get("position") or {}
         if isinstance(raw, dict):
-            abbreviation = str(raw.get("abbreviation") or raw.get("shortName") or "").upper().strip()
+            position_abbreviation = str(raw.get("abbreviation") or raw.get("shortName") or "").upper().strip()
             name = str(raw.get("displayName") or raw.get("name") or "").strip()
         else:
-            abbreviation, name = str(raw).upper().strip(), str(raw).strip()
-        if abbreviation not in {"PG", "SG", "SF", "PF", "C", "G", "F", "FC", "GF"}:
+            position_abbreviation, name = str(raw).upper().strip(), str(raw).strip()
+        if position_abbreviation not in {"PG", "SG", "SF", "PF", "C", "G", "F", "FC", "GF"}:
             continue
         record = {
             "player_id": player_id,
-            "position": abbreviation, "position_name": name or abbreviation,
-            "team_abbreviation": abbreviation,
+            "position": position_abbreviation, "position_name": name or position_abbreviation,
+            "team_abbreviation": team_abbreviation,
             "position_source": "ESPN current team roster",
             "position_confidence": "high" if abbreviation in {"PG", "SG", "SF", "PF", "C"} else "medium",
         }
