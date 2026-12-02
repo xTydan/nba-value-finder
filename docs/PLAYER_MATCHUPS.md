@@ -5,7 +5,7 @@
 The pre-game player context is split into separate, inspectable signals:
 
 1. **Opponent production allowed by position group** — the target player's current ESPN roster position is grouped into Guard, Forward or Center. Historical opponent box scores are grouped by team-game and position. At least five complete team games are required. The displayed value is production allowed to that group, not a claim that the opponent is weak against every player at that position.
-2. **Direct defender matchup** — when NBA Stats `LeagueSeasonMatchups` returns a historical pairing for this exact offensive player against a defender on the upcoming opponent, the highest-minute pairing is shown as a historical direct matchup.
+2. **Direct defender matchup** — when NBA Stats `BoxScoreMatchupsV3 game-level matchup release` returns a historical pairing for this exact offensive player against a defender on the upcoming opponent, the highest-minute pairing is shown as a historical direct matchup.
 3. **Likely defenders** — if no direct pairing exists, the app lists the opponent defenders who historically spent the most matchup minutes against players in the same broad role group (Guard, Forward or Center). This is a candidate list, not a projected starting lineup or guaranteed assignment. Candidates are limited to defenders who historically guarded at least three current teammates from the same broad role group for a combined 60+ matchup minutes. Since season-level NBA matchup rows do not include the team for each historical game, players with multi-team or roster/log team mismatches are excluded rather than attributing old-team matchups to a new team.
 4. **Confirmed teammate absences** — only current ESPN statuses explicitly marked Out/Inactive are eligible. The player must also have a historical OUT-versus-active split from official-report-derived SportsDataverse injury data. Questionable, Doubtful, Day-To-Day, unknown, and missing report entries do not receive an absence adjustment.
 5. **Recent form and venue split** — the L5 average versus L10, average L10 minutes, and home/away averages from the recent sample are displayed separately; home/away splits are descriptive and are not given a numeric multiplier.
@@ -30,7 +30,7 @@ The pre-game player context is split into separate, inspectable signals:
 
 ## Data sources and definitions
 
-- [NBA Stats `LeagueSeasonMatchups`](https://github.com/swar/nba_api/blob/master/docs/nba_api/stats/endpoints/leagueseasonmatchups.md): offensive player, defensive player, matchup minutes, matchup points, field-goal attempts/makes, assists, turnovers and blocks.
+- [NBA Stats `BoxScoreMatchupsV3 game-level matchup release`](https://github.com/swar/nba_api/blob/master/docs/nba_api/stats/endpoints/leagueseasonmatchups.md): offensive player, defensive player, matchup minutes, matchup points, field-goal attempts/makes, assists, turnovers and blocks.
 - [NBA.com Stats glossary](https://www.nba.com/stats/help/glossary): defensive matchup percentage, defended field-goal percentage, player points difference, rebound chances and other tracking definitions.
 - [ESPN public NBA endpoints](https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard): current roster positions, current injury report and official event box scores.
 - [SportsDataverse NBA datasets](https://github.com/sportsdataverse/sportsdataverse-data): current-season player game logs and historical official-report-derived injury designations.
@@ -40,3 +40,15 @@ The pre-game player context is split into separate, inspectable signals:
 The engine requires deterministic player IDs for direct pairings, exact team resolution for the opponent, pre-game game-log cutoffs for position context, and explicit Out/Inactive status for injury adjustments. The test suite covers parser normalization, position grouping, direct defender joins, shrinkage, and exclusion of Questionable statuses.
 
 The next step before using the adjusted reference as a probability model is historical walk-forward backtesting with archived pre-game inputs, calibration (Brier score/log loss), and comparison against a no-context baseline. Until then, the reference is explanatory context only.
+
+
+### Direct defender data source and freshness
+
+The direct/likely-defender layer now reads the current-season `game_matchups_{season_end}.parquet` release from SportsDataverse's `nba_stats_game_matchups` dataset. The dataset is built from official NBA `BoxScoreMatchupsV3` captures and contains one offensive-player/defender pair per game, including both teams, matchup time, points, assists, turnovers, blocks and shooting. The app aggregates only regular-season rows and caches the result for six hours.
+
+This replaces live requests to `stats.nba.com` from GitHub Actions, where NBA Stats frequently rejects or times out data-center traffic. Per-game team IDs also avoid assigning historical matchups to a player's current team after a trade. Player identity is crosswalked by normalized full name because ESPN roster IDs and NBA Stats person IDs are different namespaces.
+
+Source documentation: https://hoopr.sportsdataverse.org/reference/load_nba_stats_game_matchups.html
+Dataset release: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_matchups
+
+A defender shown in the card is a historical observed matchup, not a forecast of the defender who will guard the player next game. Current likely defenders are inferred only from repeated matchup history against multiple current teammates and remain labelled as candidates.
