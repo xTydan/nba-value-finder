@@ -18,6 +18,12 @@ def _board():
         "player_matchup": {
             "available": True, "adjusted_reference": 15.2,
             "reference_side": "Over", "position_defense_delta_pct": 5.0,
+            "team_injuries": [{
+                "player": "Teammate", "status": "Out", "details": "Ankle",
+                "date": "2026-12-02", "confirmed_out": True, "is_target": False,
+                "provider_raw_payload": {"large": "not archived"},
+            }],
+            "provider_raw_payload": {"large": "not archived"},
         },
         "over_hits": 9,
         "under_hits": 1,
@@ -46,6 +52,9 @@ def test_captures_before_first_tipoff_when_valid_picks_exist(tmp_path, monkeypat
     archived = saved["days"]["2026-11-24"]["picks"][0]
     assert archived["player_matchup"]["adjusted_reference"] == 15.2
     assert archived["matchup_context_version"] == 1
+    assert "provider_raw_payload" not in archived["player_matchup"]
+    assert "date" not in archived["player_matchup"]["team_injuries"][0]
+    assert archived["player_matchup"]["team_injuries"][0]["confirmed_out"] is True
 
 
 
