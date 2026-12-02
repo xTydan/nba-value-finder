@@ -196,6 +196,7 @@ def main():
     matchup_backtest_status = {
         "name": "Matchup backtest (pregame archive)",
         "available": True,
+        "sample_status": matchup_backtest["sample_status"],
         "error": None,
         "message": (
             f"Settled picks with saved pre-game matchup context: "
@@ -216,12 +217,13 @@ def main():
     snapshot = {
         "generated_at": now.isoformat(),
         "refresh_minutes": 60,
-        "sources": [odds_status, injury_status, stats_status, *game_statuses, matchup_source_status, matchup_backtest_status],
+        "sources": [odds_status, injury_status, stats_status, *game_statuses, matchup_source_status],
         "player_analysis": player_analysis,
         "analysis_summary": analysis_summary,
         "matchup_summary": matchup_summary,
         "player_matchup_summary": player_matchup_summary,
         "matchup_backtest": matchup_backtest,
+        "matchup_backtest_status": matchup_backtest_status,
         "nba_matchup_meta": nba_matchup_meta,
         "stats_meta": stats_meta,
         "espn_boxscore_meta": espn_boxscore_meta,
