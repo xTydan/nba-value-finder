@@ -781,6 +781,6 @@ def enrich_player_matchups(
         "offers_enriched": len(enriched),
         "nba_stats_matchup_rows": len(matchup_rows),
         "position_defense_method": "historical opponent box-score production by exact current ESPN roster position, using all NBA team rosters; minimum 5 team games",
-        "direct_matchup_method": "NBA Stats LeagueSeasonMatchups; direct historical pairing or top historical defenders vs same position",
+        "direct_matchup_method": "NBA Stats BoxScoreMatchupsV3 via SportsDataverse; direct historical pairing or top historical defenders vs same position",
         "reference_projection": "L10 mean with conservative capped game-pace, exact-position defense and confirmed-out teammate split adjustments; not calibrated",
     }
