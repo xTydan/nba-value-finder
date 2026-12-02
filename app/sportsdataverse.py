@@ -415,6 +415,7 @@ def _teammate_splits(
                 "position": (positions.get(teammate_id) or positions.get(normalize_name(_report_name(report.get("report_player_name")))) or {}).get("position"),
                 "active_values": [], "out_values": [],
                 "active_minutes": [], "out_minutes": [],
+                "target_active_minutes": [], "target_out_minutes": [],
             })
             if not entry.get("name") or entry["name"] == teammate_id:
                 entry["name"] = _report_name(report.get("report_player_name")) or teammate_id
