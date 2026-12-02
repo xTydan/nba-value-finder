@@ -59,3 +59,12 @@ A defender shown in the card is a historical observed matchup, not a forecast of
 The NBA's matchup tracking reports who actually defended whom and the outcomes while that pairing was on court; it does not identify the next game's intended assignment. A recent 2026 preprint on role similarity and teammate minutes found a small within-game association with minutes allocation, but did not find a statistically detectable reduction in retrospective minute-forecast error from that similarity feature. The app therefore keeps defender history descriptive and does not add a made-up universal points/assists/rebounds multiplier. The adjusted reference uses only the independently measured position-defense, pace and confirmed-absence adjustments described above.
 
 Research: [Who Fills the Gap? Role Similarity and Teammates' Minutes When NBA Players Are Ruled Out](https://arxiv.org/abs/2611.34688).
+
+
+### Matchup history quality controls (December 2026)
+
+- Direct offensive-player/defender pairs now retain the latest observed game date, joined by the official NBA game ID to the season game-log feed. The UI shows up to three observed defenders, ordered by most recent appearance (then total matchup minutes), rather than presenting one season-total leader as if it were the current assignment.
+- Missing provider statistics remain null. A missing points/assists/turnovers/blocks/shooting value is never silently converted to zero; aggregate fields that contain incomplete source observations are withheld instead of being presented as complete totals.
+- Historical candidate defenders are derived from actual BoxScoreMatchupsV3 pairs involving current teammates in the target player's broad role group. The defender's roster position is displayed when available, but a missing defender-position label does not discard an otherwise valid observed pairing. Candidates remain explicitly labelled as historical usage, not a confirmed next-game assignment.
+- Candidate totals aggregate matchup minutes across several current teammates. The UI therefore reports the number of teammates represented and does not mislabel combined multi-player totals as one player's points allowed or games.
+- The direct and candidate layers remain descriptive context. They do not change the L10-based reference projection or the TOP PICK ranking.
