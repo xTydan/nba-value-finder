@@ -180,3 +180,46 @@ def test_rest_context_uses_eastern_game_day_and_team_schedule():
     assert rest["player"]["back_to_back"] is True
     assert rest["team"]["games_last_7_days"] == 1
     assert rest["opponent"]["back_to_back"] is True
+
+
+
+def test_fetch_defensive_matchups_queries_upcoming_opponents_and_normalizes_rows(tmp_path, monkeypatch):
+    import app.player_matchups as module
+
+    module._CACHE.clear()
+    monkeypatch.setattr(module, "DATA_CACHE_DIR", tmp_path)
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "resultSets": [{
+                    "name": "SeasonMatchups",
+                    "headers": ["OFF_PLAYER_ID", "DEF_PLAYER_ID", "MATCHUP_MIN"],
+                    "rowSet": [[10, 20, "12:30"]],
+                }]
+            }
+
+    calls = []
+
+    def fake_get(url, params, headers, timeout):
+        calls.append((url, params, headers, timeout))
+        return FakeResponse()
+
+    monkeypatch.setattr(module.httpx, "get", fake_get)
+    logs = [
+        _row("g1", 1610612738, 20, "Defender", 100, "2026-11-20", "BOS"),
+        _row("g1", 1610612752, 10, "Target", 20, "2026-11-20", "NYK"),
+    ]
+    offers = [{
+        "player_id": "10", "player": "Target",
+        "home_team": "Boston Celtics", "away_team": "New York Knicks",
+    }]
+    positions = {"10": {"team_abbreviation": "NYK", "position": "PG"}}
+    rows, meta = module.fetch_defensive_matchups(offers, logs, positions)
+    assert len(calls) == 1
+    assert calls[0][1]["DefTeamID"] == "1610612738"
+    assert rows[0]["def_team_id"] == "1610612738"
+    assert meta["teams_fetched"] == 1
