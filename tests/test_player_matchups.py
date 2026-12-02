@@ -39,8 +39,8 @@ def test_position_allowed_uses_opponent_boxscore_by_game_and_position():
         "20": {"position": "SG"},
     }
     allowed, counts = _build_position_allowed(logs, positions)
-    assert counts["1"]["G"] == 5
-    assert allowed["1"]["G:player_points"] == [20, 21, 22, 23, 24]
+    assert counts["1"]["PG"] == 5
+    assert allowed["1"]["PG:player_points"] == [20, 21, 22, 23, 24]
 
 
 def test_enrichment_attaches_direct_defender_and_shrunk_confirmed_injury_impact():
