@@ -451,3 +451,8 @@ body{background:radial-gradient(ellipse at 50% -15%,#142d4b 0%,#0a1423 42%,#080f
 .player-matchup-note{font-size:9px;color:#8fa9c4;line-height:1.5}
 .player-matchup .muted{font-size:10px;color:#8fa9c4}
 @media(max-width:600px){.player-matchup{padding:10px}.player-matchup-grid{grid-template-columns:1fr}.reference-box>strong{font-size:22px}}
+
+
+.schedule-context{display:grid;gap:5px;padding:10px 12px;border:1px solid #294968;border-radius:8px;background:#0b1a2b}
+.schedule-context>b{font-size:10px;letter-spacing:.6px;color:#b9dcff}
+.schedule-context>span{font-size:10px;line-height:1.4;color:#c0d2e5}
