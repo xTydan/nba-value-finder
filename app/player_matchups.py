@@ -598,6 +598,12 @@ def enrich_player_matchups(
             context["difference_vs_line_pct"] = round(difference / line * 100, 1) if difference is not None and line else None
             context["confidence"] = context["confidence"] if context["confidence"] != "unavailable" else ("limited" if factors else "unavailable")
             context["reference_note"] = "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+        if (context.get("target_injury", {}).get("confirmed_out")):
+            context["adjusted_reference"] = None
+            context["difference_vs_line"] = None
+            context["reference_side"] = None
+            context["difference_vs_line_pct"] = None
+            context["reference_note"] = "Zawodnik ma potwierdzony status OUT – nie pokazuję referencyjnej wartości dla tej linii."
         item["player_matchup"] = context
         enriched.append(item)
 
