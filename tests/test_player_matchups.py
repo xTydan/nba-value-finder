@@ -61,7 +61,7 @@ def test_enrichment_attaches_direct_defender_and_shrunk_confirmed_injury_impact(
     offer = {
         "player_id": "10", "player": "Target Guard", "market": "player_points",
         "line": 22.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
-        "analysis_key": "10:player_points",
+        "analysis_key": "10:player_points", "best_side": "over",
         "form": {"average_l10": 20, "recent_values": [20] * 10},
     }
     matchup_rows = [{
@@ -91,6 +91,7 @@ def test_enrichment_attaches_direct_defender_and_shrunk_confirmed_injury_impact(
     assert context["adjusted_reference"] == 21.33
     assert context["reference_side"] == "Under"
     assert context["difference_vs_line"] == -1.17
+    assert context["side_alignment"] == "opposes"
     assert summary["offers_with_direct_defender_matchup"] == 1
     assert summary["offers_with_confirmed_injury_split"] == 1
 
