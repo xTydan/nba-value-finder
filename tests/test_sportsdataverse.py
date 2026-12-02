@@ -188,3 +188,7 @@ def test_lineup_splits_ignore_teammates_below_fifteen_minutes():
 
     assert [row["teammate_id"] for row in splits] == ["starter"]
     assert splits[0]["average_teammate_minutes"] == 25
+    assert splits[0]["minutes_with_active"] == 34
+    assert splits[0]["minutes_with_out"] == 34
+    assert splits[0]["production_per_minute_with_active"] == round(10 / 34, 4)
+    assert splits[0]["production_per_minute_with_out"] == round(20 / 34, 4)
