@@ -28,7 +28,7 @@ function playerMatchupHTML(c){
  const delta=c.position_defense_delta_pct;
  const defense=delta===null||delta===undefined?'Brak porównania':(Number(delta)>0?'+':'')+Number(delta).toFixed(1)+'% vs liga';
  const direct=c.direct_matchup;
- const defender=direct?'<div class="defender-row direct"><b>'+esc(direct.player)+'</b><span>'+esc(direct.position||'—')+' · '+num(direct.matchup_minutes)+' min krycia · '+num(direct.matchup_points)+' pkt w matchupach · FG '+(direct.matchup_fg_pct===null?'—':num(direct.matchup_fg_pct)+'%')+'</span><small>Bezpośredni matchup z danych NBA Stats z bieżącego sezonu</small></div>':'';
+ const defender=direct?'<div class="defender-row direct"><b>'+esc(direct.player)+'</b><span>'+esc(direct.position||'—')+' · '+num(direct.matchup_minutes)+' min krycia / '+esc(direct.matchup_games??'—')+' meczów · '+num(direct.matchup_points)+' pkt w matchupach · FG '+(direct.matchup_fg_pct===null?'—':num(direct.matchup_fg_pct)+'%')+'</span><small>Bezpośredni matchup z danych NBA Stats z bieżącego sezonu</small></div>':'';
  const likely=(c.likely_defenders||[]).map(d=>'<div class="defender-row"><b>'+esc(d.player)+'</b><span>'+esc(d.position||'—')+' · '+num(d.matchup_minutes)+' min krycia · '+num(d.matchup_points)+' pkt w matchupach</span></div>').join('');
  const adjustments=c.injury_adjustment?.players||[];
  const teamInjuries=c.team_injuries||[];
