@@ -9849,7 +9849,7 @@
       ]
     },
     "2026-12-03": {
-      "captured_at": "2026-12-02T23:13:23.342963+00:00",
+      "captured_at": "2026-12-02T23:16:31.500485+00:00",
       "picks": [
         {
           "pick_id": "852708|1643530|player_points|8.5|OVER",
@@ -9939,7 +9939,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -10031,7 +10031,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -10123,7 +10123,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -10215,99 +10215,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "913273|1627826|player_steals|0.5|UNDER",
-          "player": "Ivica Zubac",
-          "player_id": "1627826",
-          "team": null,
-          "home_team": "Atlanta Hawks",
-          "away_team": "Indiana Pacers",
-          "event_id": "913273",
-          "game_date_et": "2026-12-02",
-          "market": "player_steals",
-          "line": 0.5,
-          "side": "UNDER",
-          "odds": 1.7519,
-          "bookmaker": "Stoiximan",
-          "l10_hits": 10,
-          "l10_sample": 10,
-          "player_matchup": {
-            "version": 2,
-            "available": true,
-            "position": "C",
-            "opponent": "ATL",
-            "recent_form": {
-              "average_l5": 0.0,
-              "delta_l5_vs_l10": 0.0,
-              "average_minutes_l10": 27.3,
-              "last_game_date": "2026-11-28"
-            },
-            "venue_split": {
-              "target_venue": "away",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "schedule_context": {
-              "player": {
-                "rest_days": 3,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-11-28"
-              },
-              "team": {
-                "rest_days": 3,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-11-28"
-              },
-              "opponent": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-11-29"
-              },
-              "home_away": "away"
-            },
-            "position_sample_games": 18,
-            "position_allowed": 1.23,
-            "league_position_average": 0.94,
-            "position_defense_delta_pct": 30.5,
-            "likely_defenders": [],
-            "direct_matchup": null,
-            "direct_matchups": [],
-            "injury_adjustment": null,
-            "pace_adjustment_pct": 1.9,
-            "adjusted_reference": 0.0,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
-            "team_injuries": [],
-            "baseline_l10": 0.0,
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": 1.9
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": 8.0
-              }
-            ],
-            "difference_vs_line": -0.5,
-            "reference_side": "Under",
-            "difference_vs_line_pct": -100.0,
-            "selected_side": "Under",
-            "side_alignment": "supports",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -10371,14 +10279,66 @@
             "position_allowed": 20.65,
             "league_position_average": 22.04,
             "position_defense_delta_pct": -6.3,
-            "likely_defenders": [],
+            "likely_defenders": [
+              {
+                "player_id": "1629638",
+                "player": "Nickeil Alexander-Walker",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 7.8,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-02",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              },
+              {
+                "player_id": "1630700",
+                "player": "Dyson Daniels",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 7.4,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-02",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              },
+              {
+                "player_id": "1630598",
+                "player": "Aaron Wiggins",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 6.0,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-02",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              }
+            ],
             "direct_matchup": null,
             "direct_matchups": [],
             "injury_adjustment": null,
             "pace_adjustment_pct": 1.9,
             "adjusted_reference": 15.97,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "confidence": "limited_historical_candidates",
+            "note": "Bezpośrednia historia krycia oraz kandydaci z matchupów obecnych teammate'ów na podobnej roli; kandydaci nie są potwierdzonym przydziałem na kolejny mecz.",
             "team_injuries": [],
             "baseline_l10": 16.3,
             "reference_factors": [
@@ -10399,7 +10359,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -10555,7 +10515,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -10647,7 +10607,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -10739,7 +10699,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -10831,99 +10791,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "852705|1630198|player_rebounds_assists|6.5|UNDER",
-          "player": "Isaiah Joe",
-          "player_id": "1630198",
-          "team": null,
-          "home_team": "Detroit Pistons",
-          "away_team": "Memphis Grizzlies",
-          "event_id": "852705",
-          "game_date_et": "2026-12-02",
-          "market": "player_rebounds_assists",
-          "line": 6.5,
-          "side": "UNDER",
-          "odds": 1.9091,
-          "bookmaker": "Hard Rock Bet",
-          "l10_hits": 9,
-          "l10_sample": 10,
-          "player_matchup": {
-            "version": 2,
-            "available": true,
-            "position": "G",
-            "opponent": "MEM",
-            "recent_form": {
-              "average_l5": 7.4,
-              "delta_l5_vs_l10": 2.4,
-              "average_minutes_l10": 22.2,
-              "last_game_date": "2026-11-30"
-            },
-            "venue_split": {
-              "target_venue": "home",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "schedule_context": {
-              "player": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-30"
-              },
-              "team": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-30"
-              },
-              "opponent": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-29"
-              },
-              "home_away": "home"
-            },
-            "position_sample_games": 21,
-            "position_allowed": 8.7,
-            "league_position_average": 9.42,
-            "position_defense_delta_pct": -7.6,
-            "likely_defenders": [],
-            "direct_matchup": null,
-            "direct_matchups": [],
-            "injury_adjustment": null,
-            "pace_adjustment_pct": -1.0,
-            "adjusted_reference": 4.71,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
-            "team_injuries": [],
-            "baseline_l10": 5.0,
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": -1.0
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": -4.8
-              }
-            ],
-            "difference_vs_line": -1.79,
-            "reference_side": "Under",
-            "difference_vs_line_pct": -27.5,
-            "selected_side": "Under",
-            "side_alignment": "supports",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -11015,7 +10883,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -11107,7 +10975,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -11199,7 +11067,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -11291,7 +11159,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -11383,7 +11251,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -11475,7 +11343,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -11539,14 +11407,66 @@
             "position_allowed": 16.03,
             "league_position_average": 17.21,
             "position_defense_delta_pct": -6.9,
-            "likely_defenders": [],
+            "likely_defenders": [
+              {
+                "player_id": "1629638",
+                "player": "Nickeil Alexander-Walker",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 7.8,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-02",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              },
+              {
+                "player_id": "1630700",
+                "player": "Dyson Daniels",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 7.4,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-02",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              },
+              {
+                "player_id": "1630598",
+                "player": "Aaron Wiggins",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 6.0,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-02",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              }
+            ],
             "direct_matchup": null,
             "direct_matchups": [],
             "injury_adjustment": null,
             "pace_adjustment_pct": 1.9,
             "adjusted_reference": 15.22,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "confidence": "limited_historical_candidates",
+            "note": "Bezpośrednia historia krycia oraz kandydaci z matchupów obecnych teammate'ów na podobnej roli; kandydaci nie są potwierdzonym przydziałem na kolejny mecz.",
             "team_injuries": [],
             "baseline_l10": 15.6,
             "reference_factors": [
@@ -11567,7 +11487,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -11659,7 +11579,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -11815,7 +11735,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -11907,7 +11827,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -11999,7 +11919,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -12155,7 +12075,99 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "852705|1630198|player_rebounds_assists|6.5|UNDER",
+          "player": "Isaiah Joe",
+          "player_id": "1630198",
+          "team": null,
+          "home_team": "Detroit Pistons",
+          "away_team": "Memphis Grizzlies",
+          "event_id": "852705",
+          "game_date_et": "2026-12-02",
+          "market": "player_rebounds_assists",
+          "line": 6.5,
+          "side": "UNDER",
+          "odds": 1.8333,
+          "bookmaker": "Elabet",
+          "l10_hits": 9,
+          "l10_sample": 10,
+          "player_matchup": {
+            "version": 2,
+            "available": true,
+            "position": "G",
+            "opponent": "MEM",
+            "recent_form": {
+              "average_l5": 7.4,
+              "delta_l5_vs_l10": 2.4,
+              "average_minutes_l10": 22.2,
+              "last_game_date": "2026-11-30"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "schedule_context": {
+              "player": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-30"
+              },
+              "team": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-30"
+              },
+              "opponent": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-29"
+              },
+              "home_away": "home"
+            },
+            "position_sample_games": 21,
+            "position_allowed": 8.7,
+            "league_position_average": 9.42,
+            "position_defense_delta_pct": -7.6,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "pace_adjustment_pct": -1.0,
+            "adjusted_reference": 4.71,
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "team_injuries": [],
+            "baseline_l10": 5.0,
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.0
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -4.8
+              }
+            ],
+            "difference_vs_line": -1.79,
+            "reference_side": "Under",
+            "difference_vs_line_pct": -27.5,
+            "selected_side": "Under",
+            "side_alignment": "supports",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -12247,7 +12259,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -12339,7 +12351,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -12431,7 +12443,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -12523,7 +12535,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -12615,7 +12627,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -12771,7 +12783,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -12863,7 +12875,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -12955,7 +12967,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -13047,7 +13059,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -13203,7 +13215,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -13295,7 +13307,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -13387,7 +13399,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -13479,7 +13491,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -13543,14 +13555,66 @@
             "position_allowed": 25.03,
             "league_position_average": 26.64,
             "position_defense_delta_pct": -6.0,
-            "likely_defenders": [],
+            "likely_defenders": [
+              {
+                "player_id": "1629638",
+                "player": "Nickeil Alexander-Walker",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 7.8,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-02",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              },
+              {
+                "player_id": "1630700",
+                "player": "Dyson Daniels",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 7.4,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-02",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              },
+              {
+                "player_id": "1630598",
+                "player": "Aaron Wiggins",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 6.0,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-02",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              }
+            ],
             "direct_matchup": null,
             "direct_matchups": [],
             "injury_adjustment": null,
             "pace_adjustment_pct": 1.9,
             "adjusted_reference": 20.22,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "confidence": "limited_historical_candidates",
+            "note": "Bezpośrednia historia krycia oraz kandydaci z matchupów obecnych teammate'ów na podobnej roli; kandydaci nie są potwierdzonym przydziałem na kolejny mecz.",
             "team_injuries": [],
             "baseline_l10": 20.6,
             "reference_factors": [
@@ -13571,7 +13635,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -13588,7 +13652,7 @@
           "line": 7.5,
           "side": "OVER",
           "odds": 1.8,
-          "bookmaker": "FanDuel",
+          "bookmaker": "theScore Bet",
           "l10_hits": 9,
           "l10_sample": 10,
           "player_matchup": {
@@ -13663,7 +13727,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -13819,7 +13883,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -13911,7 +13975,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -14003,7 +14067,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -14095,7 +14159,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -14187,7 +14251,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -14279,7 +14343,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -14371,7 +14435,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -14527,7 +14591,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -14619,7 +14683,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -14711,7 +14775,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -14803,7 +14867,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -14895,7 +14959,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -14987,7 +15051,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -15079,7 +15143,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -15171,7 +15235,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -15263,7 +15327,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -15355,7 +15419,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -15447,7 +15511,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -15539,7 +15603,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -15631,7 +15695,99 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "852705|1629660|player_points_rebounds_assists|27.5|OVER",
+          "player": "Ty Jerome",
+          "player_id": "1629660",
+          "team": null,
+          "home_team": "Detroit Pistons",
+          "away_team": "Memphis Grizzlies",
+          "event_id": "852705",
+          "game_date_et": "2026-12-02",
+          "market": "player_points_rebounds_assists",
+          "line": 27.5,
+          "side": "OVER",
+          "odds": 1.9009,
+          "bookmaker": "FanDuel",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "version": 2,
+            "available": true,
+            "position": "G",
+            "opponent": "DET",
+            "recent_form": {
+              "average_l5": 26.6,
+              "delta_l5_vs_l10": -1.7,
+              "average_minutes_l10": 28.5,
+              "last_game_date": "2026-11-29"
+            },
+            "venue_split": {
+              "target_venue": "away",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-29"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-29"
+              },
+              "opponent": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-30"
+              },
+              "home_away": "away"
+            },
+            "position_sample_games": 20,
+            "position_allowed": 23.9,
+            "league_position_average": 26.64,
+            "position_defense_delta_pct": -10.3,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "pace_adjustment_pct": -1.0,
+            "adjusted_reference": 26.22,
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "team_injuries": [],
+            "baseline_l10": 28.3,
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.0
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -6.4
+              }
+            ],
+            "difference_vs_line": -1.28,
+            "reference_side": "Under",
+            "difference_vs_line_pct": -4.7,
+            "selected_side": "Over",
+            "side_alignment": "opposes",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -15723,7 +15879,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -15879,7 +16035,99 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "852705|1642285|player_points_assists|16.5|OVER",
+          "player": "Cam Spencer",
+          "player_id": "1642285",
+          "team": null,
+          "home_team": "Detroit Pistons",
+          "away_team": "Memphis Grizzlies",
+          "event_id": "852705",
+          "game_date_et": "2026-12-02",
+          "market": "player_points_assists",
+          "line": 16.5,
+          "side": "OVER",
+          "odds": 1.8929,
+          "bookmaker": "FanDuel",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "version": 2,
+            "available": true,
+            "position": "G",
+            "opponent": "DET",
+            "recent_form": {
+              "average_l5": 19.0,
+              "delta_l5_vs_l10": -2.3,
+              "average_minutes_l10": 27.5,
+              "last_game_date": "2026-11-29"
+            },
+            "venue_split": {
+              "target_venue": "away",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-29"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-29"
+              },
+              "opponent": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-30"
+              },
+              "home_away": "away"
+            },
+            "position_sample_games": 20,
+            "position_allowed": 20.12,
+            "league_position_average": 22.04,
+            "position_defense_delta_pct": -8.7,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "pace_adjustment_pct": -1.0,
+            "adjusted_reference": 19.94,
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "team_injuries": [],
+            "baseline_l10": 21.3,
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.0
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -5.4
+              }
+            ],
+            "difference_vs_line": 3.44,
+            "reference_side": "Over",
+            "difference_vs_line_pct": 20.9,
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -15971,99 +16219,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "852705|1629660|player_points_rebounds_assists|27.5|OVER",
-          "player": "Ty Jerome",
-          "player_id": "1629660",
-          "team": null,
-          "home_team": "Detroit Pistons",
-          "away_team": "Memphis Grizzlies",
-          "event_id": "852705",
-          "game_date_et": "2026-12-02",
-          "market": "player_points_rebounds_assists",
-          "line": 27.5,
-          "side": "OVER",
-          "odds": 1.8929,
-          "bookmaker": "Pinnacle",
-          "l10_hits": 8,
-          "l10_sample": 10,
-          "player_matchup": {
-            "version": 2,
-            "available": true,
-            "position": "G",
-            "opponent": "DET",
-            "recent_form": {
-              "average_l5": 26.6,
-              "delta_l5_vs_l10": -1.7,
-              "average_minutes_l10": 28.5,
-              "last_game_date": "2026-11-29"
-            },
-            "venue_split": {
-              "target_venue": "away",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "schedule_context": {
-              "player": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-29"
-              },
-              "team": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-29"
-              },
-              "opponent": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-30"
-              },
-              "home_away": "away"
-            },
-            "position_sample_games": 20,
-            "position_allowed": 23.9,
-            "league_position_average": 26.64,
-            "position_defense_delta_pct": -10.3,
-            "likely_defenders": [],
-            "direct_matchup": null,
-            "direct_matchups": [],
-            "injury_adjustment": null,
-            "pace_adjustment_pct": -1.0,
-            "adjusted_reference": 26.22,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
-            "team_injuries": [],
-            "baseline_l10": 28.3,
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": -1.0
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": -6.4
-              }
-            ],
-            "difference_vs_line": -1.28,
-            "reference_side": "Under",
-            "difference_vs_line_pct": -4.7,
-            "selected_side": "Over",
-            "side_alignment": "opposes",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -16155,99 +16311,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "852705|1642285|player_points_assists|16.5|OVER",
-          "player": "Cam Spencer",
-          "player_id": "1642285",
-          "team": null,
-          "home_team": "Detroit Pistons",
-          "away_team": "Memphis Grizzlies",
-          "event_id": "852705",
-          "game_date_et": "2026-12-02",
-          "market": "player_points_assists",
-          "line": 16.5,
-          "side": "OVER",
-          "odds": 1.9091,
-          "bookmaker": "Fanatics",
-          "l10_hits": 8,
-          "l10_sample": 10,
-          "player_matchup": {
-            "version": 2,
-            "available": true,
-            "position": "G",
-            "opponent": "DET",
-            "recent_form": {
-              "average_l5": 19.0,
-              "delta_l5_vs_l10": -2.3,
-              "average_minutes_l10": 27.5,
-              "last_game_date": "2026-11-29"
-            },
-            "venue_split": {
-              "target_venue": "away",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "schedule_context": {
-              "player": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-29"
-              },
-              "team": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-29"
-              },
-              "opponent": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-30"
-              },
-              "home_away": "away"
-            },
-            "position_sample_games": 20,
-            "position_allowed": 20.12,
-            "league_position_average": 22.04,
-            "position_defense_delta_pct": -8.7,
-            "likely_defenders": [],
-            "direct_matchup": null,
-            "direct_matchups": [],
-            "injury_adjustment": null,
-            "pace_adjustment_pct": -1.0,
-            "adjusted_reference": 19.94,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
-            "team_injuries": [],
-            "baseline_l10": 21.3,
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": -1.0
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": -5.4
-              }
-            ],
-            "difference_vs_line": 3.44,
-            "reference_side": "Over",
-            "difference_vs_line_pct": 20.9,
-            "selected_side": "Over",
-            "side_alignment": "supports",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -16339,7 +16403,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -16356,7 +16420,7 @@
           "line": 7.5,
           "side": "OVER",
           "odds": 1.9091,
-          "bookmaker": "Stoiximan",
+          "bookmaker": "Elabet",
           "l10_hits": 8,
           "l10_sample": 10,
           "player_matchup": {
@@ -16431,7 +16495,191 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "852709|1629012|player_points_assists|9.5|OVER",
+          "player": "Collin Sexton",
+          "player_id": "1629012",
+          "team": null,
+          "home_team": "New Orleans Pelicans",
+          "away_team": "Los Angeles Lakers",
+          "event_id": "852709",
+          "game_date_et": "2026-12-02",
+          "market": "player_points_assists",
+          "line": 9.5,
+          "side": "OVER",
+          "odds": 1.9091,
+          "bookmaker": "Elabet",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "version": 2,
+            "available": true,
+            "position": "G",
+            "opponent": "NOP",
+            "recent_form": {
+              "average_l5": 10.2,
+              "delta_l5_vs_l10": -3.1,
+              "average_minutes_l10": 19.0,
+              "last_game_date": "2026-11-30"
+            },
+            "venue_split": {
+              "target_venue": "away",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "schedule_context": {
+              "player": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-30"
+              },
+              "team": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-30"
+              },
+              "opponent": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-30"
+              },
+              "home_away": "away"
+            },
+            "position_sample_games": 22,
+            "position_allowed": 24.62,
+            "league_position_average": 22.04,
+            "position_defense_delta_pct": 11.7,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "pace_adjustment_pct": 0.4,
+            "adjusted_reference": 14.37,
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "team_injuries": [],
+            "baseline_l10": 13.3,
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": 0.4
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": 7.6
+              }
+            ],
+            "difference_vs_line": 4.87,
+            "reference_side": "Over",
+            "difference_vs_line_pct": 51.2,
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "852705|1642450|player_rebounds|3.5|OVER",
+          "player": "Daniss Jenkins",
+          "player_id": "1642450",
+          "team": null,
+          "home_team": "Detroit Pistons",
+          "away_team": "Memphis Grizzlies",
+          "event_id": "852705",
+          "game_date_et": "2026-12-02",
+          "market": "player_rebounds",
+          "line": 3.5,
+          "side": "OVER",
+          "odds": 1.9091,
+          "bookmaker": "DraftKings",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "version": 2,
+            "available": true,
+            "position": "G",
+            "opponent": "MEM",
+            "recent_form": {
+              "average_l5": 3.6,
+              "delta_l5_vs_l10": -0.2,
+              "average_minutes_l10": 35.8,
+              "last_game_date": "2026-11-30"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "schedule_context": {
+              "player": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-30"
+              },
+              "team": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-30"
+              },
+              "opponent": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-29"
+              },
+              "home_away": "home"
+            },
+            "position_sample_games": 21,
+            "position_allowed": 4.26,
+            "league_position_average": 4.6,
+            "position_defense_delta_pct": -7.3,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "pace_adjustment_pct": -1.0,
+            "adjusted_reference": 3.59,
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "team_injuries": [],
+            "baseline_l10": 3.8,
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.0
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -4.6
+              }
+            ],
+            "difference_vs_line": 0.09,
+            "reference_side": "Over",
+            "difference_vs_line_pct": 2.5,
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -16587,7 +16835,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -16679,7 +16927,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -16835,7 +17083,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -16927,7 +17175,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -17083,7 +17331,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -17239,7 +17487,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -17395,7 +17643,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -17551,7 +17799,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -17643,7 +17891,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -17735,7 +17983,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -17827,7 +18075,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -17983,7 +18231,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -18139,7 +18387,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -18231,7 +18479,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -18323,7 +18571,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -18415,7 +18663,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -18507,7 +18755,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -18599,7 +18847,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -18691,7 +18939,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -18847,7 +19095,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -19003,7 +19251,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -19095,7 +19343,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -19187,7 +19435,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -19279,99 +19527,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "852709|1629012|player_points_assists|9.5|OVER",
-          "player": "Collin Sexton",
-          "player_id": "1629012",
-          "team": null,
-          "home_team": "New Orleans Pelicans",
-          "away_team": "Los Angeles Lakers",
-          "event_id": "852709",
-          "game_date_et": "2026-12-02",
-          "market": "player_points_assists",
-          "line": 9.5,
-          "side": "OVER",
-          "odds": 1.8696,
-          "bookmaker": "Elabet",
-          "l10_hits": 8,
-          "l10_sample": 10,
-          "player_matchup": {
-            "version": 2,
-            "available": true,
-            "position": "G",
-            "opponent": "NOP",
-            "recent_form": {
-              "average_l5": 10.2,
-              "delta_l5_vs_l10": -3.1,
-              "average_minutes_l10": 19.0,
-              "last_game_date": "2026-11-30"
-            },
-            "venue_split": {
-              "target_venue": "away",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "schedule_context": {
-              "player": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-30"
-              },
-              "team": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-30"
-              },
-              "opponent": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-30"
-              },
-              "home_away": "away"
-            },
-            "position_sample_games": 22,
-            "position_allowed": 24.62,
-            "league_position_average": 22.04,
-            "position_defense_delta_pct": 11.7,
-            "likely_defenders": [],
-            "direct_matchup": null,
-            "direct_matchups": [],
-            "injury_adjustment": null,
-            "pace_adjustment_pct": 0.4,
-            "adjusted_reference": 14.37,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
-            "team_injuries": [],
-            "baseline_l10": 13.3,
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": 0.4
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": 7.6
-              }
-            ],
-            "difference_vs_line": 4.87,
-            "reference_side": "Over",
-            "difference_vs_line_pct": 51.2,
-            "selected_side": "Over",
-            "side_alignment": "supports",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -19463,7 +19619,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -19555,7 +19711,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -19647,7 +19803,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -19739,7 +19895,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -19831,7 +19987,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -19987,7 +20143,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -20143,7 +20299,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -20299,21 +20455,21 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
         {
-          "pick_id": "852705|1642450|player_rebounds|3.5|OVER",
-          "player": "Daniss Jenkins",
-          "player_id": "1642450",
+          "pick_id": "852709|1631222|player_rebounds_assists|5.5|OVER",
+          "player": "Jake Laravia",
+          "player_id": "1631222",
           "team": null,
-          "home_team": "Detroit Pistons",
-          "away_team": "Memphis Grizzlies",
-          "event_id": "852705",
+          "home_team": "New Orleans Pelicans",
+          "away_team": "Los Angeles Lakers",
+          "event_id": "852709",
           "game_date_et": "2026-12-02",
-          "market": "player_rebounds",
-          "line": 3.5,
+          "market": "player_rebounds_assists",
+          "line": 5.5,
           "side": "OVER",
           "odds": 1.9524,
           "bookmaker": "Elabet",
@@ -20322,16 +20478,16 @@
           "player_matchup": {
             "version": 2,
             "available": true,
-            "position": "G",
-            "opponent": "MEM",
+            "position": "F",
+            "opponent": "NOP",
             "recent_form": {
-              "average_l5": 3.6,
-              "delta_l5_vs_l10": -0.2,
-              "average_minutes_l10": 35.8,
+              "average_l5": 6.8,
+              "delta_l5_vs_l10": -0.8,
+              "average_minutes_l10": 28.4,
               "last_game_date": "2026-11-30"
             },
             "venue_split": {
-              "target_venue": "home",
+              "target_venue": "away",
               "home_average": null,
               "home_games": 0,
               "away_average": null,
@@ -20352,46 +20508,46 @@
                 "last_game_date": "2026-11-30"
               },
               "opponent": {
-                "rest_days": 2,
+                "rest_days": 1,
                 "back_to_back": false,
                 "games_last_7_days": 3,
-                "last_game_date": "2026-11-29"
+                "last_game_date": "2026-11-30"
               },
-              "home_away": "home"
+              "home_away": "away"
             },
-            "position_sample_games": 21,
-            "position_allowed": 4.26,
-            "league_position_average": 4.6,
-            "position_defense_delta_pct": -7.3,
+            "position_sample_games": 22,
+            "position_allowed": 11.16,
+            "league_position_average": 10.58,
+            "position_defense_delta_pct": 5.5,
             "likely_defenders": [],
             "direct_matchup": null,
             "direct_matchups": [],
             "injury_adjustment": null,
-            "pace_adjustment_pct": -1.0,
-            "adjusted_reference": 3.59,
+            "pace_adjustment_pct": 0.4,
+            "adjusted_reference": 7.9,
             "confidence": "moderate",
             "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
             "team_injuries": [],
-            "baseline_l10": 3.8,
+            "baseline_l10": 7.6,
             "reference_factors": [
               {
                 "type": "game_pace",
-                "applied_pct": -1.0
+                "applied_pct": 0.4
               },
               {
                 "type": "position_defense",
-                "applied_pct": -4.6
+                "applied_pct": 3.6
               }
             ],
-            "difference_vs_line": 0.09,
+            "difference_vs_line": 2.4,
             "reference_side": "Over",
-            "difference_vs_line_pct": 2.5,
+            "difference_vs_line_pct": 43.7,
             "selected_side": "Over",
             "side_alignment": "supports",
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -20483,7 +20639,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -20639,7 +20795,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -20731,7 +20887,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -20887,7 +21043,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -21043,7 +21199,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -21135,7 +21291,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -21227,7 +21383,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -21383,7 +21539,191 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "852705|1629130|player_points|11.5|OVER",
+          "player": "Duncan Robinson",
+          "player_id": "1629130",
+          "team": null,
+          "home_team": "Detroit Pistons",
+          "away_team": "Memphis Grizzlies",
+          "event_id": "852705",
+          "game_date_et": "2026-12-02",
+          "market": "player_points",
+          "line": 11.5,
+          "side": "OVER",
+          "odds": 1.8333,
+          "bookmaker": "FanDuel",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "version": 2,
+            "available": true,
+            "position": "F",
+            "opponent": "MEM",
+            "recent_form": {
+              "average_l5": 12.6,
+              "delta_l5_vs_l10": -3.0,
+              "average_minutes_l10": 30.0,
+              "last_game_date": "2026-11-30"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "schedule_context": {
+              "player": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-11-30"
+              },
+              "team": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-30"
+              },
+              "opponent": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-29"
+              },
+              "home_away": "home"
+            },
+            "position_sample_games": 21,
+            "position_allowed": 15.24,
+            "league_position_average": 16.54,
+            "position_defense_delta_pct": -7.9,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "pace_adjustment_pct": -1.0,
+            "adjusted_reference": 14.67,
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "team_injuries": [],
+            "baseline_l10": 15.6,
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.0
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -5.0
+              }
+            ],
+            "difference_vs_line": 3.17,
+            "reference_side": "Over",
+            "difference_vs_line_pct": 27.6,
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "852705|1629130|player_points_assists|13.5|OVER",
+          "player": "Duncan Robinson",
+          "player_id": "1629130",
+          "team": null,
+          "home_team": "Detroit Pistons",
+          "away_team": "Memphis Grizzlies",
+          "event_id": "852705",
+          "game_date_et": "2026-12-02",
+          "market": "player_points_assists",
+          "line": 13.5,
+          "side": "OVER",
+          "odds": 1.8333,
+          "bookmaker": "Hard Rock Bet",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "version": 2,
+            "available": true,
+            "position": "F",
+            "opponent": "MEM",
+            "recent_form": {
+              "average_l5": 14.4,
+              "delta_l5_vs_l10": -3.2,
+              "average_minutes_l10": 30.0,
+              "last_game_date": "2026-11-30"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "schedule_context": {
+              "player": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-11-30"
+              },
+              "team": {
+                "rest_days": 1,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-30"
+              },
+              "opponent": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-29"
+              },
+              "home_away": "home"
+            },
+            "position_sample_games": 21,
+            "position_allowed": 18.11,
+            "league_position_average": 19.79,
+            "position_defense_delta_pct": -8.5,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "pace_adjustment_pct": -1.0,
+            "adjusted_reference": 16.49,
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "team_injuries": [],
+            "baseline_l10": 17.6,
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.0
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -5.4
+              }
+            ],
+            "difference_vs_line": 2.99,
+            "reference_side": "Over",
+            "difference_vs_line_pct": 22.1,
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -21539,7 +21879,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -21631,7 +21971,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -21723,163 +22063,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "852713|1630183|player_blocks|0.5|OVER",
-          "player": "Jaden McDaniels",
-          "player_id": "1630183",
-          "team": null,
-          "home_team": "Los Angeles Clippers",
-          "away_team": "Minnesota Timberwolves",
-          "event_id": "852713",
-          "game_date_et": "2026-12-02",
-          "market": "player_blocks",
-          "line": 0.5,
-          "side": "OVER",
-          "odds": 1.8333,
-          "bookmaker": "Elabet",
-          "l10_hits": 8,
-          "l10_sample": 10,
-          "player_matchup": {
-            "version": 2,
-            "available": true,
-            "position": "F",
-            "opponent": "LAC",
-            "recent_form": {
-              "average_l5": 0.8,
-              "delta_l5_vs_l10": -0.3,
-              "average_minutes_l10": 33.4,
-              "last_game_date": "2026-11-29"
-            },
-            "venue_split": {
-              "target_venue": "away",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "schedule_context": {
-              "player": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-29"
-              },
-              "team": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-29"
-              },
-              "opponent": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-29"
-              },
-              "home_away": "away"
-            },
-            "position_sample_games": 18,
-            "position_allowed": 0.65,
-            "league_position_average": 0.76,
-            "position_defense_delta_pct": -14.6,
-            "likely_defenders": [],
-            "direct_matchup": {
-              "player_id": "1629060",
-              "player": "Rui Hachimura",
-              "position": "F",
-              "matchup_games": 1,
-              "matchup_minutes": 3.6,
-              "matchup_points": 9.0,
-              "matchup_points_per_game": 9.0,
-              "matchup_assists_per_game": 0.0,
-              "matchup_turnovers_per_game": 0.0,
-              "matchup_blocks_per_game": 0.0,
-              "matchup_threes_per_game": 1.0,
-              "matchup_fg_pct": 80.0,
-              "last_game_date": "2026-10-30",
-              "basis": "direct historical matchup"
-            },
-            "direct_matchups": [
-              {
-                "player_id": "1629060",
-                "player": "Rui Hachimura",
-                "position": "F",
-                "matchup_games": 1,
-                "matchup_minutes": 3.6,
-                "matchup_points": 9.0,
-                "matchup_points_per_game": 9.0,
-                "matchup_assists_per_game": 0.0,
-                "matchup_turnovers_per_game": 0.0,
-                "matchup_blocks_per_game": 0.0,
-                "matchup_threes_per_game": 1.0,
-                "matchup_fg_pct": 80.0,
-                "last_game_date": "2026-10-30",
-                "basis": "direct historical matchup"
-              },
-              {
-                "player_id": "1627884",
-                "player": "Derrick Jones Jr.",
-                "position": "F",
-                "matchup_games": 1,
-                "matchup_minutes": 1.6,
-                "matchup_points": 2.0,
-                "matchup_points_per_game": 2.0,
-                "matchup_assists_per_game": 3.0,
-                "matchup_turnovers_per_game": 1.0,
-                "matchup_blocks_per_game": 0.0,
-                "matchup_threes_per_game": 0.0,
-                "matchup_fg_pct": 50.0,
-                "last_game_date": "2026-10-30",
-                "basis": "direct historical matchup"
-              },
-              {
-                "player_id": "1627739",
-                "player": "Kris Dunn",
-                "position": "G",
-                "matchup_games": 1,
-                "matchup_minutes": 1.6,
-                "matchup_points": 4.0,
-                "matchup_points_per_game": 4.0,
-                "matchup_assists_per_game": 1.0,
-                "matchup_turnovers_per_game": 0.0,
-                "matchup_blocks_per_game": 0.0,
-                "matchup_threes_per_game": 0.0,
-                "matchup_fg_pct": 100.0,
-                "last_game_date": "2026-10-30",
-                "basis": "direct historical matchup"
-              }
-            ],
-            "injury_adjustment": null,
-            "pace_adjustment_pct": 0.7,
-            "adjusted_reference": 1.02,
-            "confidence": "historical_direct",
-            "note": "Bezpośredni historyczny matchup z danych NBA Stats; nie jest gwarancją przypisania w nadchodzącym meczu.",
-            "team_injuries": [],
-            "baseline_l10": 1.1,
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": 0.7
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": -8.0
-              }
-            ],
-            "difference_vs_line": 0.52,
-            "reference_side": "Over",
-            "difference_vs_line_pct": 103.9,
-            "selected_side": "Over",
-            "side_alignment": "supports",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -21943,14 +22127,66 @@
             "position_allowed": 22.62,
             "league_position_average": 21.81,
             "position_defense_delta_pct": 3.7,
-            "likely_defenders": [],
+            "likely_defenders": [
+              {
+                "player_id": "1643415",
+                "player": "Brayden Burries",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 8.0,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-10",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 6
+              },
+              {
+                "player_id": "1631157",
+                "player": "Ryan Rollins",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 7.6,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-10",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 6
+              },
+              {
+                "player_id": "1642857",
+                "player": "Kasparas Jakučionis",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 6.8,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-10",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 7
+              }
+            ],
             "direct_matchup": null,
             "direct_matchups": [],
             "injury_adjustment": null,
             "pace_adjustment_pct": -0.1,
             "adjusted_reference": 12.89,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "confidence": "limited_historical_candidates",
+            "note": "Bezpośrednia historia krycia oraz kandydaci z matchupów obecnych teammate'ów na podobnej roli; kandydaci nie są potwierdzonym przydziałem na kolejny mecz.",
             "team_injuries": [],
             "baseline_l10": 12.6,
             "reference_factors": [
@@ -21971,7 +22207,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -22127,7 +22363,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -22144,7 +22380,7 @@
           "line": 30.5,
           "side": "OVER",
           "odds": 1.8333,
-          "bookmaker": "Fanatics",
+          "bookmaker": "Elabet",
           "l10_hits": 8,
           "l10_sample": 10,
           "player_matchup": {
@@ -22219,7 +22455,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -22311,7 +22547,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -22467,7 +22703,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -22559,7 +22795,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -22651,7 +22887,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -22743,191 +22979,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "852705|1629130|player_points|11.5|OVER",
-          "player": "Duncan Robinson",
-          "player_id": "1629130",
-          "team": null,
-          "home_team": "Detroit Pistons",
-          "away_team": "Memphis Grizzlies",
-          "event_id": "852705",
-          "game_date_et": "2026-12-02",
-          "market": "player_points",
-          "line": 11.5,
-          "side": "OVER",
-          "odds": 1.8,
-          "bookmaker": "theScore Bet",
-          "l10_hits": 8,
-          "l10_sample": 10,
-          "player_matchup": {
-            "version": 2,
-            "available": true,
-            "position": "F",
-            "opponent": "MEM",
-            "recent_form": {
-              "average_l5": 12.6,
-              "delta_l5_vs_l10": -3.0,
-              "average_minutes_l10": 30.0,
-              "last_game_date": "2026-11-30"
-            },
-            "venue_split": {
-              "target_venue": "home",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "schedule_context": {
-              "player": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 1,
-                "last_game_date": "2026-11-30"
-              },
-              "team": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-30"
-              },
-              "opponent": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-29"
-              },
-              "home_away": "home"
-            },
-            "position_sample_games": 21,
-            "position_allowed": 15.24,
-            "league_position_average": 16.54,
-            "position_defense_delta_pct": -7.9,
-            "likely_defenders": [],
-            "direct_matchup": null,
-            "direct_matchups": [],
-            "injury_adjustment": null,
-            "pace_adjustment_pct": -1.0,
-            "adjusted_reference": 14.67,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
-            "team_injuries": [],
-            "baseline_l10": 15.6,
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": -1.0
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": -5.0
-              }
-            ],
-            "difference_vs_line": 3.17,
-            "reference_side": "Over",
-            "difference_vs_line_pct": 27.6,
-            "selected_side": "Over",
-            "side_alignment": "supports",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "852705|1629130|player_points_assists|13.5|OVER",
-          "player": "Duncan Robinson",
-          "player_id": "1629130",
-          "team": null,
-          "home_team": "Detroit Pistons",
-          "away_team": "Memphis Grizzlies",
-          "event_id": "852705",
-          "game_date_et": "2026-12-02",
-          "market": "player_points_assists",
-          "line": 13.5,
-          "side": "OVER",
-          "odds": 1.8,
-          "bookmaker": "Fanatics",
-          "l10_hits": 8,
-          "l10_sample": 10,
-          "player_matchup": {
-            "version": 2,
-            "available": true,
-            "position": "F",
-            "opponent": "MEM",
-            "recent_form": {
-              "average_l5": 14.4,
-              "delta_l5_vs_l10": -3.2,
-              "average_minutes_l10": 30.0,
-              "last_game_date": "2026-11-30"
-            },
-            "venue_split": {
-              "target_venue": "home",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "schedule_context": {
-              "player": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 1,
-                "last_game_date": "2026-11-30"
-              },
-              "team": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-30"
-              },
-              "opponent": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-29"
-              },
-              "home_away": "home"
-            },
-            "position_sample_games": 21,
-            "position_allowed": 18.11,
-            "league_position_average": 19.79,
-            "position_defense_delta_pct": -8.5,
-            "likely_defenders": [],
-            "direct_matchup": null,
-            "direct_matchups": [],
-            "injury_adjustment": null,
-            "pace_adjustment_pct": -1.0,
-            "adjusted_reference": 16.49,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
-            "team_injuries": [],
-            "baseline_l10": 17.6,
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": -1.0
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": -5.4
-              }
-            ],
-            "difference_vs_line": 2.99,
-            "reference_side": "Over",
-            "difference_vs_line_pct": 22.1,
-            "selected_side": "Over",
-            "side_alignment": "supports",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -23019,7 +23071,163 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "852713|1630183|player_blocks|0.5|OVER",
+          "player": "Jaden McDaniels",
+          "player_id": "1630183",
+          "team": null,
+          "home_team": "Los Angeles Clippers",
+          "away_team": "Minnesota Timberwolves",
+          "event_id": "852713",
+          "game_date_et": "2026-12-02",
+          "market": "player_blocks",
+          "line": 0.5,
+          "side": "OVER",
+          "odds": 1.8,
+          "bookmaker": "Elabet",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "version": 2,
+            "available": true,
+            "position": "F",
+            "opponent": "LAC",
+            "recent_form": {
+              "average_l5": 0.8,
+              "delta_l5_vs_l10": -0.3,
+              "average_minutes_l10": 33.4,
+              "last_game_date": "2026-11-29"
+            },
+            "venue_split": {
+              "target_venue": "away",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-29"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-29"
+              },
+              "opponent": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 3,
+                "last_game_date": "2026-11-29"
+              },
+              "home_away": "away"
+            },
+            "position_sample_games": 18,
+            "position_allowed": 0.65,
+            "league_position_average": 0.76,
+            "position_defense_delta_pct": -14.6,
+            "likely_defenders": [],
+            "direct_matchup": {
+              "player_id": "1629060",
+              "player": "Rui Hachimura",
+              "position": "F",
+              "matchup_games": 1,
+              "matchup_minutes": 3.6,
+              "matchup_points": 9.0,
+              "matchup_points_per_game": 9.0,
+              "matchup_assists_per_game": 0.0,
+              "matchup_turnovers_per_game": 0.0,
+              "matchup_blocks_per_game": 0.0,
+              "matchup_threes_per_game": 1.0,
+              "matchup_fg_pct": 80.0,
+              "last_game_date": "2026-10-30",
+              "basis": "direct historical matchup"
+            },
+            "direct_matchups": [
+              {
+                "player_id": "1629060",
+                "player": "Rui Hachimura",
+                "position": "F",
+                "matchup_games": 1,
+                "matchup_minutes": 3.6,
+                "matchup_points": 9.0,
+                "matchup_points_per_game": 9.0,
+                "matchup_assists_per_game": 0.0,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 1.0,
+                "matchup_fg_pct": 80.0,
+                "last_game_date": "2026-10-30",
+                "basis": "direct historical matchup"
+              },
+              {
+                "player_id": "1627884",
+                "player": "Derrick Jones Jr.",
+                "position": "F",
+                "matchup_games": 1,
+                "matchup_minutes": 1.6,
+                "matchup_points": 2.0,
+                "matchup_points_per_game": 2.0,
+                "matchup_assists_per_game": 3.0,
+                "matchup_turnovers_per_game": 1.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 0.0,
+                "matchup_fg_pct": 50.0,
+                "last_game_date": "2026-10-30",
+                "basis": "direct historical matchup"
+              },
+              {
+                "player_id": "1627739",
+                "player": "Kris Dunn",
+                "position": "G",
+                "matchup_games": 1,
+                "matchup_minutes": 1.6,
+                "matchup_points": 4.0,
+                "matchup_points_per_game": 4.0,
+                "matchup_assists_per_game": 1.0,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 0.0,
+                "matchup_fg_pct": 100.0,
+                "last_game_date": "2026-10-30",
+                "basis": "direct historical matchup"
+              }
+            ],
+            "injury_adjustment": null,
+            "pace_adjustment_pct": 0.7,
+            "adjusted_reference": 1.02,
+            "confidence": "historical_direct",
+            "note": "Bezpośredni historyczny matchup z danych NBA Stats; nie jest gwarancją przypisania w nadchodzącym meczu.",
+            "team_injuries": [],
+            "baseline_l10": 1.1,
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": 0.7
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -8.0
+              }
+            ],
+            "difference_vs_line": 0.52,
+            "reference_side": "Over",
+            "difference_vs_line_pct": 103.9,
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -23175,7 +23383,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -23331,7 +23539,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -23487,7 +23695,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -23579,7 +23787,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -23671,99 +23879,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "852709|1631222|player_rebounds_assists|5.5|OVER",
-          "player": "Jake Laravia",
-          "player_id": "1631222",
-          "team": null,
-          "home_team": "New Orleans Pelicans",
-          "away_team": "Los Angeles Lakers",
-          "event_id": "852709",
-          "game_date_et": "2026-12-02",
-          "market": "player_rebounds_assists",
-          "line": 5.5,
-          "side": "OVER",
-          "odds": 2.0,
-          "bookmaker": "Elabet",
-          "l10_hits": 8,
-          "l10_sample": 10,
-          "player_matchup": {
-            "version": 2,
-            "available": true,
-            "position": "F",
-            "opponent": "NOP",
-            "recent_form": {
-              "average_l5": 6.8,
-              "delta_l5_vs_l10": -0.8,
-              "average_minutes_l10": 28.4,
-              "last_game_date": "2026-11-30"
-            },
-            "venue_split": {
-              "target_venue": "away",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "schedule_context": {
-              "player": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-30"
-              },
-              "team": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-30"
-              },
-              "opponent": {
-                "rest_days": 1,
-                "back_to_back": false,
-                "games_last_7_days": 3,
-                "last_game_date": "2026-11-30"
-              },
-              "home_away": "away"
-            },
-            "position_sample_games": 22,
-            "position_allowed": 11.16,
-            "league_position_average": 10.58,
-            "position_defense_delta_pct": 5.5,
-            "likely_defenders": [],
-            "direct_matchup": null,
-            "direct_matchups": [],
-            "injury_adjustment": null,
-            "pace_adjustment_pct": 0.4,
-            "adjusted_reference": 7.9,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
-            "team_injuries": [],
-            "baseline_l10": 7.6,
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": 0.4
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": 3.6
-              }
-            ],
-            "difference_vs_line": 2.4,
-            "reference_side": "Over",
-            "difference_vs_line_pct": 43.7,
-            "selected_side": "Over",
-            "side_alignment": "supports",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -23855,7 +23971,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -23947,7 +24063,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -24039,7 +24155,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -24131,7 +24247,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -24287,7 +24403,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -24379,7 +24495,99 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "913273|1630552|player_threes|1.5|UNDER",
+          "player": "Jalen Johnson",
+          "player_id": "1630552",
+          "team": null,
+          "home_team": "Atlanta Hawks",
+          "away_team": "Indiana Pacers",
+          "event_id": "913273",
+          "game_date_et": "2026-12-02",
+          "market": "player_threes",
+          "line": 1.5,
+          "side": "UNDER",
+          "odds": 1.7812,
+          "bookmaker": "Stoiximan",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "version": 2,
+            "available": true,
+            "position": "F",
+            "opponent": "IND",
+            "recent_form": {
+              "average_l5": 1.4,
+              "delta_l5_vs_l10": 0.6,
+              "average_minutes_l10": 34.2,
+              "last_game_date": "2026-11-29"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-11-29"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-11-29"
+              },
+              "opponent": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-11-28"
+              },
+              "home_away": "home"
+            },
+            "position_sample_games": 20,
+            "position_allowed": 2.0,
+            "league_position_average": 1.9,
+            "position_defense_delta_pct": 5.3,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "pace_adjustment_pct": 1.9,
+            "adjusted_reference": 0.84,
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "team_injuries": [],
+            "baseline_l10": 0.8,
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": 1.9
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": 3.3
+              }
+            ],
+            "difference_vs_line": -0.66,
+            "reference_side": "Under",
+            "difference_vs_line_pct": -43.9,
+            "selected_side": "Under",
+            "side_alignment": "supports",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -24535,7 +24743,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -24691,7 +24899,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -24783,7 +24991,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -24875,7 +25083,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -24967,7 +25175,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -25059,7 +25267,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -25215,7 +25423,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -25371,7 +25579,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -25527,7 +25735,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -25619,7 +25827,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -25775,7 +25983,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -25931,99 +26139,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "913273|1630552|player_threes|1.5|UNDER",
-          "player": "Jalen Johnson",
-          "player_id": "1630552",
-          "team": null,
-          "home_team": "Atlanta Hawks",
-          "away_team": "Indiana Pacers",
-          "event_id": "913273",
-          "game_date_et": "2026-12-02",
-          "market": "player_threes",
-          "line": 1.5,
-          "side": "UNDER",
-          "odds": 1.7692,
-          "bookmaker": "theScore Bet",
-          "l10_hits": 8,
-          "l10_sample": 10,
-          "player_matchup": {
-            "version": 2,
-            "available": true,
-            "position": "F",
-            "opponent": "IND",
-            "recent_form": {
-              "average_l5": 1.4,
-              "delta_l5_vs_l10": 0.6,
-              "average_minutes_l10": 34.2,
-              "last_game_date": "2026-11-29"
-            },
-            "venue_split": {
-              "target_venue": "home",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "schedule_context": {
-              "player": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-11-29"
-              },
-              "team": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-11-29"
-              },
-              "opponent": {
-                "rest_days": 3,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-11-28"
-              },
-              "home_away": "home"
-            },
-            "position_sample_games": 20,
-            "position_allowed": 2.0,
-            "league_position_average": 1.9,
-            "position_defense_delta_pct": 5.3,
-            "likely_defenders": [],
-            "direct_matchup": null,
-            "direct_matchups": [],
-            "injury_adjustment": null,
-            "pace_adjustment_pct": 1.9,
-            "adjusted_reference": 0.84,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
-            "team_injuries": [],
-            "baseline_l10": 0.8,
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": 1.9
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": 3.3
-              }
-            ],
-            "difference_vs_line": -0.66,
-            "reference_side": "Under",
-            "difference_vs_line_pct": -43.9,
-            "selected_side": "Under",
-            "side_alignment": "supports",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -26087,14 +26203,66 @@
             "position_allowed": 27.53,
             "league_position_average": 26.64,
             "position_defense_delta_pct": 3.3,
-            "likely_defenders": [],
+            "likely_defenders": [
+              {
+                "player_id": "1643415",
+                "player": "Brayden Burries",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 8.0,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-10",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 6
+              },
+              {
+                "player_id": "1631157",
+                "player": "Ryan Rollins",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 7.6,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-10",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 6
+              },
+              {
+                "player_id": "1642857",
+                "player": "Kasparas Jakučionis",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 6.8,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-10",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 7
+              }
+            ],
             "direct_matchup": null,
             "direct_matchups": [],
             "injury_adjustment": null,
             "pace_adjustment_pct": -0.1,
             "adjusted_reference": 18.47,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "confidence": "limited_historical_candidates",
+            "note": "Bezpośrednia historia krycia oraz kandydaci z matchupów obecnych teammate'ów na podobnej roli; kandydaci nie są potwierdzonym przydziałem na kolejny mecz.",
             "team_injuries": [],
             "baseline_l10": 18.1,
             "reference_factors": [
@@ -26115,7 +26283,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -26271,7 +26439,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -26427,7 +26595,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -26519,7 +26687,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -26675,7 +26843,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -26767,7 +26935,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -26859,7 +27027,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -27015,7 +27183,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -27107,7 +27275,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -27199,7 +27367,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -27291,7 +27459,151 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "913273|1626162|player_rebounds|3.5|OVER",
+          "player": "Kelly Oubre Jr.",
+          "player_id": "1626162",
+          "team": null,
+          "home_team": "Atlanta Hawks",
+          "away_team": "Indiana Pacers",
+          "event_id": "913273",
+          "game_date_et": "2026-12-02",
+          "market": "player_rebounds",
+          "line": 3.5,
+          "side": "OVER",
+          "odds": 1.7194,
+          "bookmaker": "Stoiximan",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "version": 2,
+            "available": true,
+            "position": "G",
+            "opponent": "ATL",
+            "recent_form": {
+              "average_l5": 4.4,
+              "delta_l5_vs_l10": 0.1,
+              "average_minutes_l10": 27.1,
+              "last_game_date": "2026-11-28"
+            },
+            "venue_split": {
+              "target_venue": "away",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "schedule_context": {
+              "player": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-11-28"
+              },
+              "team": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-11-28"
+              },
+              "opponent": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-11-29"
+              },
+              "home_away": "away"
+            },
+            "position_sample_games": 19,
+            "position_allowed": 4.38,
+            "league_position_average": 4.6,
+            "position_defense_delta_pct": -4.7,
+            "likely_defenders": [
+              {
+                "player_id": "1629638",
+                "player": "Nickeil Alexander-Walker",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 7.8,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-02",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              },
+              {
+                "player_id": "1630700",
+                "player": "Dyson Daniels",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 7.4,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-02",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              },
+              {
+                "player_id": "1630598",
+                "player": "Aaron Wiggins",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 6.0,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-02",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              }
+            ],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "pace_adjustment_pct": 1.9,
+            "adjusted_reference": 4.25,
+            "confidence": "limited_historical_candidates",
+            "note": "Bezpośrednia historia krycia oraz kandydaci z matchupów obecnych teammate'ów na podobnej roli; kandydaci nie są potwierdzonym przydziałem na kolejny mecz.",
+            "team_injuries": [],
+            "baseline_l10": 4.3,
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": 1.9
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -2.9
+              }
+            ],
+            "difference_vs_line": 0.75,
+            "reference_side": "Over",
+            "difference_vs_line_pct": 21.6,
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -27383,7 +27695,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -27475,7 +27787,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -27539,14 +27851,66 @@
             "position_allowed": 22.67,
             "league_position_average": 22.04,
             "position_defense_delta_pct": 2.8,
-            "likely_defenders": [],
+            "likely_defenders": [
+              {
+                "player_id": "1643415",
+                "player": "Brayden Burries",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 8.0,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-10",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 6
+              },
+              {
+                "player_id": "1631157",
+                "player": "Ryan Rollins",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 7.6,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-10",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 6
+              },
+              {
+                "player_id": "1642857",
+                "player": "Kasparas Jakučionis",
+                "position": "G",
+                "matchup_games": null,
+                "matchup_minutes": 6.8,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-10",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 7
+              }
+            ],
             "direct_matchup": null,
             "direct_matchups": [],
             "injury_adjustment": null,
             "pace_adjustment_pct": -0.1,
             "adjusted_reference": 11.8,
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "confidence": "limited_historical_candidates",
+            "note": "Bezpośrednia historia krycia oraz kandydaci z matchupów obecnych teammate'ów na podobnej roli; kandydaci nie są potwierdzonym przydziałem na kolejny mecz.",
             "team_injuries": [],
             "baseline_l10": 11.6,
             "reference_factors": [
@@ -27567,7 +27931,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -27723,7 +28087,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -27815,7 +28179,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -27907,7 +28271,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -27999,7 +28363,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -28155,7 +28519,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -28311,7 +28675,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-02T23:13:23.342963+00:00",
+          "captured_at": "2026-12-02T23:16:31.500485+00:00",
           "result": "PENDING",
           "actual": null
         }
