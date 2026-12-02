@@ -243,8 +243,11 @@ def fetch_defensive_matchups(
     }
 
 
-def _row_position(player_id: Any, positions: dict[str, dict[str, Any]]) -> str | None:
-    return _position((positions.get(str(player_id or "")) or {}).get("position"))
+def _row_position(
+    player_id: Any, positions: dict[str, dict[str, Any]], player_name: Any = None,
+) -> str | None:
+    record = positions.get(str(player_id or "")) or positions.get(normalize_name(player_name)) or {}
+    return _position(record.get("position"))
 
 
 def _build_position_allowed(
@@ -272,7 +275,7 @@ def _build_position_allowed(
             seen_fields: dict[str, dict[str, bool]] = defaultdict(lambda: defaultdict(lambda: True))
             for row in teams[offense_id]:
                 pid = str(row.get("player_id") or "")
-                pos = _row_position(pid, positions)
+                pos = _row_position(pid, positions, row.get("player_name"))
                 group = pos
                 if not group:
                     continue
@@ -434,8 +437,8 @@ def enrich_player_matchups(
             for row in candidates:
                 off_id = str(row.get("off_player_id") or row.get("offplayerid") or "")
                 def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
-                off_pos = _row_position(off_id, position_lookup)
-                def_pos = _row_position(def_id, position_lookup)
+                off_pos = _row_position(off_id, position_lookup, row.get("off_player_name") or row.get("offplayername"))
+                def_pos = _row_position(def_id, position_lookup, row.get("def_player_name") or row.get("defplayername"))
                 if pid and off_id == pid:
                     direct.append(row)
                 if (
@@ -448,7 +451,7 @@ def enrich_player_matchups(
                 return {
                     "player_id": def_id,
                     "player": row.get("def_player_name") or row.get("defplayername") or "Unknown defender",
-                    "position": _row_position(def_id, position_lookup),
+                    "position": _row_position(def_id, position_lookup, row.get("def_player_name") or row.get("defplayername")),
                     "matchup_minutes": round(_num(row, "matchup_min") or 0, 1),
                     "matchup_points": round(_num(row, "player_pts") or 0, 1),
                     "matchup_fg_pct": round((_num(row, "matchup_fg_pct") or 0) * 100, 1) if _num(row, "matchup_fg_pct") is not None else None,
