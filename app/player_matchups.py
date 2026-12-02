@@ -347,7 +347,7 @@ def enrich_player_matchups(
         team_id = str(row.get("team_id") or "").strip()
         if pid and team_id:
             all_player_teams.setdefault(pid, team_id)
-    allowed, allowed_counts = _build_position_allowed(logs, positions)
+    allowed, allowed_counts = _build_position_allowed(logs, position_lookup)
 
     league_position: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     for team_id, groups in allowed.items():
