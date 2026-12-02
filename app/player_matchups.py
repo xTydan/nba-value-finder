@@ -47,6 +47,42 @@ MARKET_FIELDS = {
 }
 
 
+ET = ZoneInfo("America/New_York")
+
+
+def _et_date(value: Any) -> date | None:
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if parsed.tzinfo:
+            parsed = parsed.astimezone(ET)
+        return parsed.date()
+    except ValueError:
+        try:
+            return date.fromisoformat(raw[:10])
+        except ValueError:
+            return None
+
+
+def _rest_summary(days: set[date], game_day: date | None) -> dict[str, Any]:
+    if not game_day:
+        return {"rest_days": None, "back_to_back": None, "games_last_7_days": None}
+    previous = [day for day in days if day < game_day]
+    if not previous:
+        return {"rest_days": None, "back_to_back": None, "games_last_7_days": None}
+    last_day = max(previous)
+    rest_days = max(0, (game_day - last_day).days - 1)
+    recent_count = sum(1 for day in previous if 0 < (game_day - day).days <= 7)
+    return {
+        "rest_days": rest_days,
+        "back_to_back": rest_days == 0,
+        "games_last_7_days": recent_count,
+        "last_game_date": last_day.isoformat(),
+    }
+
+
 def _position(value: Any) -> str | None:
     raw = str(value or "").strip().upper()
     return raw if raw in POSITION_GROUPS else None
@@ -329,8 +365,29 @@ def enrich_player_matchups(
         away = name_to_abbr.get(normalize_name(offer.get("away_team")))
         opponent = away if own_abbr == home else home if own_abbr == away else None
         opponent_id = abbr_to_id.get(opponent or "")
+        game_day = _et_date(offer.get("commence_time"))
+        player_days = {
+            parsed for row in logs
+            if (str(row.get("player_id") or "").strip() == pid
+                or (not pid and normalize_name(row.get("player_name")) == pname))
+            if (parsed := _et_date(row.get("game_date"))) is not None
+        }
+        own_team_days = {
+            parsed for row in logs if str(row.get("team_id") or "").strip() == str(own_team_id or "")
+            if (parsed := _et_date(row.get("game_date"))) is not None
+        }
+        opponent_team_days = {
+            parsed for row in logs if str(row.get("team_id") or "").strip() == str(opponent_id or "")
+            if (parsed := _et_date(row.get("game_date"))) is not None
+        }
         context: dict[str, Any] = {
             "available": False, "position": position, "opponent": opponent,
+            "schedule_context": {
+                "player": _rest_summary(player_days, game_day),
+                "team": _rest_summary(own_team_days, game_day),
+                "opponent": _rest_summary(opponent_team_days, game_day),
+                "home_away": "home" if own_abbr == home else "away" if own_abbr == away else None,
+            },
             "position_sample_games": 0, "position_allowed": None,
             "league_position_average": None, "position_defense_delta_pct": None,
             "likely_defenders": [], "direct_matchup": None,
