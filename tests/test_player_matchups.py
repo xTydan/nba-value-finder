@@ -89,6 +89,8 @@ def test_enrichment_attaches_direct_defender_and_shrunk_confirmed_injury_impact(
     assert context["direct_matchup"]["player"] == "Opponent Defender"
     assert context["injury_adjustment"]["per_game_delta"] == 1.33
     assert context["adjusted_reference"] == 21.33
+    assert context["reference_side"] == "Under"
+    assert context["difference_vs_line"] == -1.17
     assert summary["offers_with_direct_defender_matchup"] == 1
     assert summary["offers_with_confirmed_injury_split"] == 1
 
