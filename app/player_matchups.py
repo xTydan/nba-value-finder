@@ -513,6 +513,9 @@ def enrich_player_matchups(
 
     enriched = []
     direct_count = positional_count = injury_count = likely_count = rest_count = 0
+    same_role_history_count = same_role_threshold_count = 0
+    max_same_role_players = 0
+    max_same_role_minutes = 0.0
     for offer in offers:
         item = dict(offer)
         pid = str(offer.get("player_id") or "").strip()
@@ -630,7 +633,6 @@ def enrich_player_matchups(
                 off_id = str(row.get("off_player_id") or row.get("offplayerid") or "")
                 def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
                 off_pos = _row_position(off_id, position_lookup, row.get("off_player_name") or row.get("offplayername"))
-                def_pos = _row_position(def_id, position_lookup, row.get("def_player_name") or row.get("defplayername"))
                 off_name = normalize_name(
                     row.get("off_player_name") or row.get("offplayername")
                 )
@@ -643,8 +645,12 @@ def enrich_player_matchups(
                     and own_team_id and off_team_id == str(own_team_id)
                 ):
                     direct.append(row)
+                # Candidate defenders must come from OTHER current teammates
+                # at the same broad role; the featured player's own pairing
+                # is reserved for the direct-history panel.
                 if (
-                    _group(off_pos) == group and def_id
+                    pname and off_name != pname
+                    and _group(off_pos) == group and def_id
                     and own_team_id and off_team_id == str(own_team_id)
                 ):
                     same_role.append(row)
@@ -690,37 +696,62 @@ def enrich_player_matchups(
                 context["confidence"] = "historical_direct"
                 context["note"] = "Bezpośredni historyczny matchup z danych NBA Stats; nie jest gwarancją przypisania w nadchodzącym meczu."
                 direct_count += 1
-            same_role_players = {
-                str(row.get("off_player_id") or row.get("offplayerid") or "")
-                or normalize_name(row.get("off_player_name") or row.get("offplayername"))
-                for row in same_role
-            }
+            same_role_players = set()
+            for row in same_role:
+                identity = (
+                    str(row.get("off_player_id") or row.get("offplayerid") or "")
+                    or normalize_name(row.get("off_player_name") or row.get("offplayername"))
+                )
+                if identity:
+                    same_role_players.add(identity)
             same_role_minutes = sum(_num(row, "matchup_min") or 0 for row in same_role)
-            # Do not infer a likely assignment from one teammate or a tiny
-            # matchup sample. Require several current teammates and meaningful time.
-            if not direct and len(same_role_players) >= 3 and same_role_minutes >= 60:
+            if same_role:
+                same_role_history_count += 1
+            max_same_role_players = max(max_same_role_players, len(same_role_players))
+            max_same_role_minutes = max(max_same_role_minutes, same_role_minutes)
+            if len(same_role_players) >= 3 and same_role_minutes >= 60:
+                same_role_threshold_count += 1
+                direct_ids = {
+                    str(row.get("def_player_id") or row.get("defplayerid") or "")
+                    for row in direct
+                }
                 by_defender: dict[str, dict[str, Any]] = {}
                 for row in same_role:
                     def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
-                    if not def_id:
+                    if not def_id or def_id in direct_ids:
                         continue
-                    entry = by_defender.setdefault(def_id, {"row": row, "minutes": 0.0})
+                    entry = by_defender.setdefault(def_id, {
+                        "id": def_id, "row": row, "minutes": 0.0,
+                        "last_game_date": "", "players": set(),
+                    })
                     entry["minutes"] += _num(row, "matchup_min") or 0
-                ranked = sorted(by_defender.values(), key=lambda x: x["minutes"], reverse=True)[:3]
+                    teammate_identity = (
+                        str(row.get("off_player_id") or row.get("offplayerid") or "")
+                        or normalize_name(row.get("off_player_name") or row.get("offplayername"))
+                    )
+                    if teammate_identity:
+                        entry["players"].add(teammate_identity)
+                    row_date = str(row.get("last_game_date") or "")
+                    if row_date > entry["last_game_date"]:
+                        entry["last_game_date"] = row_date
+                ranked = sorted(
+                    by_defender.values(),
+                    key=lambda x: (x["minutes"], x["last_game_date"]),
+                    reverse=True,
+                )[:3]
                 context["likely_defenders"] = []
                 for candidate in ranked:
                     summary = defender_summary(
-                        {**candidate["row"], "matchup_min": candidate["minutes"]},
+                        {
+                            **candidate["row"],
+                            "matchup_min": candidate["minutes"],
+                            "last_game_date": candidate["last_game_date"] or None,
+                        },
                         "historical positional matchup usage",
                     )
-                    summary["players_guarded"] = len({
-                        str(row.get("off_player_id") or row.get("offplayerid") or "")
-                        or normalize_name(row.get("off_player_name") or row.get("offplayername"))
-                        for row in same_role
-                        if str(row.get("def_player_id") or row.get("defplayerid") or "") == str(candidate["row"].get("def_player_id") or candidate["row"].get("defplayerid") or "")
-                    })
-                    # The totals below span several offensive players and are
-                    # not a single-player matchup line, so do not display them.
+                    summary["players_guarded"] = len(candidate["players"])
+                    # These minutes combine several teammates, not the
+                    # featured player's personal matchup statistics.
                     summary["matchup_points"] = None
                     summary["matchup_games"] = None
                     summary["matchup_points_per_game"] = None
@@ -730,10 +761,17 @@ def enrich_player_matchups(
                     summary["matchup_threes_per_game"] = None
                     summary["matchup_fg_pct"] = None
                     context["likely_defenders"].append(summary)
-                context["available"] = True
-                context["confidence"] = "limited_historical_candidates"
-                context["note"] = "Prawdopodobni obrońcy wybrani z historycznych matchupów przeciwko obecnym teammate'om na podobnej roli; przypisanie nie jest pewne."
-                likely_count += 1
+                if context["likely_defenders"]:
+                    context["available"] = True
+                    context["confidence"] = (
+                        "historical_direct_plus_candidates" if direct
+                        else "limited_historical_candidates"
+                    )
+                    context["note"] = (
+                        "Bezpośrednia historia krycia oraz kandydaci z matchupów obecnych teammate'ów "
+                        "na podobnej roli; kandydaci nie są potwierdzonym przydziałem na kolejny mecz."
+                    )
+                    likely_count += 1
 
         # Current confirmed absences are linked only to the same team and to a
         # historical OUT-vs-active split for this exact player/market.
@@ -865,6 +903,10 @@ def enrich_player_matchups(
         "offers_with_direct_defender_matchup": direct_count,
         "offers_with_confirmed_injury_split": injury_count,
         "offers_with_likely_defender_candidates": likely_count,
+        "offers_with_same_role_history": same_role_history_count,
+        "offers_meeting_likely_defender_threshold": same_role_threshold_count,
+        "max_same_role_teammates_in_sample": max_same_role_players,
+        "max_same_role_matchup_minutes": round(max_same_role_minutes, 1),
         "offers_with_rest_context": rest_count,
         "offers_enriched": len(enriched),
         "nba_stats_matchup_rows": len(matchup_rows),

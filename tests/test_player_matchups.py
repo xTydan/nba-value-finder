@@ -157,16 +157,27 @@ def test_likely_defenders_use_current_teammates_and_require_meaningful_sample():
         "def_player_id": "21", "def_player_name": "Unrelated Defender",
         "matchup_min": "45:00", "player_pts": "4",
     })
+    matchup_rows.append({
+        "def_team_id": "1", "off_team_id": "2", "off_player_id": "2544", "off_player_name": "Target",
+        "def_player_id": "22", "def_player_name": "Direct Defender",
+        "matchup_min": 5, "gp": 1, "player_pts": 2,
+    })
     offer = {
         "player_id": "10", "player": "Target", "market": "player_points",
         "line": 20.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
         "form": {"average_l10": 20},
     }
-    enriched, _ = enrich_player_matchups([offer], logs, positions, matchup_rows)
-    candidates = enriched[0]["player_matchup"]["likely_defenders"]
+    enriched, summary = enrich_player_matchups([offer], logs, positions, matchup_rows)
+    context = enriched[0]["player_matchup"]
+    candidates = context["likely_defenders"]
+    assert context["direct_matchup"]["player"] == "Direct Defender"
     assert len(candidates) == 1
     assert candidates[0]["player"] == "Likely Defender"
     assert candidates[0]["matchup_minutes"] == 75
+    assert candidates[0]["players_guarded"] == 3
+    assert summary["offers_with_same_role_history"] == 1
+    assert summary["offers_meeting_likely_defender_threshold"] == 1
+    assert summary["offers_with_likely_defender_candidates"] == 1
 
 
 
