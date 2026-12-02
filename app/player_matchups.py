@@ -596,6 +596,12 @@ def enrich_player_matchups(
             context["difference_vs_line"] = round(difference, 2) if difference is not None else None
             context["reference_side"] = "Over" if difference is not None and difference > 0 else "Under" if difference is not None and difference < 0 else "Neutral" if difference == 0 else None
             context["difference_vs_line_pct"] = round(difference / line * 100, 1) if difference is not None and line else None
+            selected_side = str(offer.get("best_side") or "").strip().capitalize()
+            context["selected_side"] = selected_side or None
+            if selected_side in {"Over", "Under"} and context["reference_side"] in {"Over", "Under"}:
+                context["side_alignment"] = "supports" if selected_side == context["reference_side"] else "opposes"
+            else:
+                context["side_alignment"] = "neutral"
             context["confidence"] = context["confidence"] if context["confidence"] != "unavailable" else ("limited" if factors else "unavailable")
             context["reference_note"] = "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
         if (context.get("target_injury", {}).get("confirmed_out")):
