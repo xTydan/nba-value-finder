@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 from app import espn, prop_line, sportsdataverse
 from app.props_board import build_props_board
 from app.matchup_context import build_matchup_context
+from app.player_matchups import fetch_defensive_matchups, enrich_player_matchups
 from app.pick_history import update_pick_history, _team_key
 from app.espn import ESPNError
 from app.prop_line import PropLineError
@@ -41,6 +42,7 @@ def main():
     player_analysis = {}
     analysis_summary = {"offers_enriched": 0, "offers_unmatched": len(odds_items)}
     stats_meta = None
+    positions = {}
     if historical_data:
         logs, historical_injuries, stats_meta = historical_data
         try:
@@ -126,18 +128,44 @@ def main():
 
     props_board = build_props_board(odds_items)
     matchup_summary = {"offers_with_matchup_context": 0, "team_game_rows": 0, "teams_with_history": 0, "note": "Historical team context unavailable."}
+    player_matchup_summary = {"offers_enriched": 0, "note": "Player matchup data unavailable."}
+    nba_matchup_meta = {"provider": "NBA Stats LeagueSeasonMatchups", "available": False, "failures": []}
     if historical_data:
         try:
             props_board, matchup_summary = build_matchup_context(props_board, historical_data[0])
         except Exception as exc:
-            # Matchup context is optional and must never interrupt board/history builds.
+            # Team-level context is optional and must never interrupt board/history builds.
             matchup_summary = {"offers_with_matchup_context": 0, "error": type(exc).__name__}
+        try:
+            nba_matchup_rows, nba_matchup_meta = fetch_defensive_matchups(props_board, historical_data[0])
+            props_board, player_matchup_summary = enrich_player_matchups(
+                props_board, historical_data[0], positions, nba_matchup_rows,
+                injuries=raw_injuries, player_analysis=player_analysis,
+            )
+            nba_matchup_meta["available"] = bool(nba_matchup_rows)
+        except Exception as exc:
+            # NBA Stats can rate-limit/block requests; retain the board and use
+            # position/injury context only where supported by existing sources.
+            nba_matchup_meta = {
+                "provider": "NBA Stats LeagueSeasonMatchups",
+                "available": False,
+                "failures": [f"{type(exc).__name__}: optional matchup feed unavailable"],
+            }
+            try:
+                props_board, player_matchup_summary = enrich_player_matchups(
+                    props_board, historical_data[0], positions, [],
+                    injuries=raw_injuries, player_analysis=player_analysis,
+                )
+            except Exception:
+                player_matchup_summary = {"offers_enriched": 0, "error": "player_context_unavailable"}
     history_status = update_pick_history(
         props_board, settlement_logs, SITE / "data", now,
         games=games, finalized_games=finalized_games
     )
     board_status = "Dane historyczne niedostępne — brak pełnego rankingu L10." if not stats_meta else f"Linie z historią co najmniej 5 meczów: {len(props_board)}."
     print("Matchup context:", json.dumps(matchup_summary, ensure_ascii=False, sort_keys=True))
+    print("NBA Stats matchup feed:", json.dumps(nba_matchup_meta, ensure_ascii=False, sort_keys=True))
+    print("Player matchup analysis:", json.dumps(player_matchup_summary, ensure_ascii=False, sort_keys=True))
 
     snapshot = {
         "generated_at": now.isoformat(),
@@ -146,6 +174,8 @@ def main():
         "player_analysis": player_analysis,
         "analysis_summary": analysis_summary,
         "matchup_summary": matchup_summary,
+        "player_matchup_summary": player_matchup_summary,
+        "nba_matchup_meta": nba_matchup_meta,
         "stats_meta": stats_meta,
         "espn_boxscore_meta": espn_boxscore_meta,
         "odds_count": (odds or {}).get("count", 0),
