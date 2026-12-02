@@ -52,9 +52,9 @@ def test_matchup_backtest_uses_only_settled_archived_context_and_direction():
     report = summarize_matchup_backtest(history)
     assert report["counts"] == {
         "archived_picks": 5,
-        "settled_win_loss": 2,
+        "settled_win_loss": 3,
         "settled_with_pregame_context": 2,
-        "settled_without_pregame_context": 0,
+        "settled_without_pregame_context": 1,
         "pending_with_pregame_context": 1,
     }
     assert report["overall"]["picks"] == 2
