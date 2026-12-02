@@ -1,0 +1,448 @@
+"""Player-specific NBA matchup context.
+
+Uses official NBA Stats LeagueSeasonMatchups when reachable and conservative
+position-based box-score context as a separate fallback. Direct assignments are
+never presented as certain pre-game defensive matchups.
+"""
+from __future__ import annotations
+
+import re
+import statistics
+import time
+from collections import defaultdict
+from datetime import datetime, timezone
+from typing import Any
+
+import httpx
+
+from app.sportsdataverse import _number, current_season_end_year, normalize_name
+from app.matchup_context import TEAM_ALIASES
+
+BASE_URL = "https://stats.nba.com/stats/leagueseasonmatchups"
+TIMEOUT = 25.0
+CACHE_TTL_SECONDS = 6 * 60 * 60
+_CACHE: dict[tuple[str, str], tuple[float, list[dict[str, Any]]]] = {}
+POSITION_GROUPS = {
+    "PG": "G", "SG": "G", "G": "G",
+    "SF": "F", "PF": "F", "F": "F", "FC": "F", "GF": "G",
+    "C": "C",
+}
+MARKET_FIELDS = {
+    "player_points": ("pts",),
+    "player_rebounds": ("reb",),
+    "player_assists": ("ast",),
+    "player_threes": ("fg3m",),
+    "player_steals": ("stl",),
+    "player_blocks": ("blk",),
+    "player_turnovers": ("tov",),
+    "player_points_rebounds": ("pts", "reb"),
+    "player_points_assists": ("pts", "ast"),
+    "player_rebounds_assists": ("reb", "ast"),
+    "player_points_rebounds_assists": ("pts", "reb", "ast"),
+    "player_blocks_steals": ("blk", "stl"),
+}
+
+
+def _position(value: Any) -> str | None:
+    raw = str(value or "").strip().upper()
+    return raw if raw in POSITION_GROUPS else None
+
+
+def _group(value: Any) -> str | None:
+    pos = _position(value)
+    return POSITION_GROUPS.get(pos) if pos else None
+
+
+def _parse_result_sets(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    sets = payload.get("resultSets") or payload.get("resultSet") or payload.get("result_sets") or []
+    if isinstance(sets, dict):
+        sets = [sets]
+    for result in sets:
+        if not isinstance(result, dict):
+            continue
+        name = str(result.get("name") or result.get("resultSetName") or "").lower()
+        if name and "matchup" not in name:
+            continue
+        headers = result.get("headers") or []
+        rows = result.get("rowSet") or result.get("row_set") or []
+        if headers and isinstance(rows, list):
+            return [dict(zip(headers, row)) for row in rows if isinstance(row, (list, tuple))]
+    data_sets = payload.get("data_sets") or {}
+    rows = data_sets.get("SeasonMatchups") or data_sets.get("season_matchups") or []
+    if rows and isinstance(rows[0], dict):
+        return rows
+    return []
+
+
+def _team_maps(logs: list[dict[str, Any]]) -> tuple[dict[str, str], dict[str, str]]:
+    abbr_to_id: dict[str, str] = {}
+    name_to_abbr: dict[str, str] = {}
+    for row in logs:
+        abbr = str(row.get("team_abbreviation") or "").strip().upper()
+        team_id = str(row.get("team_id") or "").strip()
+        if abbr and team_id:
+            abbr_to_id[abbr] = team_id
+            name_to_abbr[normalize_name(row.get("team_name") or row.get("team") or abbr)] = abbr
+    for abbr, names in TEAM_ALIASES.items():
+        name_to_abbr[normalize_name(abbr)] = abbr
+        for name in names:
+            name_to_abbr[normalize_name(name)] = abbr
+    return abbr_to_id, name_to_abbr
+
+
+def _player_latest_team(offers: list[dict[str, Any]], logs: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
+    wanted_ids = {str(x.get("player_id") or "").strip() for x in offers if x.get("player_id")}
+    wanted_names = {normalize_name(x.get("player")) for x in offers}
+    found: dict[str, dict[str, str]] = {}
+    for row in sorted(logs, key=lambda x: str(x.get("game_date") or ""), reverse=True):
+        pid = str(row.get("player_id") or "").strip()
+        name = normalize_name(row.get("player_name"))
+        if (pid in wanted_ids or name in wanted_names) and row.get("team_id"):
+            key = pid or name
+            found.setdefault(key, {
+                "team_id": str(row.get("team_id") or ""),
+                "team_abbreviation": str(row.get("team_abbreviation") or "").upper(),
+                "player_id": pid,
+                "player_name": str(row.get("player_name") or ""),
+            })
+    return found
+
+
+def fetch_defensive_matchups(
+    offers: list[dict[str, Any]], logs: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Fetch season-to-date defender/offender matchup rows for opponents on the slate."""
+    abbr_to_id, name_to_abbr = _team_maps(logs)
+    latest = _player_latest_team(offers, logs)
+    opponent_ids: set[str] = set()
+    for offer in offers:
+        player_id = str(offer.get("player_id") or "").strip()
+        player_name = normalize_name(offer.get("player"))
+        player = latest.get(player_id) or latest.get(player_name)
+        if not player:
+            continue
+        home = name_to_abbr.get(normalize_name(offer.get("home_team")))
+        away = name_to_abbr.get(normalize_name(offer.get("away_team")))
+        own = player.get("team_abbreviation")
+        opponent = away if own == home else home if own == away else None
+        if opponent and opponent in abbr_to_id:
+            opponent_ids.add(abbr_to_id[opponent])
+
+    season_end = current_season_end_year()
+    season = f"{season_end - 1}-{str(season_end)[-2:]}"
+    all_rows: list[dict[str, Any]] = []
+    failures: list[str] = []
+    cached_teams = 0
+    fetched_teams = 0
+    for team_id in sorted(opponent_ids):
+        key = (season, team_id)
+        cached = _CACHE.get(key)
+        if cached and time.monotonic() - cached[0] < CACHE_TTL_SECONDS:
+            all_rows.extend(cached[1])
+            cached_teams += 1
+            continue
+        params = {
+            "LeagueID": "00", "PerMode": "Totals", "Season": season,
+            "SeasonType": "Regular Season", "DefTeamID": team_id,
+        }
+        headers = {
+            "User-Agent": "Mozilla/5.0 (compatible; NBA-Value-Finder/1.0)",
+            "Referer": "https://www.nba.com/", "Origin": "https://www.nba.com",
+            "x-nba-stats-origin": "stats", "x-nba-stats-token": "true",
+            "Accept": "application/json, text/plain, */*",
+        }
+        try:
+            response = httpx.get(BASE_URL, params=params, headers=headers, timeout=TIMEOUT)
+            response.raise_for_status()
+            payload = response.json()
+            rows = _parse_result_sets(payload)
+            normalized = []
+            for row in rows:
+                item = {str(k).lower(): v for k, v in row.items()}
+                item["def_team_id"] = team_id
+                normalized.append(item)
+            if not normalized:
+                failures.append(f"{team_id}: empty matchup result")
+                continue
+            _CACHE[key] = (time.monotonic(), normalized)
+            all_rows.extend(normalized)
+            fetched_teams += 1
+        except (httpx.HTTPError, ValueError, TypeError) as exc:
+            failures.append(f"{team_id}: {type(exc).__name__}")
+    return all_rows, {
+        "provider": "NBA Stats LeagueSeasonMatchups",
+        "season": season,
+        "opponent_teams_requested": len(opponent_ids),
+        "teams_fetched": fetched_teams,
+        "teams_cached": cached_teams,
+        "matchup_rows": len(all_rows),
+        "failures": failures,
+        "fetched_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def _row_position(player_id: Any, positions: dict[str, dict[str, Any]]) -> str | None:
+    return _position((positions.get(str(player_id or "")) or {}).get("position"))
+
+
+def _build_position_allowed(
+    logs: list[dict[str, Any]], positions: dict[str, dict[str, Any]],
+) -> tuple[dict[str, dict[str, list[float]]], dict[str, dict[str, int]]]:
+    """Aggregate opponent box-score production by position and team-game."""
+    by_game: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
+    for row in logs:
+        game_id = str(row.get("game_id") or "").strip()
+        team_id = str(row.get("team_id") or "").strip()
+        minutes = _number(row, "min")
+        if minutes is None:
+            minutes = _number(row, "minutes")
+        if game_id and team_id and minutes is not None and minutes > 0:
+            by_game[game_id][team_id].append(row)
+
+    values: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    games: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+    for game_id, teams in by_game.items():
+        if len(teams) != 2:
+            continue
+        team_ids = list(teams)
+        for defense_id, offense_id in ((team_ids[0], team_ids[1]), (team_ids[1], team_ids[0])):
+            grouped: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+            seen_fields: dict[str, dict[str, bool]] = defaultdict(lambda: defaultdict(lambda: True))
+            for row in teams[offense_id]:
+                pid = str(row.get("player_id") or "")
+                pos = _row_position(pid, positions)
+                group = _group(pos)
+                if not group:
+                    continue
+                for market, fields in MARKET_FIELDS.items():
+                    components = [_number(row, field) for field in fields]
+                    if any(value is None for value in components):
+                        seen_fields[group][market] = False
+                    else:
+                        grouped[group][market] += sum(components)
+            for group, market_values in grouped.items():
+                for market, total in market_values.items():
+                    if seen_fields[group][market]:
+                        values[defense_id][group].append((game_id, market, total))
+                        games[defense_id][group].add(game_id)
+
+    # Convert the internal (game, market, value) tuples into per-market lists.
+    result: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    counts: dict[str, dict[str, int]] = defaultdict(dict)
+    for team_id, groups in values.items():
+        for group, records in groups.items():
+            for market, val in records:
+                result[team_id][f"{group}:{market}"].append(float(val))
+            counts[team_id][group] = len(games[team_id][group])
+    return result, counts
+
+
+def _matchup_rows_for_team(rows: list[dict[str, Any]], team_id: str) -> list[dict[str, Any]]:
+    return [r for r in rows if str(r.get("def_team_id") or r.get("defteamid") or "") == str(team_id)]
+
+
+def _num(row: dict[str, Any], *keys: str) -> float | None:
+    for key in keys:
+        value = row.get(key.lower())
+        try:
+            if value not in (None, "", "N/A"):
+                return float(value)
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def enrich_player_matchups(
+    offers: list[dict[str, Any]],
+    logs: list[dict[str, Any]],
+    positions: dict[str, dict[str, Any]],
+    matchup_rows: list[dict[str, Any]],
+    injuries: list[dict[str, Any]] | None = None,
+    player_analysis: dict[str, dict[str, Any]] | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Attach player/position defensive matchup and conservative context adjustments."""
+    injuries = injuries or []
+    player_analysis = player_analysis or {}
+    abbr_to_id, name_to_abbr = _team_maps(logs)
+    latest = _player_latest_team(offers, logs)
+    allowed, allowed_counts = _build_position_allowed(logs, positions)
+
+    league_position: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    for team_id, groups in allowed.items():
+        for key, vals in groups.items():
+            league_position[key.split(":", 1)[0]][key.split(":", 1)[1]].extend(vals)
+
+    injury_by_team: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for injury in injuries:
+        team = name_to_abbr.get(normalize_name(injury.get("team")))
+        if team:
+            injury_by_team[team].append(injury)
+
+    enriched = []
+    direct_count = positional_count = injury_count = 0
+    for offer in offers:
+        item = dict(offer)
+        pid = str(offer.get("player_id") or "").strip()
+        pname = normalize_name(offer.get("player"))
+        player = latest.get(pid) or latest.get(pname)
+        pos_data = positions.get(pid) or positions.get(pname) or {}
+        position = _position(pos_data.get("position"))
+        own_abbr = (player or {}).get("team_abbreviation")
+        home = name_to_abbr.get(normalize_name(offer.get("home_team")))
+        away = name_to_abbr.get(normalize_name(offer.get("away_team")))
+        opponent = away if own_abbr == home else home if own_abbr == away else None
+        opponent_id = abbr_to_id.get(opponent or "")
+        context: dict[str, Any] = {
+            "available": False, "position": position, "opponent": opponent,
+            "position_sample_games": 0, "position_allowed": None,
+            "league_position_average": None, "position_defense_delta_pct": None,
+            "likely_defenders": [], "direct_matchup": None,
+            "injury_adjustment": None, "pace_adjustment_pct": None,
+            "adjusted_reference": None, "confidence": "unavailable",
+            "note": "Brak wystarczających danych do oceny matchup.",
+        }
+        if opponent_id and position:
+            group = _group(position)
+            market = str(offer.get("market") or "")
+            market_key = f"{group}:{market}"
+            team_values = allowed.get(opponent_id, {}).get(market_key, [])
+            league_values = league_position.get(group, {}).get(market, [])
+            sample = allowed_counts.get(opponent_id, {}).get(group, 0)
+            if sample >= 5 and len(team_values) >= 5 and len(league_values) >= 5:
+                defense_avg = statistics.mean(team_values)
+                league_avg = statistics.mean(league_values)
+                delta = (defense_avg / league_avg - 1.0) if league_avg else None
+                context.update({
+                    "available": True, "position_sample_games": sample,
+                    "position_allowed": round(defense_avg, 2),
+                    "league_position_average": round(league_avg, 2),
+                    "position_defense_delta_pct": round(delta * 100, 1) if delta is not None else None,
+                    "confidence": "moderate" if sample >= 10 else "limited",
+                    "note": "Produkcja zawodników z tej samej grupy pozycyjnej przeciwko rywalowi; nie jest to indywidualny przydział krycia.",
+                })
+                positional_count += 1
+
+            candidates = _matchup_rows_for_team(matchup_rows, opponent_id)
+            same_role = []
+            direct = []
+            for row in candidates:
+                off_id = str(row.get("off_player_id") or row.get("offplayerid") or "")
+                def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
+                off_pos = _row_position(off_id, positions)
+                def_pos = _row_position(def_id, positions)
+                if pid and off_id == pid:
+                    direct.append(row)
+                if _group(off_pos) == group and def_id and def_pos:
+                    same_role.append(row)
+            def defender_summary(row: dict[str, Any], label: str) -> dict[str, Any]:
+                def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
+                return {
+                    "player_id": def_id,
+                    "player": row.get("def_player_name") or row.get("defplayername") or "Unknown defender",
+                    "position": _row_position(def_id, positions),
+                    "matchup_minutes": round(_num(row, "matchup_min") or 0, 1),
+                    "matchup_points": round(_num(row, "player_pts") or 0, 1),
+                    "matchup_fg_pct": round((_num(row, "matchup_fg_pct") or 0) * 100, 1) if _num(row, "matchup_fg_pct") is not None else None,
+                    "matchup_fg3m": round(_num(row, "matchup_fg3m") or 0, 1),
+                    "matchup_assists": round(_num(row, "matchup_ast") or 0, 1),
+                    "matchup_turnovers": round(_num(row, "matchup_tov") or 0, 1),
+                    "basis": label,
+                }
+            if direct:
+                direct.sort(key=lambda r: _num(r, "matchup_min") or 0, reverse=True)
+                context["direct_matchup"] = defender_summary(direct[0], "direct historical matchup")
+                direct_count += 1
+            if not direct and same_role:
+                by_defender: dict[str, dict[str, Any]] = {}
+                for row in same_role:
+                    def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
+                    if not def_id:
+                        continue
+                    entry = by_defender.setdefault(def_id, {"row": row, "minutes": 0.0})
+                    entry["minutes"] += _num(row, "matchup_min") or 0
+                ranked = sorted(by_defender.values(), key=lambda x: x["minutes"], reverse=True)[:3]
+                context["likely_defenders"] = [
+                    defender_summary({**x["row"], "matchup_min": x["minutes"]}, "historical positional matchup usage")
+                    for x in ranked
+                ]
+
+        # Current confirmed absences are linked only to the same team and to a
+        # historical OUT-vs-active split for this exact player/market.
+        splits = (player_analysis.get(str(offer.get("analysis_key") or "")) or {}).get("teammate_splits") or []
+        out_injuries = [
+            x for x in injury_by_team.get(own_abbr or "", [])
+            if str(x.get("status") or "").strip().casefold() in {"out", "out for season", "inactive"}
+        ]
+        adjustments = []
+        for injury in out_injuries:
+            injury_id = str(injury.get("player_id") or "")
+            injury_name = normalize_name(injury.get("player"))
+            split = next((s for s in splits if (
+                (injury_id and str(s.get("teammate_id") or "") == injury_id)
+                or normalize_name(s.get("teammate")) == injury_name
+            )), None)
+            if not split:
+                continue
+            n_out = int(split.get("out_games") or 0)
+            n_active = int(split.get("active_games") or 0)
+            if n_out < 2 or n_active < 2:
+                continue
+            raw_delta = _number(split, "delta_average")
+            if raw_delta is None:
+                continue
+            # Bayesian-style shrinkage toward zero, deliberately conservative.
+            shrunk_delta = raw_delta * n_out / (n_out + 5.0)
+            adjustments.append({
+                "teammate": injury.get("player"), "status": injury.get("status"),
+                "out_games": n_out, "active_games": n_active,
+                "raw_delta": round(raw_delta, 2),
+                "shrunk_delta": round(shrunk_delta, 2),
+                "confidence": "limited" if min(n_out, n_active) < 5 else "moderate",
+                "source": "ESPN current injury report + SportsDataverse historical official injury reports",
+            })
+        injury_delta = sum(x["shrunk_delta"] for x in adjustments)
+        if adjustments:
+            context["injury_adjustment"] = {
+                "players": adjustments, "per_game_delta": round(injury_delta, 2),
+                "sample_quality": "limited" if any(x["confidence"] == "limited" for x in adjustments) else "moderate",
+            }
+            injury_count += 1
+
+        # A reference estimate is NOT a calibrated probability. It starts from
+        # the player's L10 average and applies heavily shrunk context factors.
+        form = offer.get("form") or {}
+        baseline = _number(form, "average_l10")
+        adjusted = baseline
+        factors = []
+        delta_pct = context.get("position_defense_delta_pct")
+        if adjusted is not None and delta_pct is not None:
+            sample = context.get("position_sample_games") or 0
+            weight = sample / (sample + 12.0)
+            applied_pct = max(-8.0, min(8.0, float(delta_pct) * weight))
+            adjusted *= 1 + applied_pct / 100.0
+            factors.append({"type": "position_defense", "applied_pct": round(applied_pct, 1)})
+        if adjusted is not None and context.get("injury_adjustment"):
+            injury_delta = context["injury_adjustment"]["per_game_delta"]
+            adjusted += max(-baseline * 0.15, min(baseline * 0.15, injury_delta)) if baseline and baseline > 0 else injury_delta
+            factors.append({"type": "confirmed_teammate_absences", "applied_delta": round(injury_delta, 2)})
+        if adjusted is not None:
+            context["adjusted_reference"] = round(adjusted, 2)
+            context["baseline_l10"] = round(baseline, 2) if baseline is not None else None
+            context["reference_factors"] = factors
+            line = _number(offer, "line")
+            context["difference_vs_line"] = round(adjusted - line, 2) if line is not None else None
+            context["confidence"] = context["confidence"] if context["confidence"] != "unavailable" else ("limited" if factors else "unavailable")
+            context["reference_note"] = "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+        item["player_matchup"] = context
+        enriched.append(item)
+
+    return enriched, {
+        "offers_with_position_matchup": positional_count,
+        "offers_with_direct_defender_matchup": direct_count,
+        "offers_with_confirmed_injury_split": injury_count,
+        "offers_enriched": len(enriched),
+        "nba_stats_matchup_rows": len(matchup_rows),
+        "position_defense_method": "historical opponent box-score production by current ESPN roster position group; minimum 5 team games",
+        "direct_matchup_method": "NBA Stats LeagueSeasonMatchups; direct historical pairing or top historical defenders vs same position",
+        "reference_projection": "L10 mean with conservative capped positional-defense and confirmed-out teammate split adjustments; not calibrated",
+    }
