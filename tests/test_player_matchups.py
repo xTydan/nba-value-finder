@@ -111,12 +111,16 @@ def test_unknown_or_non_out_injury_does_not_change_reference():
     }
     enriched, _ = enrich_player_matchups(
         [offer], logs, positions, [],
-        injuries=[{"player": "Teammate", "team": "New York Knicks", "status": "Questionable"}],
+        injuries=[
+            {"player": "Teammate", "team": "New York Knicks", "status": "Questionable"},
+            {"player": "Target", "team": "New York Knicks", "status": "Out", "details": "Ankle"},
+        ],
     )
     context = enriched[0]["player_matchup"]
     assert context["injury_adjustment"] is None
-    assert context["team_injuries"][0]["status"] == "Questionable"
-    assert context["team_injuries"][0]["confirmed_out"] is False
+    assert any(x["status"] == "Questionable" and not x["confirmed_out"] for x in context["team_injuries"])
+    assert context["target_injury"]["status"] == "Out"
+    assert context["target_injury"]["confirmed_out"] is True
     assert context["adjusted_reference"] == 20
 
 
