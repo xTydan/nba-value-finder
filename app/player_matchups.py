@@ -332,6 +332,15 @@ def enrich_player_matchups(
     player_analysis = player_analysis or {}
     abbr_to_id, name_to_abbr = _team_maps(logs)
     latest = _player_latest_team(offers, logs)
+    # ESPN roster athlete IDs and NBA Stats/SportsDataverse person IDs are
+    # different namespaces. Crosswalk positions through normalized roster names.
+    position_lookup = dict(positions)
+    for row in logs:
+        nba_player_id = str(row.get("player_id") or "").strip()
+        roster_name = normalize_name(row.get("player_name"))
+        roster_position = positions.get(nba_player_id) or positions.get(roster_name)
+        if nba_player_id and roster_position:
+            position_lookup[nba_player_id] = roster_position
     all_player_teams: dict[str, str] = {}
     for row in sorted(logs, key=lambda x: str(x.get("game_date") or ""), reverse=True):
         pid = str(row.get("player_id") or "").strip()
@@ -358,7 +367,7 @@ def enrich_player_matchups(
         pid = str(offer.get("player_id") or "").strip()
         pname = normalize_name(offer.get("player"))
         player = latest.get(pid) or latest.get(pname)
-        pos_data = positions.get(pid) or positions.get(pname) or {}
+        pos_data = position_lookup.get(pid) or position_lookup.get(pname) or {}
         position = _position(pos_data.get("position"))
         own_abbr = pos_data.get("team_abbreviation") or (player or {}).get("team_abbreviation")
         own_team_id = abbr_to_id.get(own_abbr or "") or (player or {}).get("team_id")
@@ -425,8 +434,8 @@ def enrich_player_matchups(
             for row in candidates:
                 off_id = str(row.get("off_player_id") or row.get("offplayerid") or "")
                 def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
-                off_pos = _row_position(off_id, positions)
-                def_pos = _row_position(def_id, positions)
+                off_pos = _row_position(off_id, position_lookup)
+                def_pos = _row_position(def_id, position_lookup)
                 if pid and off_id == pid:
                     direct.append(row)
                 if (
@@ -439,7 +448,7 @@ def enrich_player_matchups(
                 return {
                     "player_id": def_id,
                     "player": row.get("def_player_name") or row.get("defplayername") or "Unknown defender",
-                    "position": _row_position(def_id, positions),
+                    "position": _row_position(def_id, position_lookup),
                     "matchup_minutes": round(_num(row, "matchup_min") or 0, 1),
                     "matchup_points": round(_num(row, "player_pts") or 0, 1),
                     "matchup_fg_pct": round((_num(row, "matchup_fg_pct") or 0) * 100, 1) if _num(row, "matchup_fg_pct") is not None else None,
