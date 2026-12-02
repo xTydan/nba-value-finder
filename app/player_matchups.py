@@ -609,6 +609,8 @@ def enrich_player_matchups(
             context["difference_vs_line"] = None
             context["reference_side"] = None
             context["difference_vs_line_pct"] = None
+            context["side_alignment"] = "neutral"
+            context["selected_side"] = None
             context["reference_note"] = "Zawodnik ma potwierdzony status OUT – nie pokazuję referencyjnej wartości dla tej linii."
         item["player_matchup"] = context
         enriched.append(item)
