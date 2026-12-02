@@ -210,7 +210,10 @@ def test_fetch_defensive_matchups_queries_upcoming_opponents_and_normalizes_rows
                 "resultSets": [{
                     "name": "SeasonMatchups",
                     "headers": ["OFF_PLAYER_ID", "DEF_PLAYER_ID", "DEF_PLAYER_NAME", "MATCHUP_MIN"],
-                    "rowSet": [[10, 20, "Defender", "12:30"]],
+                    "rowSet": [
+                        [10, 20, "Defender", "12:30"],
+                        [10, 30, "Traded Defender", "30:00"],
+                    ],
                 }]
             }
 
@@ -224,6 +227,8 @@ def test_fetch_defensive_matchups_queries_upcoming_opponents_and_normalizes_rows
     logs = [
         _row("g1", 1610612738, 20, "Defender", 100, "2026-11-20", "BOS"),
         _row("g1", 1610612752, 10, "Target", 20, "2026-11-20", "NYK"),
+        _row("g2", 1610612738, 30, "Traded Defender", 10, "2026-11-19", "BOS"),
+        _row("g3", 1610612741, 30, "Traded Defender", 10, "2026-11-18", "CHI"),
     ]
     offers = [{
         "player_id": "10", "player": "Target",
@@ -232,6 +237,7 @@ def test_fetch_defensive_matchups_queries_upcoming_opponents_and_normalizes_rows
     positions = {
         "10": {"team_abbreviation": "NYK", "position": "PG"},
         "defender": {"team_abbreviation": "BOS", "position": "SG"},
+        "tradeddefender": {"team_abbreviation": "BOS", "position": "SF"},
     }
     rows, meta = module.fetch_defensive_matchups(offers, logs, positions)
     assert len(calls) == 1
