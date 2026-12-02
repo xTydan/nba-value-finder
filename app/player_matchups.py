@@ -114,20 +114,23 @@ def _player_latest_team(offers: list[dict[str, Any]], logs: list[dict[str, Any]]
 
 def fetch_defensive_matchups(
     offers: list[dict[str, Any]], logs: list[dict[str, Any]],
+    positions: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Fetch season-to-date defender/offender matchup rows for opponents on the slate."""
     abbr_to_id, name_to_abbr = _team_maps(logs)
     latest = _player_latest_team(offers, logs)
+    positions = positions or {}
     opponent_ids: set[str] = set()
     for offer in offers:
         player_id = str(offer.get("player_id") or "").strip()
         player_name = normalize_name(offer.get("player"))
         player = latest.get(player_id) or latest.get(player_name)
-        if not player:
+        pos_data = positions.get(player_id) or positions.get(player_name) or {}
+        own = pos_data.get("team_abbreviation") or (player or {}).get("team_abbreviation")
+        if not own:
             continue
         home = name_to_abbr.get(normalize_name(offer.get("home_team")))
         away = name_to_abbr.get(normalize_name(offer.get("away_team")))
-        own = player.get("team_abbreviation")
         opponent = away if own == home else home if own == away else None
         if opponent and opponent in abbr_to_id:
             opponent_ids.add(abbr_to_id[opponent])
@@ -320,7 +323,8 @@ def enrich_player_matchups(
         player = latest.get(pid) or latest.get(pname)
         pos_data = positions.get(pid) or positions.get(pname) or {}
         position = _position(pos_data.get("position"))
-        own_abbr = (player or {}).get("team_abbreviation")
+        own_abbr = pos_data.get("team_abbreviation") or (player or {}).get("team_abbreviation")
+        own_team_id = abbr_to_id.get(own_abbr or "") or (player or {}).get("team_id")
         home = name_to_abbr.get(normalize_name(offer.get("home_team")))
         away = name_to_abbr.get(normalize_name(offer.get("away_team")))
         opponent = away if own_abbr == home else home if own_abbr == away else None
@@ -367,7 +371,7 @@ def enrich_player_matchups(
                     direct.append(row)
                 if (
                     _group(off_pos) == group and def_id and def_pos
-                    and player and all_player_teams.get(off_id) == player.get("team_id")
+                    and own_team_id and all_player_teams.get(off_id) == own_team_id
                 ):
                     same_role.append(row)
             def defender_summary(row: dict[str, Any], label: str) -> dict[str, Any]:
