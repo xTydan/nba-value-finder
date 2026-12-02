@@ -525,8 +525,9 @@ def enrich_player_matchups(
             raw_delta = _number(split, "delta_average")
             if raw_delta is None:
                 continue
-            # Bayesian-style shrinkage toward zero, deliberately conservative.
-            shrunk_delta = raw_delta * n_out / (n_out + 5.0)
+            # Shrink toward zero using the smaller side of the OUT/ACTIVE sample.
+            split_sample = min(n_out, n_active)
+            shrunk_delta = raw_delta * split_sample / (split_sample + 5.0)
             adjustments.append({
                 "teammate": injury.get("player"), "status": injury.get("status"),
                 "out_games": n_out, "active_games": n_active,
