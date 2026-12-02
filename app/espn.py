@@ -296,7 +296,7 @@ def get_team_roster_positions(team_abbreviation: str) -> dict[str, dict[str, Any
             "position": position_abbreviation, "position_name": name or position_abbreviation,
             "team_abbreviation": team_abbreviation,
             "position_source": "ESPN current team roster",
-            "position_confidence": "high" if abbreviation in {"PG", "SG", "SF", "PF", "C"} else "medium",
+            "position_confidence": "high" if position_abbreviation in {"PG", "SG", "SF", "PF", "C"} else "medium",
         }
         positions[player_id] = record
         name_key = _roster_name_key(athlete.get("displayName") or athlete.get("fullName") or athlete.get("shortName"))
