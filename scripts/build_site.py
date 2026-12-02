@@ -157,7 +157,10 @@ def main():
                 "error": None if nba_matchup_rows else "; ".join(nba_matchup_meta.get("failures") or ["No matchup rows for the current slate."]),
                 "message": (
                     f"Season {nba_matchup_meta.get('season')}: {len(nba_matchup_rows)} historical player-vs-player rows; "
-                    f"{player_matchup_summary.get('offers_with_direct_defender_matchup', 0)} direct player pairings."
+                    f"{player_matchup_summary.get('offers_with_direct_defender_matchup', 0)} direct pairings; "
+                    f"{player_matchup_summary.get('offers_with_likely_defender_candidates', 0)} likely-defender cards; "
+                    f"{player_matchup_summary.get('offers_with_position_matchup', 0)} exact-position samples; "
+                    f"{player_matchup_summary.get('offers_with_confirmed_injury_split', 0)} confirmed injury splits."
                 ),
             }
         except Exception as exc:
