@@ -696,11 +696,14 @@ def enrich_player_matchups(
                 context["confidence"] = "historical_direct"
                 context["note"] = "Bezpośredni historyczny matchup z danych NBA Stats; nie jest gwarancją przypisania w nadchodzącym meczu."
                 direct_count += 1
-            same_role_players = {
-                str(row.get("off_player_id") or row.get("offplayerid") or "")
-                or normalize_name(row.get("off_player_name") or row.get("offplayername"))
-                for row in same_role
-            }
+            same_role_players = set()
+            for row in same_role:
+                identity = (
+                    str(row.get("off_player_id") or row.get("offplayerid") or "")
+                    or normalize_name(row.get("off_player_name") or row.get("offplayername"))
+                )
+                if identity:
+                    same_role_players.add(identity)
             same_role_minutes = sum(_num(row, "matchup_min") or 0 for row in same_role)
             if same_role:
                 same_role_history_count += 1
@@ -722,10 +725,12 @@ def enrich_player_matchups(
                         "last_game_date": "", "players": set(),
                     })
                     entry["minutes"] += _num(row, "matchup_min") or 0
-                    entry["players"].add(
+                    teammate_identity = (
                         str(row.get("off_player_id") or row.get("offplayerid") or "")
                         or normalize_name(row.get("off_player_name") or row.get("offplayername"))
                     )
+                    if teammate_identity:
+                        entry["players"].add(teammate_identity)
                     row_date = str(row.get("last_game_date") or "")
                     if row_date > entry["last_game_date"]:
                         entry["last_game_date"] = row_date
