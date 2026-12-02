@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 
 from app import espn, prop_line, sportsdataverse
 from app.props_board import build_props_board
-from app.matchup_context import build_matchup_context
+from app.matchup_context import build_matchup_context, TEAM_ALIASES
 from app.player_matchups import fetch_defensive_matchups, enrich_player_matchups
 from app.pick_history import update_pick_history, _team_key
 from app.espn import ESPNError
@@ -46,7 +46,7 @@ def main():
     if historical_data:
         logs, historical_injuries, stats_meta = historical_data
         try:
-            roster_teams = sportsdataverse.team_abbreviations_for_offers(odds_items, logs)
+            roster_teams = sorted(set(sportsdataverse.team_abbreviations_for_offers(odds_items, logs)) | set(TEAM_ALIASES))
             positions = espn.get_positions_for_teams(roster_teams)
             odds_items, analysis_summary, player_analysis = sportsdataverse.enrich_player_props(
                 odds_items, logs, historical_injuries, positions=positions
