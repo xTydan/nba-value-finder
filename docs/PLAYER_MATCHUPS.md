@@ -6,7 +6,7 @@ The pre-game player context is split into separate, inspectable signals:
 
 1. **Opponent production allowed by position group** — the target player's current ESPN roster position is grouped into Guard, Forward or Center. Historical opponent box scores are grouped by team-game and position. At least five complete team games are required. The displayed value is production allowed to that group, not a claim that the opponent is weak against every player at that position.
 2. **Direct defender matchup** — when NBA Stats `LeagueSeasonMatchups` returns a historical pairing for this exact offensive player against a defender on the upcoming opponent, the highest-minute pairing is shown as a historical direct matchup.
-3. **Likely defenders** — if no direct pairing exists, the app lists the opponent defenders who historically spent the most matchup minutes against players in the same broad position group. This is a candidate list, not a projected starting lineup or guaranteed assignment.
+3. **Likely defenders** — if no direct pairing exists, the app lists the opponent defenders who historically spent the most matchup minutes against players in the same broad role group (Guard, Forward or Center). This is a candidate list, not a projected starting lineup or guaranteed assignment.
 4. **Confirmed teammate absences** — only current ESPN statuses explicitly marked Out/Inactive are eligible. The player must also have a historical OUT-versus-active split from official-report-derived SportsDataverse injury data. Questionable, Doubtful, Day-To-Day, unknown, and missing report entries do not receive an absence adjustment.
 5. **Adjusted reference** — starts from the player's L10 mean, applies a shrunk and capped position-defense adjustment (maximum ±8%), then a shrunk historical confirmed-absence delta (capped to ±15% of the baseline). It is displayed beside the original L10 mean and offered line.
 
@@ -22,10 +22,10 @@ The pre-game player context is split into separate, inspectable signals:
 
 ## Data sources and definitions
 
-- NBA Stats `LeagueSeasonMatchups`: offensive player, defensive player, matchup minutes, matchup points, field-goal attempts/makes, assists, turnovers and blocks.
-- NBA.com Stats glossary: defensive matchup percentage, defended field-goal percentage, player points difference, rebound chances and other tracking definitions.
-- ESPN: current roster positions, current injury report and official event box scores.
-- SportsDataverse: current-season player game logs and historical official-report-derived injury designations.
+- [NBA Stats `LeagueSeasonMatchups`](https://github.com/swar/nba_api/blob/master/docs/nba_api/stats/endpoints/leagueseasonmatchups.md): offensive player, defensive player, matchup minutes, matchup points, field-goal attempts/makes, assists, turnovers and blocks.
+- [NBA.com Stats glossary](https://www.nba.com/stats/help/glossary): defensive matchup percentage, defended field-goal percentage, player points difference, rebound chances and other tracking definitions.
+- [ESPN public NBA endpoints](https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard): current roster positions, current injury report and official event box scores.
+- [SportsDataverse NBA datasets](https://github.com/sportsdataverse/sportsdataverse-data): current-season player game logs and historical official-report-derived injury designations.
 
 ## Validation policy
 
