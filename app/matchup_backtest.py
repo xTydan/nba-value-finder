@@ -116,13 +116,15 @@ def summarize_matchup_backtest(history: dict[str, Any] | None) -> dict[str, Any]
         context = pick["player_matchup"]
         groups["direct_matchup" if context.get("direct_matchup") else "no_direct_matchup"].append(pick)
 
-        position_signal = _supports_side(
-            context.get("position_defense_delta_pct"), pick.get("side"), positive_supports_over=True
-        )
-        if position_signal is True:
-            groups["position_defense_supports"].append(pick)
-        elif position_signal is False:
-            groups["position_defense_opposes"].append(pick)
+        context_version = int(pick.get("matchup_context_version") or context.get("version") or 1)
+        if context_version >= 2:
+            position_signal = _supports_side(
+                context.get("position_defense_delta_pct"), pick.get("side"), positive_supports_over=True
+            )
+            if position_signal is True:
+                groups["position_defense_supports"].append(pick)
+            elif position_signal is False:
+                groups["position_defense_opposes"].append(pick)
 
         pace_signal = _supports_side(
             context.get("pace_adjustment_pct"), pick.get("side"), positive_supports_over=True
@@ -161,6 +163,16 @@ def summarize_matchup_backtest(history: dict[str, Any] | None) -> dict[str, Any]
             "pending_with_pregame_context": len(pending_with_context),
         },
         "overall": overall,
+        "context_versions": {
+            str(version): sum(
+                1 for pick in settled_with_context
+                if int(pick.get("matchup_context_version") or (pick.get("player_matchup") or {}).get("version") or 1) == version
+            )
+            for version in sorted({
+                int(pick.get("matchup_context_version") or (pick.get("player_matchup") or {}).get("version") or 1)
+                for pick in settled_with_context
+            })
+        },
         "groups": {name: _group_summary(rows) for name, rows in groups.items()},
         "limitations": [
             "This is descriptive validation, not proof that a matchup factor causes a result.",
