@@ -224,7 +224,7 @@ def _build_position_allowed(
         if game_id and team_id and minutes is not None and minutes > 0:
             by_game[game_id][team_id].append(row)
 
-    values: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
+    values: dict[str, dict[str, list[tuple[str, str, float]]]] = defaultdict(lambda: defaultdict(list))
     games: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     for game_id, teams in by_game.items():
         if len(teams) != 2:
@@ -355,7 +355,7 @@ def enrich_player_matchups(
                     "league_position_average": round(league_avg, 2),
                     "position_defense_delta_pct": round(delta * 100, 1) if delta is not None else None,
                     "confidence": "moderate" if sample >= 10 else "limited",
-                    "note": "Produkcja zawodników z tej samej grupy pozycyjnej przeciwko rywalowi; nie jest to indywidualny przydział krycia.",
+                    "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
                 })
                 positional_count += 1
 
@@ -504,7 +504,7 @@ def enrich_player_matchups(
         "offers_with_confirmed_injury_split": injury_count,
         "offers_enriched": len(enriched),
         "nba_stats_matchup_rows": len(matchup_rows),
-        "position_defense_method": "historical opponent box-score production by exact current ESPN roster position; minimum 5 team games",
+        "position_defense_method": "historical opponent box-score production by exact current ESPN roster position, using all NBA team rosters; minimum 5 team games",
         "direct_matchup_method": "NBA Stats LeagueSeasonMatchups; direct historical pairing or top historical defenders vs same position",
         "reference_projection": "L10 mean with conservative capped game-pace, exact-position defense and confirmed-out teammate split adjustments; not calibrated",
     }
