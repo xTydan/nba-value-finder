@@ -6,11 +6,14 @@ never presented as certain pre-game defensive matchups.
 """
 from __future__ import annotations
 
+import json
+import os
 import re
 import statistics
 import time
 from collections import defaultdict
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -20,7 +23,8 @@ from app.matchup_context import TEAM_ALIASES
 
 BASE_URL = "https://stats.nba.com/stats/leagueseasonmatchups"
 TIMEOUT = 25.0
-CACHE_TTL_SECONDS = 6 * 60 * 60
+CACHE_TTL_SECONDS = 12 * 60 * 60
+DATA_CACHE_DIR = Path(os.getenv("NBA_DATA_CACHE_DIR", "data_cache"))
 _CACHE: dict[tuple[str, str], tuple[float, list[dict[str, Any]]]] = {}
 POSITION_GROUPS = {
     "PG": "G", "SG": "G", "G": "G",
@@ -141,6 +145,17 @@ def fetch_defensive_matchups(
             all_rows.extend(cached[1])
             cached_teams += 1
             continue
+        cache_path = DATA_CACHE_DIR / f"nba_season_matchups_{season}_{team_id}.json"
+        try:
+            if cache_path.is_file() and time.time() - cache_path.stat().st_mtime < CACHE_TTL_SECONDS:
+                disk_rows = json.loads(cache_path.read_text(encoding="utf-8"))
+                if isinstance(disk_rows, list) and disk_rows:
+                    _CACHE[key] = (time.monotonic(), disk_rows)
+                    all_rows.extend(disk_rows)
+                    cached_teams += 1
+                    continue
+        except (OSError, ValueError, TypeError):
+            pass
         params = {
             "LeagueID": "00", "PerMode": "Totals", "Season": season,
             "SeasonType": "Regular Season", "DefTeamID": team_id,
@@ -165,6 +180,13 @@ def fetch_defensive_matchups(
                 failures.append(f"{team_id}: empty matchup result")
                 continue
             _CACHE[key] = (time.monotonic(), normalized)
+            try:
+                DATA_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                temporary = cache_path.with_suffix(".json.tmp")
+                temporary.write_text(json.dumps(normalized, separators=(",", ":")), encoding="utf-8")
+                temporary.replace(cache_path)
+            except OSError:
+                pass
             all_rows.extend(normalized)
             fetched_teams += 1
         except (httpx.HTTPError, ValueError, TypeError) as exc:
