@@ -444,6 +444,18 @@ def enrich_player_matchups(
         baseline = _number(form, "average_l10")
         adjusted = baseline
         factors = []
+        team_context = offer.get("matchup_context") or {}
+        home_pace = _number(team_context, "home_pace")
+        away_pace = _number(team_context, "away_pace")
+        league_pace = _number(team_context, "league_pace")
+        if adjusted is not None and home_pace is not None and away_pace is not None and league_pace and league_pace > 0:
+            raw_pace_pct = ((home_pace + away_pace) / 2.0 / league_pace - 1.0) * 100.0
+            pace_sample = int(team_context.get("sample_games") or 0)
+            pace_weight = pace_sample / (pace_sample + 12.0)
+            applied_pace_pct = max(-4.0, min(4.0, raw_pace_pct * pace_weight))
+            adjusted *= 1 + applied_pace_pct / 100.0
+            context["pace_adjustment_pct"] = round(applied_pace_pct, 1)
+            factors.append({"type": "game_pace", "applied_pct": round(applied_pace_pct, 1)})
         delta_pct = context.get("position_defense_delta_pct")
         if adjusted is not None and delta_pct is not None:
             sample = context.get("position_sample_games") or 0
@@ -474,5 +486,5 @@ def enrich_player_matchups(
         "nba_stats_matchup_rows": len(matchup_rows),
         "position_defense_method": "historical opponent box-score production by exact current ESPN roster position; minimum 5 team games",
         "direct_matchup_method": "NBA Stats LeagueSeasonMatchups; direct historical pairing or top historical defenders vs same position",
-        "reference_projection": "L10 mean with conservative capped positional-defense and confirmed-out teammate split adjustments; not calibrated",
+        "reference_projection": "L10 mean with conservative capped game-pace, exact-position defense and confirmed-out teammate split adjustments; not calibrated",
     }
