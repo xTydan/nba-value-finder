@@ -580,7 +580,10 @@ def enrich_player_matchups(
             context["baseline_l10"] = round(baseline, 2) if baseline is not None else None
             context["reference_factors"] = factors
             line = _number(offer, "line")
-            context["difference_vs_line"] = round(adjusted - line, 2) if line is not None else None
+            difference = adjusted - line if line is not None else None
+            context["difference_vs_line"] = round(difference, 2) if difference is not None else None
+            context["reference_side"] = "Over" if difference is not None and difference > 0 else "Under" if difference is not None and difference < 0 else "Neutral" if difference == 0 else None
+            context["difference_vs_line_pct"] = round(difference / line * 100, 1) if difference is not None and line else None
             context["confidence"] = context["confidence"] if context["confidence"] != "unavailable" else ("limited" if factors else "unavailable")
             context["reference_note"] = "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
         item["player_matchup"] = context
