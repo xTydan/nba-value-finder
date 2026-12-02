@@ -144,8 +144,7 @@ def test_likely_defenders_use_current_teammates_and_require_meaningful_sample():
     positions = {
         "10": {"position": "PG"}, "11": {"position": "SG"},
         "12": {"position": "PG"}, "13": {"position": "SG"},
-        "20": {"position": "SF"}, "99": {"position": "PG"},
-        "21": {"position": "SF"},
+        "99": {"position": "PG"},
     }
     matchup_rows = [
         {"def_team_id": "1", "off_team_id": "2", "off_player_id": str(pid), "off_player_name": f"Guard {pid}",
@@ -307,9 +306,11 @@ def test_fetch_defensive_matchups_uses_fresh_sportsdataverse_game_release(tmp_pa
 
     monkeypatch.setattr(module.httpx, "get", fake_get)
     logs = [
-        _row("g1", 1610612738, 20, "Opponent Defender", 100, "2026-11-20", "BOS"),
-        _row("g1", 1610612752, 10, "Target Guard", 20, "2026-11-20", "NYK"),
-        _row("g2", 1610612741, 30, "Traded Defender", 10, "2026-11-19", "CHI"),
+        _row("0022600001", 1610612738, 20, "Opponent Defender", 100, "2026-11-20", "BOS"),
+        _row("0022600001", 1610612752, 10, "Target Guard", 20, "2026-11-20", "NYK"),
+        _row("0022600002", 1610612738, 20, "Opponent Defender", 100, "2026-11-21", "BOS"),
+        _row("0022600002", 1610612752, 10, "Target Guard", 20, "2026-11-21", "NYK"),
+        _row("0022600003", 1610612741, 30, "Traded Defender", 10, "2026-11-19", "CHI"),
     ]
     offers = [{
         "player_id": "10", "player": "Target Guard",
@@ -326,6 +327,7 @@ def test_fetch_defensive_matchups_uses_fresh_sportsdataverse_game_release(tmp_pa
     assert rows[0]["def_team_id"] == "1610612738"
     assert rows[0]["gp"] == 2
     assert rows[0]["matchup_min"] == 22.5
+    assert rows[0]["last_game_date"] == "2026-11-21"
     assert meta["provider"] == "SportsDataverse nba_stats_game_matchups"
     assert meta["teams_fetched"] == 1
     assert meta["mapped_defender_rows"] == 2
@@ -363,3 +365,76 @@ def test_board_schema_uses_top_level_l10_average_for_reference():
     assert context["venue_split"]["target_venue"] == "away"
     assert context["venue_split"]["away_average"] == 21
     assert context["venue_split"]["target_venue_average"] == 21
+
+
+
+def test_direct_matchups_keep_three_recent_pairings_and_dates():
+    logs = [
+        _row("g1", 1, 20, "Defender One", 100, "2026-11-20", "BOS"),
+        _row("g1", 2, 10, "Target", 20, "2026-11-20", "NYK"),
+    ]
+    offer = {
+        "player_id": "10", "player": "Target", "market": "player_points",
+        "line": 20.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
+        "form": {"average_l10": 20},
+    }
+    rows = [
+        {
+            "def_team_id": "1", "off_team_id": "2",
+            "off_player_id": "2544", "off_player_name": "Target",
+            "def_player_id": str(pid), "def_player_name": name,
+            "gp": 2, "matchup_min": minutes, "player_pts": 8,
+            "last_game_date": day,
+        }
+        for pid, name, minutes, day in (
+            (20, "Defender One", 30, "2026-11-10"),
+            (21, "Defender Two", 12, "2026-11-28"),
+            (22, "Defender Three", 20, "2026-11-25"),
+            (23, "Defender Four", 45, "2026-11-01"),
+        )
+    ]
+    enriched, _ = enrich_player_matchups(
+        [offer], logs,
+        {"target": {"position": "PG"}, "defender one": {"position": "SG"}},
+        rows,
+    )
+    context = enriched[0]["player_matchup"]
+    assert context["direct_matchup"]["player"] == "Defender Two"
+    assert [x["player"] for x in context["direct_matchups"]] == [
+        "Defender Two", "Defender Three", "Defender One"
+    ]
+    assert context["direct_matchup"]["last_game_date"] == "2026-11-28"
+
+
+def test_game_matchup_aggregation_preserves_missing_values_and_latest_date():
+    from app.player_matchups import _aggregate_game_matchup_rows
+
+    rows = _aggregate_game_matchup_rows([
+        {
+            "season_type_id": "2", "game_id": "0022600001", "game_date": "2026-11-10",
+            "off_person_id": 10, "off_first_name": "Target", "off_family_name": "Guard",
+            "off_team_id": 2, "def_person_id": 20, "def_first_name": "Opponent",
+            "def_family_name": "Defender", "def_team_id": 1,
+            "matchup_minutes_sort": 600, "player_points": 8,
+            "matchup_assists": 2, "matchup_turnovers": 1, "matchup_blocks": 0,
+            "matchup_field_goals_made": 3, "matchup_field_goals_attempted": 7,
+            "matchup_three_pointers_made": 1, "matchup_three_pointers_attempted": 3,
+        },
+        {
+            "season_type_id": "2", "game_id": "0022600002", "game_date": "2026-11-28",
+            "off_person_id": 10, "off_first_name": "Target", "off_family_name": "Guard",
+            "off_team_id": 2, "def_person_id": 20, "def_first_name": "Opponent",
+            "def_family_name": "Defender", "def_team_id": 1,
+            "matchup_minutes_sort": 300, "player_points": None,
+            "matchup_assists": 1, "matchup_turnovers": 0, "matchup_blocks": 0,
+            "matchup_field_goals_made": None, "matchup_field_goals_attempted": None,
+            "matchup_three_pointers_made": 0, "matchup_three_pointers_attempted": 1,
+        },
+    ])
+    assert len(rows) == 1
+    assert rows[0]["last_game_date"] == "2026-11-28"
+    assert rows[0]["gp"] == 2
+    assert rows[0]["matchup_min"] == 15
+    assert rows[0]["player_pts"] is None
+    assert rows[0]["matchup_fg_pct"] is None
+    assert rows[0]["matchup_ast"] == 3
