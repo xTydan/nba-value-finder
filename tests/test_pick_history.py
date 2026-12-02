@@ -51,7 +51,7 @@ def test_captures_before_first_tipoff_when_valid_picks_exist(tmp_path, monkeypat
     assert len(saved["days"]["2026-11-24"]["picks"]) == 1
     archived = saved["days"]["2026-11-24"]["picks"][0]
     assert archived["player_matchup"]["adjusted_reference"] == 15.2
-    assert archived["matchup_context_version"] == 1
+    assert archived["matchup_context_version"] == 2
     assert "provider_raw_payload" not in archived["player_matchup"]
     assert "date" not in archived["player_matchup"]["team_injuries"][0]
     assert archived["player_matchup"]["team_injuries"][0]["confirmed_out"] is True
@@ -322,7 +322,7 @@ def test_separate_all_archive_captures_each_eligible_side_from_nov_25(tmp_path, 
     assert len(all_picks) == 2
     assert {pick["bookmaker"] for pick in all_picks} == {"Book A", "Book Under"}
     assert all(pick["player_matchup"]["reference_side"] == "Over" for pick in all_picks)
-    assert all(pick["matchup_context_version"] == 1 for pick in all_picks)
+    assert all(pick["matchup_context_version"] == 2 for pick in all_picks)
 
 
 def test_all_archive_is_settled_by_same_official_finalized_game_check(tmp_path, monkeypatch):
