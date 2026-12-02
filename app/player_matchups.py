@@ -231,7 +231,7 @@ def _build_position_allowed(
     counts: dict[str, dict[str, int]] = defaultdict(dict)
     for team_id, groups in values.items():
         for group, records in groups.items():
-            for market, val in records:
+            for _game_id, market, val in records:
                 result[team_id][f"{group}:{market}"].append(float(val))
             counts[team_id][group] = len(games[team_id][group])
     return result, counts
