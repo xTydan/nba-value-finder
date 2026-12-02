@@ -149,7 +149,7 @@ def test_likely_defenders_use_current_teammates_and_require_meaningful_sample():
     matchup_rows = [
         {"def_team_id": "1", "off_team_id": "2", "off_player_id": str(pid), "off_player_name": f"Guard {pid}",
          "def_player_id": "20", "def_player_name": "Likely Defender",
-         "matchup_min": "25:00", "player_pts": "3"}
+         "matchup_min": "15:00", "player_pts": "3"}
         for pid in (11, 12, 13)
     ]
     matchup_rows.append({
@@ -173,7 +173,7 @@ def test_likely_defenders_use_current_teammates_and_require_meaningful_sample():
     assert context["direct_matchup"]["player"] == "Direct Defender"
     assert len(candidates) == 1
     assert candidates[0]["player"] == "Likely Defender"
-    assert candidates[0]["matchup_minutes"] == 75
+    assert candidates[0]["matchup_minutes"] == 45
     assert candidates[0]["players_guarded"] == 3
     assert summary["offers_with_same_role_history"] == 1
     assert summary["offers_meeting_likely_defender_threshold"] == 1
