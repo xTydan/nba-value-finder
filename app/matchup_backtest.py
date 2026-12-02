@@ -31,8 +31,12 @@ def _wilson_interval(wins: int, n: int, z: float = 1.96) -> tuple[float, float] 
     return max(0.0, centre - margin), min(1.0, centre + margin)
 
 
-def _cluster_key(pick: dict[str, Any]) -> str:
-    return "|".join(str(pick.get(key) or "") for key in ("event_id", "player_id", "market"))
+def _cluster_key(pick: dict[str, Any]) -> str | None:
+    """Return a cluster only when all identity fields are present."""
+    values = [str(pick.get(key) or "").strip() for key in ("event_id", "player_id", "market")]
+    if not all(values):
+        return None
+    return "|".join(values)
 
 
 def _group_summary(picks: list[dict[str, Any]]) -> dict[str, Any]:
@@ -48,7 +52,9 @@ def _group_summary(picks: list[dict[str, Any]]) -> dict[str, Any]:
             continue
         odds_values.append(odds)
         profit += odds - 1.0 if pick.get("result") == "WIN" else -1.0
-        clusters.add(_cluster_key(pick))
+        cluster = _cluster_key(pick)
+        if cluster is not None:
+            clusters.add(cluster)
     interval = _wilson_interval(wins, n)
     return {
         "picks": n,
