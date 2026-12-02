@@ -306,11 +306,11 @@ def test_fetch_defensive_matchups_uses_fresh_sportsdataverse_game_release(tmp_pa
 
     monkeypatch.setattr(module.httpx, "get", fake_get)
     logs = [
-        _row("g1", 1610612738, 20, "Opponent Defender", 100, "2026-11-20", "BOS"),
-        _row("g1", 1610612752, 10, "Target Guard", 20, "2026-11-20", "NYK"),
-        _row("g2", 1610612738, 20, "Opponent Defender", 100, "2026-11-21", "BOS"),
-        _row("g2", 1610612752, 10, "Target Guard", 20, "2026-11-21", "NYK"),
-        _row("g2", 1610612741, 30, "Traded Defender", 10, "2026-11-19", "CHI"),
+        _row("0022600001", 1610612738, 20, "Opponent Defender", 100, "2026-11-20", "BOS"),
+        _row("0022600001", 1610612752, 10, "Target Guard", 20, "2026-11-20", "NYK"),
+        _row("0022600002", 1610612738, 20, "Opponent Defender", 100, "2026-11-21", "BOS"),
+        _row("0022600002", 1610612752, 10, "Target Guard", 20, "2026-11-21", "NYK"),
+        _row("0022600003", 1610612741, 30, "Traded Defender", 10, "2026-11-19", "CHI"),
     ]
     offers = [{
         "player_id": "10", "player": "Target Guard",
