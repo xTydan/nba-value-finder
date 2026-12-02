@@ -67,7 +67,7 @@ def test_enrichment_attaches_direct_defender_and_shrunk_confirmed_injury_impact(
     matchup_rows = [{
         "def_team_id": "1", "off_player_id": "10", "off_player_name": "Target Guard",
         "def_player_id": "20", "def_player_name": "Opponent Defender",
-        "matchup_min": "14.5", "player_pts": "8", "matchup_fg_pct": 0.35,
+        "gp": "3", "matchup_min": "14.5", "player_pts": "8", "matchup_fg_pct": 0.35,
         "matchup_fg3m": "1", "matchup_ast": "2", "matchup_tov": "1",
     }]
     injuries = [{
@@ -87,6 +87,7 @@ def test_enrichment_attaches_direct_defender_and_shrunk_confirmed_injury_impact(
     )
     context = enriched[0]["player_matchup"]
     assert context["direct_matchup"]["player"] == "Opponent Defender"
+    assert context["direct_matchup"]["matchup_games"] == 3
     assert context["injury_adjustment"]["per_game_delta"] == 1.33
     assert context["adjusted_reference"] == 21.33
     assert context["reference_side"] == "Under"
