@@ -495,8 +495,17 @@ def enrich_player_matchups(
         # Current confirmed absences are linked only to the same team and to a
         # historical OUT-vs-active split for this exact player/market.
         splits = (player_analysis.get(str(offer.get("analysis_key") or "")) or {}).get("teammate_splits") or []
+        team_injury_rows = injury_by_team.get(own_abbr or "", [])
+        context["team_injuries"] = [
+            {
+                "player": x.get("player"), "status": x.get("status"),
+                "details": x.get("details"), "date": x.get("date"),
+                "confirmed_out": str(x.get("status") or "").strip().casefold() in {"out", "out for season", "inactive"},
+            }
+            for x in team_injury_rows
+        ]
         out_injuries = [
-            x for x in injury_by_team.get(own_abbr or "", [])
+            x for x in team_injury_rows
             if str(x.get("status") or "").strip().casefold() in {"out", "out for season", "inactive"}
         ]
         adjustments = []
