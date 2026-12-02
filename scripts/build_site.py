@@ -132,9 +132,9 @@ def main():
     props_board = build_props_board(odds_items)
     matchup_summary = {"offers_with_matchup_context": 0, "team_game_rows": 0, "teams_with_history": 0, "note": "Historical team context unavailable."}
     player_matchup_summary = {"offers_enriched": 0, "note": "Player matchup data unavailable."}
-    nba_matchup_meta = {"provider": "NBA Stats LeagueSeasonMatchups", "available": False, "failures": []}
+    nba_matchup_meta = {"provider": "SportsDataverse nba_stats_game_matchups", "source": "NBA Stats BoxScoreMatchupsV3", "available": False, "failures": []}
     matchup_source_status = {
-        "name": "NBA Stats direct defensive matchups",
+        "name": "SportsDataverse NBA game-level defensive matchups",
         "available": False,
         "error": "Feed not queried; no eligible upcoming player props or historical data.",
     }
@@ -152,7 +152,7 @@ def main():
             )
             nba_matchup_meta["available"] = bool(nba_matchup_rows)
             matchup_source_status = {
-                "name": "NBA Stats direct defensive matchups",
+                "name": "SportsDataverse NBA game-level defensive matchups",
                 "available": bool(nba_matchup_rows),
                 "error": None if nba_matchup_rows else "; ".join(nba_matchup_meta.get("failures") or ["No matchup rows for the current slate."]),
                 "message": (
@@ -164,15 +164,15 @@ def main():
                 ),
             }
         except Exception as exc:
-            # NBA Stats can rate-limit/block requests; retain the board and use
-            # position/injury context only where supported by existing sources.
+            # The optional game-level matchup release can be temporarily unavailable;
+            # retain the board and all other independently sourced context.
             nba_matchup_meta = {
-                "provider": "NBA Stats LeagueSeasonMatchups",
+                "provider": "SportsDataverse nba_stats_game_matchups",
                 "available": False,
                 "failures": [f"{type(exc).__name__}: optional matchup feed unavailable"],
             }
             matchup_source_status = {
-                "name": "NBA Stats direct defensive matchups",
+                "name": "SportsDataverse NBA game-level defensive matchups",
                 "available": False,
                 "error": f"{type(exc).__name__}: optional feed unavailable; other analysis continues.",
             }
@@ -189,7 +189,7 @@ def main():
     )
     board_status = "Dane historyczne niedostępne — brak pełnego rankingu L10." if not stats_meta else f"Linie z historią co najmniej 5 meczów: {len(props_board)}."
     print("Matchup context:", json.dumps(matchup_summary, ensure_ascii=False, sort_keys=True))
-    print("NBA Stats matchup feed:", json.dumps(nba_matchup_meta, ensure_ascii=False, sort_keys=True))
+    print("NBA game-level matchup feed:", json.dumps(nba_matchup_meta, ensure_ascii=False, sort_keys=True))
     print("Player matchup analysis:", json.dumps(player_matchup_summary, ensure_ascii=False, sort_keys=True))
 
     snapshot = {

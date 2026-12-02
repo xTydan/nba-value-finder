@@ -65,7 +65,8 @@ def test_enrichment_attaches_direct_defender_and_shrunk_confirmed_injury_impact(
         "form": {"average_l10": 20, "recent_values": [20] * 10},
     }
     matchup_rows = [{
-        "def_team_id": "1", "off_player_id": "10", "off_player_name": "Target Guard",
+        "def_team_id": "1", "off_team_id": "2",
+        "off_player_id": "2544", "off_player_name": "Target Guard",
         "def_player_id": "20", "def_player_name": "Opponent Defender",
         "gp": "3", "matchup_min": "14.5", "player_pts": "8", "matchup_fg_pct": 0.35,
         "matchup_fg3m": "1", "matchup_ast": "2", "matchup_tov": "1",
@@ -147,13 +148,13 @@ def test_likely_defenders_use_current_teammates_and_require_meaningful_sample():
         "21": {"position": "SF"},
     }
     matchup_rows = [
-        {"def_team_id": "1", "off_player_id": str(pid), "off_player_name": f"Guard {pid}",
+        {"def_team_id": "1", "off_team_id": "2", "off_player_id": str(pid), "off_player_name": f"Guard {pid}",
          "def_player_id": "20", "def_player_name": "Likely Defender",
          "matchup_min": "25:00", "player_pts": "3"}
         for pid in (11, 12, 13)
     ]
     matchup_rows.append({
-        "def_team_id": "1", "off_player_id": "99", "off_player_name": "Other Team Guard",
+        "def_team_id": "1", "off_team_id": "3", "off_player_id": "99", "off_player_name": "Other Team Guard",
         "def_player_id": "21", "def_player_name": "Unrelated Defender",
         "matchup_min": "45:00", "player_pts": "4",
     })
@@ -195,57 +196,139 @@ def test_rest_context_uses_eastern_game_day_and_team_schedule():
 
 
 
-def test_fetch_defensive_matchups_queries_upcoming_opponents_and_normalizes_rows(tmp_path, monkeypatch):
+def test_aggregate_game_matchups_preserves_real_game_team_and_player_pair():
+    from app.player_matchups import _aggregate_game_matchup_rows
+
+    rows = _aggregate_game_matchup_rows([
+        {
+            "season_type_id": "2", "game_id": "0022600001",
+            "off_person_id": 10, "off_first_name": "Target", "off_family_name": "Guard",
+            "off_team_id": 1610612752, "def_person_id": 20,
+            "def_first_name": "Opponent", "def_family_name": "Defender",
+            "def_team_id": 1610612738, "matchup_minutes_sort": 750,
+            "player_points": 8, "matchup_assists": 2, "matchup_turnovers": 1,
+            "matchup_blocks": 0, "matchup_field_goals_made": 3,
+            "matchup_field_goals_attempted": 7, "matchup_three_pointers_made": 1,
+        },
+        {
+            "season_type_id": "2", "game_id": "0022600002",
+            "off_person_id": 10, "off_first_name": "Target", "off_family_name": "Guard",
+            "off_team_id": 1610612752, "def_person_id": 20,
+            "def_first_name": "Opponent", "def_family_name": "Defender",
+            "def_team_id": 1610612738, "matchup_minutes_sort": 600,
+            "player_points": 6, "matchup_assists": 1, "matchup_turnovers": 0,
+            "matchup_blocks": 1, "matchup_field_goals_made": 2,
+            "matchup_field_goals_attempted": 5, "matchup_three_pointers_made": 0,
+        },
+        {
+            "season_type_id": "2", "game_id": "0022600003",
+            "off_person_id": 10, "off_first_name": "Target", "off_family_name": "Guard",
+            "off_team_id": 1610612752, "def_person_id": 30,
+            "def_first_name": "Traded", "def_family_name": "Defender",
+            "def_team_id": 1610612741, "matchup_minutes_sort": 1800,
+            "player_points": 20, "matchup_assists": 4, "matchup_turnovers": 2,
+            "matchup_blocks": 0, "matchup_field_goals_made": 8,
+            "matchup_field_goals_attempted": 12, "matchup_three_pointers_made": 3,
+        },
+        {
+            "season_type_id": "3", "game_id": "0032600001",
+            "off_person_id": 10, "off_first_name": "Target", "off_family_name": "Guard",
+            "off_team_id": 1610612752, "def_person_id": 20,
+            "def_first_name": "Opponent", "def_family_name": "Defender",
+            "def_team_id": 1610612738, "matchup_minutes_sort": 900,
+            "player_points": 10, "matchup_assists": 2, "matchup_turnovers": 0,
+            "matchup_blocks": 0, "matchup_field_goals_made": 4,
+            "matchup_field_goals_attempted": 6, "matchup_three_pointers_made": 2,
+        },
+    ])
+    assert len(rows) == 2
+    bos = next(row for row in rows if row["def_team_id"] == "1610612738")
+    assert bos["gp"] == 2
+    assert bos["matchup_min"] == 22.5
+    assert bos["player_pts"] == 14
+    assert bos["matchup_fg_pct"] == 0.4167
+
+
+def test_fetch_defensive_matchups_uses_fresh_sportsdataverse_game_release(tmp_path, monkeypatch):
+    import io
+    import pyarrow as pa
+    import pyarrow.parquet as pq
     import app.player_matchups as module
 
     module._CACHE.clear()
     monkeypatch.setattr(module, "DATA_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(module, "current_season_end_year", lambda: 2027)
+    raw_rows = [
+        {
+            "season_type_id": "2", "game_id": "0022600001",
+            "off_person_id": 10, "off_first_name": "Target", "off_family_name": "Guard",
+            "off_team_id": 1610612752, "def_person_id": 20,
+            "def_first_name": "Opponent", "def_family_name": "Defender",
+            "def_team_id": 1610612738, "matchup_minutes_sort": 750,
+            "player_points": 8, "matchup_assists": 2, "matchup_turnovers": 1,
+            "matchup_blocks": 0, "matchup_field_goals_made": 3,
+            "matchup_field_goals_attempted": 7, "matchup_three_pointers_made": 1,
+        },
+        {
+            "season_type_id": "2", "game_id": "0022600002",
+            "off_person_id": 10, "off_first_name": "Target", "off_family_name": "Guard",
+            "off_team_id": 1610612752, "def_person_id": 20,
+            "def_first_name": "Opponent", "def_family_name": "Defender",
+            "def_team_id": 1610612738, "matchup_minutes_sort": 600,
+            "player_points": 6, "matchup_assists": 1, "matchup_turnovers": 0,
+            "matchup_blocks": 1, "matchup_field_goals_made": 2,
+            "matchup_field_goals_attempted": 5, "matchup_three_pointers_made": 0,
+        },
+        {
+            "season_type_id": "2", "game_id": "0022600003",
+            "off_person_id": 10, "off_first_name": "Target", "off_family_name": "Guard",
+            "off_team_id": 1610612752, "def_person_id": 30,
+            "def_first_name": "Traded", "def_family_name": "Defender",
+            "def_team_id": 1610612741, "matchup_minutes_sort": 1800,
+            "player_points": 20, "matchup_assists": 4, "matchup_turnovers": 2,
+            "matchup_blocks": 0, "matchup_field_goals_made": 8,
+            "matchup_field_goals_attempted": 12, "matchup_three_pointers_made": 3,
+        },
+    ]
+    buffer = io.BytesIO()
+    pq.write_table(pa.Table.from_pylist(raw_rows), buffer)
 
     class FakeResponse:
+        content = buffer.getvalue()
+
         def raise_for_status(self):
             return None
 
-        def json(self):
-            return {
-                "resultSets": [{
-                    "name": "SeasonMatchups",
-                    "headers": ["OFF_PLAYER_ID", "DEF_PLAYER_ID", "DEF_PLAYER_NAME", "MATCHUP_MIN"],
-                    "rowSet": [
-                        [10, 20, "Defender", "12:30"],
-                        [10, 30, "Traded Defender", "30:00"],
-                    ],
-                }]
-            }
-
     calls = []
 
-    def fake_get(url, params, headers, timeout):
-        calls.append((url, params, headers, timeout))
+    def fake_get(url, timeout, follow_redirects, headers):
+        calls.append((url, timeout, follow_redirects))
         return FakeResponse()
 
     monkeypatch.setattr(module.httpx, "get", fake_get)
     logs = [
-        _row("g1", 1610612738, 20, "Defender", 100, "2026-11-20", "BOS"),
-        _row("g1", 1610612752, 10, "Target", 20, "2026-11-20", "NYK"),
-        _row("g2", 1610612738, 30, "Traded Defender", 10, "2026-11-19", "BOS"),
-        _row("g3", 1610612741, 30, "Traded Defender", 10, "2026-11-18", "CHI"),
+        _row("g1", 1610612738, 20, "Opponent Defender", 100, "2026-11-20", "BOS"),
+        _row("g1", 1610612752, 10, "Target Guard", 20, "2026-11-20", "NYK"),
+        _row("g2", 1610612741, 30, "Traded Defender", 10, "2026-11-19", "CHI"),
     ]
     offers = [{
-        "player_id": "10", "player": "Target",
+        "player_id": "10", "player": "Target Guard",
         "home_team": "Boston Celtics", "away_team": "New York Knicks",
     }]
     positions = {
         "10": {"team_abbreviation": "NYK", "position": "PG"},
-        "defender": {"team_abbreviation": "BOS", "position": "SG"},
-        "tradeddefender": {"team_abbreviation": "BOS", "position": "SF"},
+        "opponent defender": {"team_abbreviation": "BOS", "position": "SG"},
     }
     rows, meta = module.fetch_defensive_matchups(offers, logs, positions)
     assert len(calls) == 1
-    assert "DefTeamID" not in calls[0][1]
+    assert calls[0][0].endswith("game_matchups_2027.parquet")
+    assert len(rows) == 1
     assert rows[0]["def_team_id"] == "1610612738"
+    assert rows[0]["gp"] == 2
+    assert rows[0]["matchup_min"] == 22.5
+    assert meta["provider"] == "SportsDataverse nba_stats_game_matchups"
     assert meta["teams_fetched"] == 1
-    assert meta["mapped_defender_rows"] == 1
-
+    assert meta["mapped_defender_rows"] == 2
 
 
 def test_board_schema_uses_top_level_l10_average_for_reference():
