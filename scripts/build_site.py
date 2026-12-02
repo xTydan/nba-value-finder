@@ -142,7 +142,7 @@ def main():
             # Team-level context is optional and must never interrupt board/history builds.
             matchup_summary = {"offers_with_matchup_context": 0, "error": type(exc).__name__}
         try:
-            nba_matchup_rows, nba_matchup_meta = fetch_defensive_matchups(props_board, historical_data[0])
+            nba_matchup_rows, nba_matchup_meta = fetch_defensive_matchups(props_board, historical_data[0], positions)
             props_board, player_matchup_summary = enrich_player_matchups(
                 props_board, historical_data[0], positions, nba_matchup_rows,
                 injuries=raw_injuries, player_analysis=player_analysis,
