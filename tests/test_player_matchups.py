@@ -113,3 +113,45 @@ def test_unknown_or_non_out_injury_does_not_change_reference():
     context = enriched[0]["player_matchup"]
     assert context["injury_adjustment"] is None
     assert context["adjusted_reference"] == 20
+
+
+
+def test_likely_defenders_use_current_teammates_and_require_meaningful_sample():
+    logs = []
+    for i in range(5):
+        day = f"2026-11-{i + 1:02d}"
+        logs.extend([
+            _row(f"g{i}", 1, 20, "Likely Defender", 100, day, "BOS"),
+            _row(f"g{i}", 2, 10, "Target", 20, day, "NYK"),
+            _row(f"g{i}", 2, 11, "Guard Two", 12, day, "NYK"),
+            _row(f"g{i}", 2, 12, "Guard Three", 10, day, "NYK"),
+            _row(f"g{i}", 2, 13, "Guard Four", 8, day, "NYK"),
+            _row(f"g{i}", 3, 99, "Other Team Guard", 15, day, "CHI"),
+        ])
+    positions = {
+        "10": {"position": "PG"}, "11": {"position": "SG"},
+        "12": {"position": "PG"}, "13": {"position": "SG"},
+        "20": {"position": "SF"}, "99": {"position": "PG"},
+        "21": {"position": "SF"},
+    }
+    matchup_rows = [
+        {"def_team_id": "1", "off_player_id": str(pid), "off_player_name": f"Guard {pid}",
+         "def_player_id": "20", "def_player_name": "Likely Defender",
+         "matchup_min": "25:00", "player_pts": "3"}
+        for pid in (11, 12, 13)
+    ]
+    matchup_rows.append({
+        "def_team_id": "1", "off_player_id": "99", "off_player_name": "Other Team Guard",
+        "def_player_id": "21", "def_player_name": "Unrelated Defender",
+        "matchup_min": "45:00", "player_pts": "4",
+    })
+    offer = {
+        "player_id": "10", "player": "Target", "market": "player_points",
+        "line": 20.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
+        "form": {"average_l10": 20},
+    }
+    enriched, _ = enrich_player_matchups([offer], logs, positions, matchup_rows)
+    candidates = enriched[0]["player_matchup"]["likely_defenders"]
+    assert len(candidates) == 1
+    assert candidates[0]["player"] == "Likely Defender"
+    assert candidates[0]["matchup_minutes"] == 75
