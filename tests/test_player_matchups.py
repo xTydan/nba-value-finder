@@ -155,3 +155,28 @@ def test_likely_defenders_use_current_teammates_and_require_meaningful_sample():
     assert len(candidates) == 1
     assert candidates[0]["player"] == "Likely Defender"
     assert candidates[0]["matchup_minutes"] == 75
+
+
+
+def test_rest_context_uses_eastern_game_day_and_team_schedule():
+    from app.player_matchups import _et_date
+
+    assert _et_date("2026-12-01T02:00:00Z").isoformat() == "2026-11-30"
+    logs = [
+        _row("previous", 1, 20, "Defender", 100, "2026-11-29", "BOS"),
+        _row("previous", 2, 10, "Target", 20, "2026-11-29", "NYK"),
+    ]
+    offer = {
+        "player_id": "10", "player": "Target", "market": "player_points",
+        "line": 20.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
+        "commence_time": "2026-12-01T02:00:00Z",
+        "form": {"average_l10": 20},
+    }
+    enriched, _ = enrich_player_matchups(
+        [offer], logs, {"10": {"position": "PG"}, "20": {"position": "SG"}}, []
+    )
+    rest = enriched[0]["player_matchup"]["schedule_context"]
+    assert rest["player"]["rest_days"] == 0
+    assert rest["player"]["back_to_back"] is True
+    assert rest["team"]["games_last_7_days"] == 1
+    assert rest["opponent"]["back_to_back"] is True
