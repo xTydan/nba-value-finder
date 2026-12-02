@@ -130,6 +130,11 @@ def main():
     matchup_summary = {"offers_with_matchup_context": 0, "team_game_rows": 0, "teams_with_history": 0, "note": "Historical team context unavailable."}
     player_matchup_summary = {"offers_enriched": 0, "note": "Player matchup data unavailable."}
     nba_matchup_meta = {"provider": "NBA Stats LeagueSeasonMatchups", "available": False, "failures": []}
+    matchup_source_status = {
+        "name": "NBA Stats direct defensive matchups",
+        "available": False,
+        "error": "Feed not queried; no eligible upcoming player props or historical data.",
+    }
     if historical_data:
         try:
             props_board, matchup_summary = build_matchup_context(props_board, historical_data[0])
@@ -143,6 +148,15 @@ def main():
                 injuries=raw_injuries, player_analysis=player_analysis,
             )
             nba_matchup_meta["available"] = bool(nba_matchup_rows)
+            matchup_source_status = {
+                "name": "NBA Stats direct defensive matchups",
+                "available": bool(nba_matchup_rows),
+                "error": None if nba_matchup_rows else "; ".join(nba_matchup_meta.get("failures") or ["No matchup rows for the current slate."]),
+                "message": (
+                    f"Season {nba_matchup_meta.get('season')}: {len(nba_matchup_rows)} historical player-vs-player rows; "
+                    f"{player_matchup_summary.get('offers_with_direct_defender_matchup', 0)} direct player pairings."
+                ),
+            }
         except Exception as exc:
             # NBA Stats can rate-limit/block requests; retain the board and use
             # position/injury context only where supported by existing sources.
@@ -150,6 +164,11 @@ def main():
                 "provider": "NBA Stats LeagueSeasonMatchups",
                 "available": False,
                 "failures": [f"{type(exc).__name__}: optional matchup feed unavailable"],
+            }
+            matchup_source_status = {
+                "name": "NBA Stats direct defensive matchups",
+                "available": False,
+                "error": f"{type(exc).__name__}: optional feed unavailable; other analysis continues.",
             }
             try:
                 props_board, player_matchup_summary = enrich_player_matchups(
@@ -170,7 +189,7 @@ def main():
     snapshot = {
         "generated_at": now.isoformat(),
         "refresh_minutes": 60,
-        "sources": [odds_status, injury_status, stats_status, *game_statuses],
+        "sources": [odds_status, injury_status, stats_status, *game_statuses, matchup_source_status],
         "player_analysis": player_analysis,
         "analysis_summary": analysis_summary,
         "matchup_summary": matchup_summary,
