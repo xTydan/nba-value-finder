@@ -46,8 +46,11 @@ def main():
     if historical_data:
         logs, historical_injuries, stats_meta = historical_data
         try:
-            roster_teams = sorted(set(sportsdataverse.team_abbreviations_for_offers(odds_items, logs)) | set(TEAM_ALIASES))
-            positions = espn.get_positions_for_teams(roster_teams)
+            roster_teams = (
+                sorted(set(sportsdataverse.team_abbreviations_for_offers(odds_items, logs)) | set(TEAM_ALIASES))
+                if odds_items else []
+            )
+            positions = espn.get_positions_for_teams(roster_teams) if roster_teams else {}
             odds_items, analysis_summary, player_analysis = sportsdataverse.enrich_player_props(
                 odds_items, logs, historical_injuries, positions=positions
             )
