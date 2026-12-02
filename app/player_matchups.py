@@ -244,9 +244,14 @@ def _matchup_rows_for_team(rows: list[dict[str, Any]], team_id: str) -> list[dic
 def _num(row: dict[str, Any], *keys: str) -> float | None:
     for key in keys:
         value = row.get(key.lower())
+        if value in (None, "", "N/A"):
+            continue
         try:
-            if value not in (None, "", "N/A"):
-                return float(value)
+            raw = str(value).strip()
+            if ":" in raw:
+                minutes, seconds = raw.split(":", 1)
+                return float(minutes) + float(seconds) / 60.0
+            return float(raw)
         except (TypeError, ValueError):
             continue
     return None
