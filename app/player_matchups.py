@@ -560,8 +560,10 @@ def enrich_player_matchups(
 
         # A reference estimate is NOT a calibrated probability. It starts from
         # the player's L10 average and applies heavily shrunk context factors.
-        form = offer.get("form") or {}
-        baseline = _number(form, "average_l10")
+        form = offer.get("form") or offer
+        baseline = _number(offer, "average_l10")
+        if baseline is None:
+            baseline = _number(form, "average_l10")
         adjusted = baseline
         factors = []
         team_context = offer.get("matchup_context") or {}
