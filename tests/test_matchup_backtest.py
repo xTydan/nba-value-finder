@@ -2,6 +2,8 @@ from app.matchup_backtest import summarize_matchup_backtest, _wilson_interval
 
 
 def _pick(pick_id, result, side="OVER", context=None, odds=2.0):
+    if isinstance(context, dict):
+        context = {**context, "version": 2}
     return {
         "pick_id": pick_id,
         "event_id": "game-" + pick_id,
@@ -10,6 +12,7 @@ def _pick(pick_id, result, side="OVER", context=None, odds=2.0):
         "side": side,
         "odds": odds,
         "result": result,
+        "matchup_context_version": 2 if isinstance(context, dict) else None,
         "player_matchup": context,
     }
 
