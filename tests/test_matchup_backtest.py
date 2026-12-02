@@ -98,3 +98,16 @@ def test_legacy_position_defense_snapshot_is_not_mixed_with_v2_rates():
     report = summarize_matchup_backtest({"days": {"2026-11-25": {"picks": [legacy]}}})
     assert report["context_versions"] == {"1": 1}
     assert report["groups"]["position_defense_supports"]["picks"] == 0
+
+
+def test_missing_cluster_identity_does_not_inflate_independent_sample():
+    picks = [
+        {"result": "WIN", "odds": 2.0, "event_id": "game-1", "player_id": "player-1", "market": "player_points"},
+        {"result": "LOSS", "odds": 2.0, "event_id": "game-2", "player_id": None, "market": "player_points"},
+        {"result": "WIN", "odds": 2.0, "event_id": "game-3", "player_id": "player-3", "market": ""},
+    ]
+    from app.matchup_backtest import _group_summary
+    summary = _group_summary(picks)
+    assert summary["picks"] == 3
+    assert summary["distinct_event_player_markets"] == 1
+    assert summary["sample_status"] == "insufficient_sample"
