@@ -28,6 +28,9 @@ TIMEOUT = 60.0
 CACHE_TTL_SECONDS = 6 * 60 * 60
 DATA_CACHE_DIR = Path(os.getenv("NBA_DATA_CACHE_DIR", "data_cache"))
 _CACHE: dict[tuple[str, str], tuple[float, list[dict[str, Any]]]] = {}
+MIN_LIKELY_DEFENDER_TEAMMATES = 3
+MIN_LIKELY_DEFENDER_MATCHUP_MINUTES = 45.0
+
 POSITION_GROUPS = {
     "PG": "G", "SG": "G", "G": "G",
     "SF": "F", "PF": "F", "F": "F", "FC": "F", "GF": "G",
@@ -709,7 +712,10 @@ def enrich_player_matchups(
                 same_role_history_count += 1
             max_same_role_players = max(max_same_role_players, len(same_role_players))
             max_same_role_minutes = max(max_same_role_minutes, same_role_minutes)
-            if len(same_role_players) >= 3 and same_role_minutes >= 60:
+            if (
+                len(same_role_players) >= MIN_LIKELY_DEFENDER_TEAMMATES
+                and same_role_minutes >= MIN_LIKELY_DEFENDER_MATCHUP_MINUTES
+            ):
                 same_role_threshold_count += 1
                 direct_ids = {
                     str(row.get("def_player_id") or row.get("defplayerid") or "")
