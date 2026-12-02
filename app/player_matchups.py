@@ -402,11 +402,17 @@ def enrich_player_matchups(
             except (TypeError, ValueError):
                 continue
         recent_l5 = recent_values[:5]
+        recent_l10_baseline = offer.get("average_l10")
+        if recent_l10_baseline is None:
+            recent_l10_baseline = (offer.get("form") or {}).get("average_l10")
+        minutes_l10 = _number(offer, "average_minutes_l10")
+        if minutes_l10 is None:
+            minutes_l10 = _number(offer.get("form") or {}, "average_minutes_l10")
         recent_form = {
             "average_l5": round(statistics.mean(recent_l5), 2) if recent_l5 else None,
-            "delta_l5_vs_l10": round(statistics.mean(recent_l5) - float((offer.get("average_l10") or (offer.get("form") or {}).get("average_l10"))), 2)
-                if recent_l5 and (offer.get("average_l10") or (offer.get("form") or {}).get("average_l10")) is not None else None,
-            "average_minutes_l10": _number(offer, "average_minutes_l10") or _number(offer.get("form") or {}, "average_minutes_l10"),
+            "delta_l5_vs_l10": round(statistics.mean(recent_l5) - float(recent_l10_baseline), 2)
+                if recent_l5 and recent_l10_baseline is not None else None,
+            "average_minutes_l10": minutes_l10,
             "last_game_date": (offer.get("recent_dates") or (offer.get("form") or {}).get("recent_dates") or [None])[0],
         }
         venue_values: dict[str, list[float]] = {"home": [], "away": []}
