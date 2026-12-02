@@ -75,3 +75,10 @@ Research: [Who Fills the Gap? Role Similarity and Teammates' Minutes When NBA Pl
 The position-defense comparison now normalizes opponent production to 36 player-minutes for the exact roster position. For each completed team game, the engine sums the market statistic across all opposing players listed at that position, divides by their combined minutes, and scales to 36 minutes. This avoids treating a position's raw team-game total as if it were directly comparable when the opponent used that position for very different amounts of playing time. The UI labels the measure as per 36 minutes; it is not a prediction of the target player's minutes.
 
 Direct defender cards report per-game averages of the offensive player's points, assists, turnovers, blocks and made threes accrued only while the observed defender/player pairing was active, alongside total matchup minutes, number of games, cumulative matchup FG%, and the most recent observation date. These are pairing-level descriptive stats, not the player's full-game averages and not a causal estimate of defensive impact.
+
+
+### Versioned snapshots and walk-forward validation
+
+The current per-36 position-defense definition is matchup-context schema version 2. Earlier archived version-1 snapshots retain their original per-game position values and are not mixed into version-2 position-defense direction groups. Direct matchup, pace, injury and rest comparisons may still use earlier snapshots where those fields have the same meaning.
+
+Every build recalculates `site/data/matchup_backtest.json` from the full pick archive after settlement. Only archived pre-game snapshots and final WIN/LOSS results are used; pending, push and void picks are excluded from hit-rate/ROI calculations. The report separates settled picks with context from older settled picks without it, reports Wilson 95% hit-rate intervals and unit ROI at captured odds, and counts distinct event/player/market clusters to make correlated picks visible. Fewer than 30 distinct clusters is labelled insufficient sample. The report is descriptive and never changes the pick ranking.

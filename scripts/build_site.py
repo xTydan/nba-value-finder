@@ -14,6 +14,7 @@ from app import espn, prop_line, sportsdataverse
 from app.props_board import build_props_board
 from app.matchup_context import build_matchup_context, TEAM_ALIASES
 from app.player_matchups import fetch_defensive_matchups, enrich_player_matchups
+from app.matchup_backtest import summarize_matchup_backtest
 from app.pick_history import update_pick_history, _team_key
 from app.espn import ESPNError
 from app.prop_line import PropLineError
@@ -187,10 +188,31 @@ def main():
         props_board, settlement_logs, SITE / "data", now,
         games=games, finalized_games=finalized_games
     )
+    try:
+        archived_all_picks = json.loads((ROOT / "data" / "all_pick_history.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError):
+        archived_all_picks = {"version": 1, "days": {}}
+    matchup_backtest = summarize_matchup_backtest(archived_all_picks)
+    matchup_backtest_status = {
+        "name": "Matchup backtest (pregame archive)",
+        "available": True,
+        "sample_status": matchup_backtest["sample_status"],
+        "error": None,
+        "message": (
+            f"Settled picks with saved pre-game matchup context: "
+            f"{matchup_backtest['counts']['settled_with_pregame_context']}; "
+            f"pending context picks: {matchup_backtest['counts']['pending_with_pregame_context']}; "
+            f"distinct event/player/market clusters: "
+            f"{matchup_backtest['overall']['distinct_event_player_markets']}; "
+            f"status: {matchup_backtest['sample_status']}. "
+            "Descriptive only; no ranking weights are changed."
+        ),
+    }
     board_status = "Dane historyczne niedostępne — brak pełnego rankingu L10." if not stats_meta else f"Linie z historią co najmniej 5 meczów: {len(props_board)}."
     print("Matchup context:", json.dumps(matchup_summary, ensure_ascii=False, sort_keys=True))
     print("NBA game-level matchup feed:", json.dumps(nba_matchup_meta, ensure_ascii=False, sort_keys=True))
     print("Player matchup analysis:", json.dumps(player_matchup_summary, ensure_ascii=False, sort_keys=True))
+    print("Matchup backtest:", json.dumps(matchup_backtest, ensure_ascii=False, sort_keys=True))
 
     snapshot = {
         "generated_at": now.isoformat(),
@@ -200,6 +222,8 @@ def main():
         "analysis_summary": analysis_summary,
         "matchup_summary": matchup_summary,
         "player_matchup_summary": player_matchup_summary,
+        "matchup_backtest": matchup_backtest,
+        "matchup_backtest_status": matchup_backtest_status,
         "nba_matchup_meta": nba_matchup_meta,
         "stats_meta": stats_meta,
         "espn_boxscore_meta": espn_boxscore_meta,
@@ -215,6 +239,10 @@ def main():
     (SITE / "data").mkdir(exist_ok=True)
     (SITE / "data" / "latest.json").write_text(
         json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    (SITE / "data" / "matchup_backtest.json").write_text(
+        json.dumps(matchup_backtest, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
 

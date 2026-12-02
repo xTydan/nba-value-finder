@@ -586,6 +586,7 @@ def enrich_player_matchups(
             ),
         }
         context: dict[str, Any] = {
+            "version": 2,
             "available": False, "position": position, "opponent": opponent,
             "recent_form": recent_form, "venue_split": venue_split,
             "schedule_context": {

@@ -23,3 +23,7 @@ def test_snapshot_has_empty_recent_form_board_when_sources_are_offline(tmp_path,
     assert data["props_board"] == []
     assert "odds" not in data
     assert all(not source["available"] for source in data["sources"])
+    assert data["matchup_backtest"]["sample_status"] == "insufficient_sample"
+    assert data["matchup_backtest_status"]["sample_status"] == "insufficient_sample"
+    report = json.loads((tmp_path / "site" / "data" / "matchup_backtest.json").read_text())
+    assert report["counts"]["settled_with_pregame_context"] == 0
