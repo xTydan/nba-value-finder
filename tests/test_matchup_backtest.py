@@ -85,3 +85,16 @@ def test_backtest_reports_missing_context_without_fabricating_groups():
     assert report["counts"]["settled_without_pregame_context"] == 2
     assert report["overall"]["hit_rate"] is None
     assert report["sample_status"] == "insufficient_sample"
+
+
+
+def test_legacy_position_defense_snapshot_is_not_mixed_with_v2_rates():
+    legacy = _pick("legacy", "WIN", "OVER", {
+        "version": 1,
+        "position_defense_delta_pct": 40,
+        "direct_matchup": None,
+    })
+    legacy["matchup_context_version"] = 1
+    report = summarize_matchup_backtest({"days": {"2026-11-25": {"picks": [legacy]}}})
+    assert report["context_versions"] == {"1": 1}
+    assert report["groups"]["position_defense_supports"]["picks"] == 0
