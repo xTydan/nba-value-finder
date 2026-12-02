@@ -278,6 +278,7 @@ def get_team_roster_positions(team_abbreviation: str) -> dict[str, dict[str, Any
         record = {
             "player_id": player_id,
             "position": abbreviation, "position_name": name or abbreviation,
+            "team_abbreviation": slug.upper(),
             "position_source": "ESPN current team roster",
             "position_confidence": "high" if abbreviation in {"PG", "SG", "SF", "PF", "C"} else "medium",
         }
