@@ -308,6 +308,8 @@ def test_fetch_defensive_matchups_uses_fresh_sportsdataverse_game_release(tmp_pa
     logs = [
         _row("g1", 1610612738, 20, "Opponent Defender", 100, "2026-11-20", "BOS"),
         _row("g1", 1610612752, 10, "Target Guard", 20, "2026-11-20", "NYK"),
+        _row("g2", 1610612738, 20, "Opponent Defender", 100, "2026-11-21", "BOS"),
+        _row("g2", 1610612752, 10, "Target Guard", 20, "2026-11-21", "NYK"),
         _row("g2", 1610612741, 30, "Traded Defender", 10, "2026-11-19", "CHI"),
     ]
     offers = [{
@@ -325,6 +327,7 @@ def test_fetch_defensive_matchups_uses_fresh_sportsdataverse_game_release(tmp_pa
     assert rows[0]["def_team_id"] == "1610612738"
     assert rows[0]["gp"] == 2
     assert rows[0]["matchup_min"] == 22.5
+    assert rows[0]["last_game_date"] == "2026-11-21"
     assert meta["provider"] == "SportsDataverse nba_stats_game_matchups"
     assert meta["teams_fetched"] == 1
     assert meta["mapped_defender_rows"] == 2
