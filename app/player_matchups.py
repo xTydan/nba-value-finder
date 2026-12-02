@@ -292,6 +292,12 @@ def enrich_player_matchups(
     player_analysis = player_analysis or {}
     abbr_to_id, name_to_abbr = _team_maps(logs)
     latest = _player_latest_team(offers, logs)
+    all_player_teams: dict[str, str] = {}
+    for row in sorted(logs, key=lambda x: str(x.get("game_date") or ""), reverse=True):
+        pid = str(row.get("player_id") or "").strip()
+        team_id = str(row.get("team_id") or "").strip()
+        if pid and team_id:
+            all_player_teams.setdefault(pid, team_id)
     allowed, allowed_counts = _build_position_allowed(logs, positions)
 
     league_position: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
@@ -359,7 +365,10 @@ def enrich_player_matchups(
                 def_pos = _row_position(def_id, positions)
                 if pid and off_id == pid:
                     direct.append(row)
-                if _group(off_pos) == group and def_id and def_pos:
+                if (
+                    _group(off_pos) == group and def_id and def_pos
+                    and player and all_player_teams.get(off_id) == player.get("team_id")
+                ):
                     same_role.append(row)
             def defender_summary(row: dict[str, Any], label: str) -> dict[str, Any]:
                 def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
@@ -379,7 +388,14 @@ def enrich_player_matchups(
                 direct.sort(key=lambda r: _num(r, "matchup_min") or 0, reverse=True)
                 context["direct_matchup"] = defender_summary(direct[0], "direct historical matchup")
                 direct_count += 1
-            if not direct and same_role:
+            same_role_players = {
+                str(row.get("off_player_id") or row.get("offplayerid") or "")
+                for row in same_role
+            }
+            same_role_minutes = sum(_num(row, "matchup_min") or 0 for row in same_role)
+            # Do not infer a likely assignment from one teammate or a tiny
+            # matchup sample. Require several current teammates and meaningful time.
+            if not direct and len(same_role_players) >= 3 and same_role_minutes >= 60:
                 by_defender: dict[str, dict[str, Any]] = {}
                 for row in same_role:
                     def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
