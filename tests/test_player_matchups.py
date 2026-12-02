@@ -1,0 +1,272 @@
+from app.player_matchups import (
+    _parse_result_sets,
+    _build_position_allowed,
+    enrich_player_matchups,
+)
+
+
+def _row(game, team_id, player_id, name, pts, date, abbreviation):
+    return {
+        "game_id": game, "game_date": date, "team_id": str(team_id),
+        "team_abbreviation": abbreviation, "team_name": abbreviation,
+        "player_id": str(player_id), "player_name": name, "min": "30",
+        "pts": str(pts), "reb": "5", "ast": "4", "fg3m": "2",
+        "stl": "1", "blk": "1", "tov": "2",
+    }
+
+
+def test_parse_result_sets_normalizes_official_nba_matchup_rows():
+    payload = {
+        "resultSets": [{
+            "name": "SeasonMatchups",
+            "headers": ["OFF_PLAYER_ID", "DEF_PLAYER_ID", "MATCHUP_MIN"],
+            "rowSet": [[10, 20, "12:30"]],
+        }]
+    }
+    assert _parse_result_sets(payload) == [{
+        "OFF_PLAYER_ID": 10, "DEF_PLAYER_ID": 20, "MATCHUP_MIN": "12:30"
+    }]
+
+
+def test_position_allowed_uses_opponent_boxscore_by_game_and_position():
+    logs = []
+    for i in range(5):
+        day = f"2026-11-{i + 1:02d}"
+        logs.append(_row(f"g{i}", 1, 20, "Defender", 100, day, "BOS"))
+        logs.append(_row(f"g{i}", 2, 10, "Target", 20 + i, day, "NYK"))
+    positions = {
+        "10": {"position": "PG"},
+        "20": {"position": "SG"},
+    }
+    allowed, counts = _build_position_allowed(logs, positions)
+    assert counts["1"]["PG"] == 5
+    assert allowed["1"]["PG:player_points"] == [20, 21, 22, 23, 24]
+
+
+def test_enrichment_attaches_direct_defender_and_shrunk_confirmed_injury_impact():
+    logs = []
+    for i in range(5):
+        day = f"2026-11-{i + 1:02d}"
+        logs.extend([
+            _row(f"g{i}", 1, 20, "Opponent Defender", 100, day, "BOS"),
+            _row(f"g{i}", 2, 10, "Target Guard", 20, day, "NYK"),
+            _row(f"g{i}", 2, 30, "Absent Teammate", 10, day, "NYK"),
+        ])
+    # ESPN roster IDs differ from NBA person IDs; normalized names provide the crosswalk.
+    positions = {
+        "targetguard": {"position": "PG"},
+        "opponentdefender": {"position": "SG"},
+        "absentteammate": {"position": "SF"},
+    }
+    offer = {
+        "player_id": "10", "player": "Target Guard", "market": "player_points",
+        "line": 22.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
+        "analysis_key": "10:player_points", "best_side": "over",
+        "form": {"average_l10": 20, "recent_values": [20] * 10},
+    }
+    matchup_rows = [{
+        "def_team_id": "1", "off_player_id": "10", "off_player_name": "Target Guard",
+        "def_player_id": "20", "def_player_name": "Opponent Defender",
+        "gp": "3", "matchup_min": "14.5", "player_pts": "8", "matchup_fg_pct": 0.35,
+        "matchup_fg3m": "1", "matchup_ast": "2", "matchup_tov": "1",
+    }]
+    injuries = [{
+        "player_id": "30", "player": "Absent Teammate", "team": "New York Knicks",
+        "status": "Out",
+    }]
+    analysis = {
+        "10:player_points": {
+            "teammate_splits": [{
+                "teammate_id": "30", "teammate": "Absent Teammate",
+                "out_games": 4, "active_games": 5, "delta_average": 3.0,
+            }]
+        }
+    }
+    enriched, summary = enrich_player_matchups(
+        [offer], logs, positions, matchup_rows, injuries, analysis
+    )
+    context = enriched[0]["player_matchup"]
+    assert context["direct_matchup"]["player"] == "Opponent Defender"
+    assert context["direct_matchup"]["matchup_games"] == 3
+    assert context["injury_adjustment"]["per_game_delta"] == 1.33
+    assert context["adjusted_reference"] == 21.33
+    assert context["reference_side"] == "Under"
+    assert context["difference_vs_line"] == -1.17
+    assert context["side_alignment"] == "opposes"
+    assert summary["offers_with_direct_defender_matchup"] == 1
+    assert summary["offers_with_confirmed_injury_split"] == 1
+
+
+def test_unknown_or_non_out_injury_does_not_change_reference():
+    logs = []
+    for i in range(5):
+        day = f"2026-11-{i + 1:02d}"
+        logs.extend([
+            _row(f"g{i}", 1, 20, "Defender", 100, day, "BOS"),
+            _row(f"g{i}", 2, 10, "Target", 20, day, "NYK"),
+        ])
+    positions = {"10": {"position": "PG"}, "20": {"position": "SG"}}
+    offer = {
+        "player_id": "10", "player": "Target", "market": "player_points",
+        "line": 19.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
+        "form": {"average_l10": 20},
+    }
+    enriched, _ = enrich_player_matchups(
+        [offer], logs, positions, [],
+        injuries=[
+            {"player": "Teammate", "team": "New York Knicks", "status": "Questionable"},
+            {"player": "Target", "team": "New York Knicks", "status": "Out", "details": "Ankle"},
+        ],
+    )
+    context = enriched[0]["player_matchup"]
+    assert context["injury_adjustment"] is None
+    assert any(x["status"] == "Questionable" and not x["confirmed_out"] for x in context["team_injuries"])
+    assert context["target_injury"]["status"] == "Out"
+    assert context["target_injury"]["confirmed_out"] is True
+    assert context["adjusted_reference"] is None
+    assert "OUT" in context["reference_note"]
+
+
+
+def test_likely_defenders_use_current_teammates_and_require_meaningful_sample():
+    logs = []
+    for i in range(5):
+        day = f"2026-11-{i + 1:02d}"
+        logs.extend([
+            _row(f"g{i}", 1, 20, "Likely Defender", 100, day, "BOS"),
+            _row(f"g{i}", 2, 10, "Target", 20, day, "NYK"),
+            _row(f"g{i}", 2, 11, "Guard Two", 12, day, "NYK"),
+            _row(f"g{i}", 2, 12, "Guard Three", 10, day, "NYK"),
+            _row(f"g{i}", 2, 13, "Guard Four", 8, day, "NYK"),
+            _row(f"g{i}", 3, 99, "Other Team Guard", 15, day, "CHI"),
+        ])
+    positions = {
+        "10": {"position": "PG"}, "11": {"position": "SG"},
+        "12": {"position": "PG"}, "13": {"position": "SG"},
+        "20": {"position": "SF"}, "99": {"position": "PG"},
+        "21": {"position": "SF"},
+    }
+    matchup_rows = [
+        {"def_team_id": "1", "off_player_id": str(pid), "off_player_name": f"Guard {pid}",
+         "def_player_id": "20", "def_player_name": "Likely Defender",
+         "matchup_min": "25:00", "player_pts": "3"}
+        for pid in (11, 12, 13)
+    ]
+    matchup_rows.append({
+        "def_team_id": "1", "off_player_id": "99", "off_player_name": "Other Team Guard",
+        "def_player_id": "21", "def_player_name": "Unrelated Defender",
+        "matchup_min": "45:00", "player_pts": "4",
+    })
+    offer = {
+        "player_id": "10", "player": "Target", "market": "player_points",
+        "line": 20.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
+        "form": {"average_l10": 20},
+    }
+    enriched, _ = enrich_player_matchups([offer], logs, positions, matchup_rows)
+    candidates = enriched[0]["player_matchup"]["likely_defenders"]
+    assert len(candidates) == 1
+    assert candidates[0]["player"] == "Likely Defender"
+    assert candidates[0]["matchup_minutes"] == 75
+
+
+
+def test_rest_context_uses_eastern_game_day_and_team_schedule():
+    from app.player_matchups import _et_date
+
+    assert _et_date("2026-12-01T02:00:00Z").isoformat() == "2026-11-30"
+    logs = [
+        _row("previous", 1, 20, "Defender", 100, "2026-11-29", "BOS"),
+        _row("previous", 2, 10, "Target", 20, "2026-11-29", "NYK"),
+    ]
+    offer = {
+        "player_id": "10", "player": "Target", "market": "player_points",
+        "line": 20.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
+        "commence_time": "2026-12-01T02:00:00Z",
+        "form": {"average_l10": 20},
+    }
+    enriched, _ = enrich_player_matchups(
+        [offer], logs, {"10": {"position": "PG"}, "20": {"position": "SG"}}, []
+    )
+    rest = enriched[0]["player_matchup"]["schedule_context"]
+    assert rest["player"]["rest_days"] == 0
+    assert rest["player"]["back_to_back"] is True
+    assert rest["team"]["games_last_7_days"] == 1
+    assert rest["opponent"]["back_to_back"] is True
+
+
+
+def test_fetch_defensive_matchups_queries_upcoming_opponents_and_normalizes_rows(tmp_path, monkeypatch):
+    import app.player_matchups as module
+
+    module._CACHE.clear()
+    monkeypatch.setattr(module, "DATA_CACHE_DIR", tmp_path)
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "resultSets": [{
+                    "name": "SeasonMatchups",
+                    "headers": ["OFF_PLAYER_ID", "DEF_PLAYER_ID", "MATCHUP_MIN"],
+                    "rowSet": [[10, 20, "12:30"]],
+                }]
+            }
+
+    calls = []
+
+    def fake_get(url, params, headers, timeout):
+        calls.append((url, params, headers, timeout))
+        return FakeResponse()
+
+    monkeypatch.setattr(module.httpx, "get", fake_get)
+    logs = [
+        _row("g1", 1610612738, 20, "Defender", 100, "2026-11-20", "BOS"),
+        _row("g1", 1610612752, 10, "Target", 20, "2026-11-20", "NYK"),
+    ]
+    offers = [{
+        "player_id": "10", "player": "Target",
+        "home_team": "Boston Celtics", "away_team": "New York Knicks",
+    }]
+    positions = {"10": {"team_abbreviation": "NYK", "position": "PG"}}
+    rows, meta = module.fetch_defensive_matchups(offers, logs, positions)
+    assert len(calls) == 1
+    assert calls[0][1]["DefTeamID"] == "1610612738"
+    assert rows[0]["def_team_id"] == "1610612738"
+    assert meta["teams_fetched"] == 1
+
+
+
+def test_board_schema_uses_top_level_l10_average_for_reference():
+    logs = [
+        _row("g1", 1, 20, "Defender", 100, "2026-11-29", "BOS"),
+        _row("g1", 2, 10, "Target", 20, "2026-11-29", "NYK"),
+    ]
+    offer = {
+        "player_id": "10", "player": "Target", "market": "player_points",
+        "line": 19.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
+        "average_l10": 20.4, "average_minutes_l10": 32.5,
+        "recent_values": [22, 20, 21, 18, 19, 20, 22, 17, 24, 21],
+        "recent_games": [
+            {"value": 18, "home_away": "home"},
+            {"value": 19, "home_away": "home"},
+            {"value": 22, "home_away": "away"},
+            {"value": 20, "home_away": "away"},
+            {"value": 21, "home_away": "away"},
+        ],
+        "best_side": "over",
+    }
+    enriched, _ = enrich_player_matchups(
+        [offer], logs, {"10": {"position": "PG"}, "20": {"position": "SG"}}, []
+    )
+    context = enriched[0]["player_matchup"]
+    assert context["baseline_l10"] == 20.4
+    assert context["adjusted_reference"] == 20.4
+    assert context["reference_side"] == "Over"
+    assert context["recent_form"]["average_l5"] == 20
+    assert context["recent_form"]["delta_l5_vs_l10"] == -0.4
+    assert context["recent_form"]["average_minutes_l10"] == 32.5
+    assert context["venue_split"]["target_venue"] == "away"
+    assert context["venue_split"]["away_average"] == 21
+    assert context["venue_split"]["target_venue_average"] == 21

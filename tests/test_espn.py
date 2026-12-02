@@ -68,3 +68,41 @@ def test_boxscore_fetch_skips_non_final_events(monkeypatch):
     assert logs == []
     assert calls == []
     assert meta["finalized_events_checked"] == 0
+
+
+
+def test_roster_slug_aliases_keep_canonical_team_abbreviations():
+    from app.espn import ESPN_TEAM_SLUGS
+
+    assert ESPN_TEAM_SLUGS["GSW"] == "gs"
+    assert ESPN_TEAM_SLUGS["NOP"] == "no"
+    assert ESPN_TEAM_SLUGS["NYK"] == "ny"
+    assert ESPN_TEAM_SLUGS["SAS"] == "sa"
+    assert ESPN_TEAM_SLUGS["UTA"] == "utah"
+    assert ESPN_TEAM_SLUGS["WAS"] == "wsh"
+
+
+
+def test_team_roster_keeps_team_abbreviation_separate_from_player_position(tmp_path, monkeypatch):
+    import app.espn as module
+
+    module._CACHE.clear()
+    monkeypatch.setattr(module, "DATA_CACHE_DIR", tmp_path)
+    calls = []
+
+    def fake_get_json(url, params=None):
+        calls.append(url)
+        return {
+            "athletes": [{
+                "id": "espn-123", "displayName": "Test Guard",
+                "position": {"abbreviation": "PG", "displayName": "Point Guard"},
+            }]
+        }
+
+    monkeypatch.setattr(module, "_get_json", fake_get_json)
+    roster = module.get_team_roster_positions("GSW")
+    assert calls == [f"{module.BASE}/teams/gs/roster"]
+    assert roster["espn-123"]["position"] == "PG"
+    assert roster["espn-123"]["team_abbreviation"] == "GSW"
+    assert module.get_team_roster_positions("GSW")["espn-123"]["team_abbreviation"] == "GSW"
+    assert len(calls) == 1

@@ -392,8 +392,11 @@ def _teammate_splits(
                 "position": (positions.get(teammate_id) or positions.get(normalize_name(teammate_row.get("player_name"))) or {}).get("position"),
                 "active_values": [], "out_values": [],
                 "active_minutes": [], "out_minutes": [],
+                "target_active_minutes": [], "target_out_minutes": [],
             })
             entry["active_values"].append(target_value)
+            if target_minutes is not None:
+                entry["target_active_minutes"].append(target_minutes)
             teammate_minutes = _number(teammate_row, "min")
             if teammate_minutes is None:
                 teammate_minutes = _number(teammate_row, "minutes")
@@ -412,12 +415,13 @@ def _teammate_splits(
                 "position": (positions.get(teammate_id) or positions.get(normalize_name(_report_name(report.get("report_player_name")))) or {}).get("position"),
                 "active_values": [], "out_values": [],
                 "active_minutes": [], "out_minutes": [],
+                "target_active_minutes": [], "target_out_minutes": [],
             })
             if not entry.get("name") or entry["name"] == teammate_id:
                 entry["name"] = _report_name(report.get("report_player_name")) or teammate_id
             entry["out_values"].append(target_value)
             if target_minutes is not None:
-                entry["out_minutes"].append(target_minutes)
+                entry["target_out_minutes"].append(target_minutes)
 
     result = []
     for teammate_id, entry in accum.items():
@@ -433,8 +437,16 @@ def _teammate_splits(
         if len(active) < 2 or len(out) < 2:
             continue
         active_avg, out_avg = statistics.mean(active), statistics.mean(out)
-        active_min = statistics.mean(entry["active_minutes"]) if entry["active_minutes"] else None
-        out_min = statistics.mean(entry["out_minutes"]) if entry["out_minutes"] else None
+        active_min = statistics.mean(entry["target_active_minutes"]) if entry["target_active_minutes"] else None
+        out_min = statistics.mean(entry["target_out_minutes"]) if entry["target_out_minutes"] else None
+        active_target_minutes = sum(entry["target_active_minutes"])
+        out_target_minutes = sum(entry["target_out_minutes"])
+        active_per_minute = sum(active) / active_target_minutes if active_target_minutes > 0 else None
+        out_per_minute = sum(out) / out_target_minutes if out_target_minutes > 0 else None
+        per_minute_delta_pct = (
+            (out_per_minute / active_per_minute - 1.0) * 100
+            if active_per_minute not in (None, 0) and out_per_minute is not None else None
+        )
         result.append({
             "teammate_id": teammate_id, "teammate": entry["name"] or teammate_id,
             "position": entry.get("position"),
@@ -446,6 +458,9 @@ def _teammate_splits(
             "delta_average": round(out_avg - active_avg, 2),
             "minutes_with_active": round(active_min, 1) if active_min is not None else None,
             "minutes_with_out": round(out_min, 1) if out_min is not None else None,
+            "production_per_minute_with_active": round(active_per_minute, 4) if active_per_minute is not None else None,
+            "production_per_minute_with_out": round(out_per_minute, 4) if out_per_minute is not None else None,
+            "per_minute_delta_pct": round(per_minute_delta_pct, 1) if per_minute_delta_pct is not None else None,
             "confidence": "small_sample" if min(len(active), len(out)) < 5 else "descriptive",
         })
     result.sort(key=lambda x: (bool(x.get("same_position")), min(x["active_games"], x["out_games"]), abs(x["delta_average"])), reverse=True)

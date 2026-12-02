@@ -157,7 +157,7 @@ def test_lineup_splits_ignore_teammates_below_fifteen_minutes():
         target_rows.append({
             "player_id": "target", "player_name": "Target Player",
             "game_id": game, "team_id": "10", "game_date": f"2026-11-{i + 1:02d}",
-            "min": "34", "pts": "20", "reb": "5", "ast": "4",
+            "min": "34", "pts": "10" if i < 2 else "20", "reb": "5", "ast": "4",
         })
         teammates = []
         if i < 2:
@@ -188,3 +188,7 @@ def test_lineup_splits_ignore_teammates_below_fifteen_minutes():
 
     assert [row["teammate_id"] for row in splits] == ["starter"]
     assert splits[0]["average_teammate_minutes"] == 25
+    assert splits[0]["minutes_with_active"] == 34
+    assert splits[0]["minutes_with_out"] == 34
+    assert splits[0]["production_per_minute_with_active"] == round(10 / 34, 4)
+    assert splits[0]["production_per_minute_with_out"] == round(20 / 34, 4)

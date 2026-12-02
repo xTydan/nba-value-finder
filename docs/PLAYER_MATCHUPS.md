@@ -1,0 +1,42 @@
+# Player matchup and injury context
+
+## What the model now attaches to each prop line
+
+The pre-game player context is split into separate, inspectable signals:
+
+1. **Opponent production allowed by position group** — the target player's current ESPN roster position is grouped into Guard, Forward or Center. Historical opponent box scores are grouped by team-game and position. At least five complete team games are required. The displayed value is production allowed to that group, not a claim that the opponent is weak against every player at that position.
+2. **Direct defender matchup** — when NBA Stats `LeagueSeasonMatchups` returns a historical pairing for this exact offensive player against a defender on the upcoming opponent, the highest-minute pairing is shown as a historical direct matchup.
+3. **Likely defenders** — if no direct pairing exists, the app lists the opponent defenders who historically spent the most matchup minutes against players in the same broad role group (Guard, Forward or Center). This is a candidate list, not a projected starting lineup or guaranteed assignment. Candidates are limited to defenders who historically guarded at least three current teammates from the same broad role group for a combined 60+ matchup minutes.
+4. **Confirmed teammate absences** — only current ESPN statuses explicitly marked Out/Inactive are eligible. The player must also have a historical OUT-versus-active split from official-report-derived SportsDataverse injury data. Questionable, Doubtful, Day-To-Day, unknown, and missing report entries do not receive an absence adjustment.
+5. **Recent form and venue split** — the L5 average versus L10, average L10 minutes, and home/away averages from the recent sample are displayed separately; home/away splits are descriptive and are not given a numeric multiplier.
+6. **Rest and schedule density** — days since the player's and both teams' previous games, back-to-back flags, and games in the prior seven days are displayed as context only; no unsupported fatigue coefficient is applied.
+7. **Adjusted reference** — starts from the player's L10 mean, applies a shrunk and capped position-defense adjustment (maximum ±8%), then a shrunk historical confirmed-absence delta (capped to ±15% of the baseline). It is displayed beside the original L10 mean and offered line, with a directional Over/Under reference and an indication of whether that direction agrees with the board's existing selected side. This contextual alignment does not alter the current ranking.
+
+## Why these factors are treated differently
+
+- **Pace is adjusted modestly** because the [NBA Stats FAQ](https://www.nba.com/stats/help/faq) explicitly notes that faster/slower pace inflates/deflates per-game player and team totals. The reference correction is shrunk by sample size and capped at ±4%.
+- **Rest and back-to-back status are shown, not converted into a fixed player-stat multiplier.** Research on NBA schedule congestion reports associations with team performance and shooting efficacy, but that does not justify applying one universal individual points/rebounds/assists penalty to every player and role. See [Esteves et al., European Journal of Sport Science](https://doi.org/10.1080/17461391.2020.1736179).
+- **Teammate absence effects use the player's own recent split** where the historical sample exists. Both OUT and ACTIVE sample sizes contribute to shrinkage; target-player minutes and production per minute are shown separately so the user can see whether the observed change is mostly opportunity or rate.
+
+## Important limits
+
+- The reference estimate is **not a calibrated probability**, a betting recommendation, or a replacement for the market. The existing ranking and pick-history settlement logic are not changed by this feature.
+- Direct NBA matchup tracking is historical season-to-date data. It does not reveal the coach's intended assignment for tonight.
+- Position groups are coarse. A modern NBA defense switches, doubles, zones up and changes assignments by lineup, screen coverage and game situation.
+- Position-based allowed production can be distorted by lineup composition, pace, minutes, opponent quality, injuries and small samples. It is displayed with its sample size and is not treated as an isolated causal effect.
+- Historical OUT/ACTIVE splits are observational. The same games can differ in pace, opponents, game script and other absences. Shrinkage reduces small-sample influence but cannot remove confounding.
+- Missing fields stay unavailable. No missing player position, injury designation, defender assignment or stat is imputed as a favorable value.
+- If NBA Stats blocks or rate-limits the endpoint, the board still builds. Position and injury context can still appear where the underlying sources support it; direct defender data remains unavailable.
+
+## Data sources and definitions
+
+- [NBA Stats `LeagueSeasonMatchups`](https://github.com/swar/nba_api/blob/master/docs/nba_api/stats/endpoints/leagueseasonmatchups.md): offensive player, defensive player, matchup minutes, matchup points, field-goal attempts/makes, assists, turnovers and blocks.
+- [NBA.com Stats glossary](https://www.nba.com/stats/help/glossary): defensive matchup percentage, defended field-goal percentage, player points difference, rebound chances and other tracking definitions.
+- [ESPN public NBA endpoints](https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard): current roster positions, current injury report and official event box scores.
+- [SportsDataverse NBA datasets](https://github.com/sportsdataverse/sportsdataverse-data): current-season player game logs and historical official-report-derived injury designations.
+
+## Validation policy
+
+The engine requires deterministic player IDs for direct pairings, exact team resolution for the opponent, pre-game game-log cutoffs for position context, and explicit Out/Inactive status for injury adjustments. The test suite covers parser normalization, position grouping, direct defender joins, shrinkage, and exclusion of Questionable statuses.
+
+The next step before using the adjusted reference as a probability model is historical walk-forward backtesting with archived pre-game inputs, calibration (Brier score/log loss), and comparison against a no-context baseline. Until then, the reference is explanatory context only.
