@@ -477,3 +477,66 @@ def test_confirmed_out_target_props_are_removed_but_teammate_props_remain():
     kept, excluded = filter_confirmed_out_offers(offers)
     assert [row["player"] for row in kept] == ["Available Teammate", "Questionable Player"]
     assert [row["player"] for row in excluded] == ["Unavailable Player"]
+
+
+def test_old_direct_defender_is_not_shown_after_moving_to_another_team():
+    logs = []
+    for i in range(5):
+        day = f"2026-11-{i + 1:02d}"
+        logs.extend([
+            _row(f"g{i}", 1, 20, "Former Opponent Defender", 100, day, "BOS"),
+            _row(f"g{i}", 2, 10, "Target Guard", 20, day, "NYK"),
+        ])
+    # The defender's latest game is now for a different team.
+    logs.append(_row("g5", 3, 20, "Former Opponent Defender", 100, "2026-11-06", "CHI"))
+    positions = {
+        "targetguard": {"position": "PG"},
+        "formeropponentdefender": {"position": "SG"},
+    }
+    offer = {
+        "player_id": "10", "player": "Target Guard", "market": "player_points",
+        "line": 20.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
+        "form": {"average_l10": 20},
+    }
+    rows = [{
+        "def_team_id": "1", "off_team_id": "2",
+        "off_player_id": "2544", "off_player_name": "Target Guard",
+        "def_player_id": "20", "def_player_name": "Former Opponent Defender",
+        "gp": 5, "matchup_min": 55, "player_pts": 20,
+    }]
+    enriched, summary = enrich_player_matchups([offer], logs, positions, rows)
+    context = enriched[0]["player_matchup"]
+    assert context["direct_matchup"] is None
+    assert context["direct_matchups"] == []
+    assert summary["offers_with_direct_defender_matchup"] == 0
+
+
+def test_likely_defender_candidates_require_current_opponent_team_membership():
+    logs = []
+    for i in range(5):
+        day = f"2026-11-{i + 1:02d}"
+        logs.extend([
+            _row(f"g{i}", 1, 20, "Former Opponent Defender", 100, day, "BOS"),
+            _row(f"g{i}", 2, 10, "Target", 20, day, "NYK"),
+            _row(f"g{i}", 2, 11, "Guard Two", 12, day, "NYK"),
+            _row(f"g{i}", 2, 12, "Guard Three", 10, day, "NYK"),
+            _row(f"g{i}", 2, 13, "Guard Four", 8, day, "NYK"),
+        ])
+    logs.append(_row("g5", 3, 20, "Former Opponent Defender", 100, "2026-11-06", "CHI"))
+    positions = {
+        "10": {"position": "PG"}, "11": {"position": "SG"},
+        "12": {"position": "PG"}, "13": {"position": "SG"},
+    }
+    rows = [{
+        "def_team_id": "1", "off_team_id": "2",
+        "off_player_id": str(pid), "off_player_name": name,
+        "def_player_id": "20", "def_player_name": "Former Opponent Defender",
+        "matchup_min": 20, "last_game_date": "2026-11-05",
+    } for pid, name in ((11, "Guard Two"), (12, "Guard Three"), (13, "Guard Four"))]
+    offer = {
+        "player_id": "10", "player": "Target", "market": "player_points",
+        "line": 20.5, "home_team": "Boston Celtics", "away_team": "New York Knicks",
+        "form": {"average_l10": 20},
+    }
+    enriched, _ = enrich_player_matchups([offer], logs, positions, rows)
+    assert enriched[0]["player_matchup"]["likely_defenders"] == []

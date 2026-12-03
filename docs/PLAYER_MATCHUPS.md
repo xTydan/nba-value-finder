@@ -88,4 +88,6 @@ Every build recalculates `site/data/matchup_backtest.json` from the full pick ar
 
 ### Teammate-based defender candidates
 
+Direct historical pairings are removed when current-team evidence conflicts with the opponent. If no current-team evidence exists, a direct pairing remains historical-only and the UI explicitly marks the current team as unverified. Likely-defender candidates require verified current-team membership, at least two recent appearances and an average of at least 10 minutes across their last ten games for that team, so a former or inactive player is not presented as a likely current assignment.
+
 The candidate list is now independent of whether the featured player already has direct historical pairings. It uses only other current teammates in the same broad role group, matched to the opponent by official team IDs. The featured player's own direct pairings are excluded from this candidate evidence, and defenders already shown in the direct list are not repeated. At least three identified current teammates and 45 combined matchup minutes are required. The threshold is intentionally a candidate-screening rule only; these candidates are never used as a numeric projection multiplier. The diagnostics expose how many offers had role history and how many met the threshold, so an empty candidate list can be distinguished from missing provider data.

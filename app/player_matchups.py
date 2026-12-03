@@ -532,6 +532,39 @@ def enrich_player_matchups(
             position_lookup[nba_player_id] = roster_position
     allowed, allowed_counts = _build_position_allowed(logs, position_lookup)
 
+    # Keep historical matchup rows only for defenders who are still on the
+    # opponent's current team. Also calculate their recent rotation role so a
+    # former/stale defender is not presented as a likely assignment.
+    latest_player_team: dict[str, tuple[str, date]] = {}
+    rotation_by_team_player: dict[tuple[str, str], list[tuple[date, float]]] = defaultdict(list)
+    for row in logs:
+        player_id = str(row.get("player_id") or "").strip()
+        team_id = str(row.get("team_id") or "").strip()
+        game_date = _et_date(row.get("game_date"))
+        if not player_id or not team_id or not game_date:
+            continue
+        previous = latest_player_team.get(player_id)
+        if previous is None or game_date > previous[1]:
+            latest_player_team[player_id] = (team_id, game_date)
+        minutes = _num(row, "min")
+        if minutes is None:
+            minutes = _num(row, "minutes")
+        if minutes is not None and minutes > 0:
+            rotation_by_team_player[(team_id, player_id)].append((game_date, minutes))
+    for player_rows in rotation_by_team_player.values():
+        player_rows.sort(key=lambda item: item[0], reverse=True)
+
+    def defender_rotation(defender_id: str, team_id: str, before_day: date | None) -> dict[str, Any]:
+        rows = [
+            (day, minutes)
+            for day, minutes in rotation_by_team_player.get((str(team_id), str(defender_id)), [])
+            if before_day is None or day < before_day
+        ][:10]
+        return {
+            "games": len(rows),
+            "average_minutes": round(statistics.mean(minutes for _, minutes in rows), 1) if rows else None,
+        }
+
     league_position: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     for team_id, groups in allowed.items():
         for key, vals in groups.items():
@@ -675,24 +708,58 @@ def enrich_player_matchups(
                 # NBA Stats person IDs and ESPN roster IDs are different
                 # namespaces. Match the featured player by normalized name,
                 # and use the per-game team IDs as the authoritative team link.
+                if not def_id:
+                    continue
+                defender_team = latest_player_team.get(def_id, ("", None))[0]
+                defender_name = row.get("def_player_name") or row.get("defplayername")
+                defender_roster = (
+                    position_lookup.get(def_id)
+                    or position_lookup.get(normalize_name(defender_name))
+                    or {}
+                )
+                roster_team_id = abbr_to_id.get(
+                    str(defender_roster.get("team_abbreviation") or "").upper()
+                )
+                known_teams = [
+                    team_id for team_id in (defender_team, roster_team_id)
+                    if team_id
+                ]
+                # A known conflicting current team invalidates the historical
+                # opponent pairing. Unknown current membership is retained only
+                # as descriptive direct history, never as a likely candidate.
+                if any(team_id != str(opponent_id or "") for team_id in known_teams):
+                    continue
+                current_team_verified = bool(known_teams)
+                rotation = defender_rotation(def_id, str(opponent_id or ""), game_day)
                 if (
                     pname and off_name == pname
                     and own_team_id and off_team_id == str(own_team_id)
                 ):
-                    direct.append(row)
+                    direct.append({
+                        **row, "_defender_rotation": rotation,
+                        "_current_team_verified": current_team_verified,
+                    })
                 # Candidate defenders must come from OTHER current teammates
-                # at the same broad role; the featured player's own pairing
-                # is reserved for the direct-history panel.
+                # at the same broad role and have verified current-team
+                # membership plus a meaningful recent playing rotation.
                 if (
                     pname and off_name != pname
-                    and _group(off_pos) == group and def_id
+                    and _group(off_pos) == group
                     and own_team_id and off_team_id == str(own_team_id)
+                    and current_team_verified
+                    and rotation["games"] >= 2
+                    and rotation["average_minutes"] is not None
+                    and rotation["average_minutes"] >= 10.0
                 ):
-                    same_role.append(row)
+                    same_role.append({
+                        **row, "_defender_rotation": rotation,
+                        "_current_team_verified": True,
+                    })
             def defender_summary(row: dict[str, Any], label: str) -> dict[str, Any]:
                 def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
                 games_played = int(_num(row, "gp") or 0)
                 matchup_minutes = _num(row, "matchup_min")
+                rotation = row.get("_defender_rotation") or defender_rotation(def_id, str(opponent_id or ""), game_day)
                 def per_game(field: str) -> float | None:
                     total = _num(row, field)
                     return round(total / games_played, 2) if total is not None and games_played > 0 else None
@@ -702,6 +769,9 @@ def enrich_player_matchups(
                     "position": _row_position(def_id, position_lookup, row.get("def_player_name") or row.get("defplayername")),
                     "matchup_games": games_played,
                     "matchup_minutes": round(matchup_minutes, 1) if matchup_minutes is not None else None,
+                    "defender_recent_games_l10": rotation.get("games"),
+                    "defender_average_minutes_l10": rotation.get("average_minutes"),
+                    "current_team_verified": bool(row.get("_current_team_verified")),
                     "matchup_points": round(_num(row, "player_pts"), 1) if _num(row, "player_pts") is not None else None,
                     "matchup_points_per_game": per_game("player_pts"),
                     "matchup_assists_per_game": per_game("matchup_ast"),
