@@ -59,7 +59,9 @@ def main():
             analysis_summary["players_with_positions"] = len({value.get("player_id") for value in positions.values() if value.get("player_id")})
             stats_status["message"] = (
                 f"Game logs: {stats_meta['game_log_rows']}; injury-report rows: "
-                f"{stats_meta['injury_report_rows']}; last game in stats feed: "
+                f"{stats_meta['injury_report_rows']}; schedule rows: {stats_meta.get('schedule_rows', 0)}; "
+                f"same-day pregame injury reports: {stats_meta.get('same_day_pregame_injury_reports', 0)}; "
+                f"last game in stats feed: "
                 f"{stats_meta['last_game_date']}; matched offers: "
                 f"{analysis_summary['offers_enriched']}; roster teams: {len(roster_teams)}; "
                 f"players with positions: {analysis_summary['players_with_positions']}."
@@ -72,6 +74,8 @@ def main():
             player_analysis = {}
     else:
         stats_status["message"] = "Historical game logs and injury reports are unavailable."
+    if stats_meta:
+        print("Historical stats metadata:", json.dumps(stats_meta, ensure_ascii=False, sort_keys=True))
 
     games = []
     game_statuses = []
