@@ -477,3 +477,11 @@ def test_confirmed_out_target_props_are_removed_but_teammate_props_remain():
     kept, excluded = filter_confirmed_out_offers(offers)
     assert [row["player"] for row in kept] == ["Available Teammate", "Questionable Player"]
     assert [row["player"] for row in excluded] == ["Unavailable Player"]
+
+
+def test_out_status_does_not_match_unrelated_words():
+    from app.player_matchups import is_confirmed_out_status
+    assert is_confirmed_out_status("Out") is True
+    assert is_confirmed_out_status("Out - knee") is True
+    assert is_confirmed_out_status("Outstanding") is False
+    assert is_confirmed_out_status("Questionable") is False
