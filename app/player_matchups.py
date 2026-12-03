@@ -535,7 +535,7 @@ def enrich_player_matchups(
     # Keep historical matchup rows only for defenders who are still on the
     # opponent's current team. Also calculate their recent rotation role so a
     # former/stale defender is not presented as a likely assignment.
-    latest_player_team: dict[str, tuple[str, str]] = {}
+    latest_player_team: dict[str, tuple[str, date]] = {}
     rotation_by_team_player: dict[tuple[str, str], list[tuple[date, float]]] = defaultdict(list)
     for row in logs:
         player_id = str(row.get("player_id") or "").strip()
