@@ -57,17 +57,21 @@ def test_enrichment_computes_l10_and_explicit_teammate_absence_split():
     assert summary["offers_enriched"] == 1
 
 
-def test_only_reports_from_before_game_date_are_used():
+def test_same_day_reports_are_kept_only_when_published_before_exact_tipoff():
     from app.sportsdataverse import _keep_pregame_reports
     injuries = [
         {"game_id": "g1", "game_date": "2026-11-02", "person_id": "p1",
          "report_datetime": "2026-11-01 18:00:00", "current_status": "Questionable"},
         {"game_id": "g1", "game_date": "2026-11-02", "person_id": "p1",
          "report_datetime": "2026-11-02 09:00:00", "current_status": "Out"},
+        {"game_id": "g1", "game_date": "2026-11-02", "person_id": "p2",
+         "report_datetime": "2026-11-02 19:00:00", "current_status": "Out"},
     ]
-    kept = _keep_pregame_reports(injuries)
-    assert len(kept) == 1
-    assert kept[0]["current_status"] == "Questionable"
+    kept = _keep_pregame_reports(injuries, [
+        {"game_id": "g1", "game_date_time_utc": "2026-11-03T00:00:00Z"},
+    ])
+    assert [row["current_status"] for row in kept] == ["Questionable", "Out"]
+    assert kept[1]["person_id"] == "p1"
 
 
 def test_combined_prop_markets_are_derived_from_box_score_components():

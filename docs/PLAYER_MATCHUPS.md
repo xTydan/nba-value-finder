@@ -68,6 +68,8 @@ Research: [Who Fills the Gap? Role Similarity and Teammates' Minutes When NBA Pl
 - Historical candidate defenders are derived from actual BoxScoreMatchupsV3 pairs involving current teammates in the target player's broad role group. The defender's roster position is displayed when available, but a missing defender-position label does not discard an otherwise valid observed pairing. Candidates remain explicitly labelled as historical usage, not a confirmed next-game assignment.
 - Candidate totals aggregate matchup minutes across several current teammates. The UI therefore reports the number of teammates represented and does not mislabel combined multi-player totals as one player's points allowed or games.
 - The direct and candidate layers remain descriptive context. They do not change the L10-based reference projection or the TOP PICK ranking.
+- Current target-player props with explicit Out, Out For Season, Inactive, Injured Reserve or Suspended designations are removed from new pick candidates. Questionable, Doubtful and Day-To-Day are not treated as confirmed absences.
+- Historical same-day injury reports are used only when their report timestamp is earlier than the exact game tip-off timestamp in the NBA Stats schedules dataset; reports after tip-off are excluded to avoid leakage.
 
 
 ### Per-minute normalization and matchup stat rates

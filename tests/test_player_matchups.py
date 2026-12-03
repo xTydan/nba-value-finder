@@ -450,3 +450,30 @@ def test_game_matchup_aggregation_preserves_missing_values_and_latest_date():
     assert rows[0]["player_pts"] is None
     assert rows[0]["matchup_fg_pct"] is None
     assert rows[0]["matchup_ast"] == 3
+
+
+
+def test_confirmed_out_status_parser_is_conservative():
+    from app.player_matchups import is_confirmed_out_status
+    assert is_confirmed_out_status("Out") is True
+    assert is_confirmed_out_status("Out For Season") is True
+    assert is_confirmed_out_status("Out - Left knee") is True
+    assert is_confirmed_out_status("Inactive") is True
+    assert is_confirmed_out_status("Questionable") is False
+    assert is_confirmed_out_status("Doubtful") is False
+    assert is_confirmed_out_status("Day-To-Day") is False
+
+
+def test_confirmed_out_target_props_are_removed_but_teammate_props_remain():
+    from app.player_matchups import filter_confirmed_out_offers
+    offers = [
+        {"player": "Unavailable Player", "market": "player_points",
+         "player_matchup": {"target_injury": {"status": "Out", "confirmed_out": True}}},
+        {"player": "Available Teammate", "market": "player_assists",
+         "player_matchup": {"team_injuries": [{"player": "Unavailable Player", "status": "Out"}]}},
+        {"player": "Questionable Player", "market": "player_rebounds",
+         "player_matchup": {"target_injury": {"status": "Questionable", "confirmed_out": False}}},
+    ]
+    kept, excluded = filter_confirmed_out_offers(offers)
+    assert [row["player"] for row in kept] == ["Available Teammate", "Questionable Player"]
+    assert [row["player"] for row in excluded] == ["Unavailable Player"]

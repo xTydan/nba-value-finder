@@ -87,6 +87,18 @@ def load_current_season() -> tuple[list[dict[str, str]], list[dict[str, str]], d
         f"{RELEASE_BASE}/nba_stats_injury_report/injury_report_{season}.csv",
         DATA_DIR / f"injury_report_{season}.csv",
     )
+    schedule_rows: list[dict[str, Any]] = []
+    schedule_error = None
+    try:
+        schedule_path = _download(
+            f"{RELEASE_BASE}/nba_stats_schedules/nba_schedule_{season}.parquet",
+            DATA_DIR / f"nba_schedule_{season}.parquet",
+        )
+        import pyarrow.parquet as parquet
+        schedule_rows = parquet.read_table(schedule_path).to_pylist()
+    except Exception as exc:
+        # Without exact tip-off timestamps, same-day reports remain excluded.
+        schedule_error = type(exc).__name__
     try:
         with logs_path.open("r", encoding="utf-8-sig", newline="") as handle:
             logs = list(csv.DictReader(handle))
@@ -108,41 +120,67 @@ def load_current_season() -> tuple[list[dict[str, str]], list[dict[str, str]], d
             "SportsDataverse CSV schema changed; missing player-log columns="
             f"{missing_logs}; missing injury-report columns={missing_injuries}"
         )
-    injuries = _keep_pregame_reports(raw_injuries)
+    injuries = _keep_pregame_reports(raw_injuries, schedule_rows)
+    same_day_reports = sum(
+        1 for row in injuries
+        if str(row.get("report_datetime") or "")[:10] == str(row.get("game_date") or "")[:10]
+    )
     meta = {
         "provider": "SportsDataverse NBA stats datasets",
         "season_end_year": season,
         "game_log_rows": len(logs),
         "injury_report_rows": len(injuries),
         "raw_injury_report_rows": len(raw_injuries),
+        "schedule_rows": len(schedule_rows),
+        "schedule_error": schedule_error,
+        "same_day_pregame_injury_reports": same_day_reports,
         "last_game_date": max((r.get("game_date", "") for r in logs), default=None),
         "files": [logs_path.name, injury_path.name],
         "data_note": (
-            "Only injury-report versions published before the game date are used. "
-            "Same-day reports are excluded because the published schedules CSV "
-            "does not include tip-off timestamps."
+            "Same-day injury reports are included only when their report timestamp "
+            "is earlier than the exact scheduled tip-off from NBA Stats schedules. "
+            "If the schedule timestamp is unavailable, same-day reports are excluded."
         ),
     }
     return logs, injuries, meta
 
 
 def _keep_pregame_reports(
-    injuries: list[dict[str, str]], schedules: list[dict[str, str]] | None = None
+    injuries: list[dict[str, str]], schedules: list[dict[str, Any]] | None = None
 ) -> list[dict[str, str]]:
-    """Keep only reports published before the local calendar date of the game.
+    """Keep reports known before tip-off; same-day rows need an exact schedule time."""
+    tipoffs: dict[str, datetime] = {}
+    for schedule in schedules or []:
+        game_id = str(schedule.get("game_id") or schedule.get("game_code") or "").strip()
+        if not game_id:
+            continue
+        raw_tipoff = (
+            schedule.get("game_date_time_utc")
+            or schedule.get("game_date_time_est")
+            or schedule.get("game_date_time")
+            or schedule.get("game_time_utc")
+        )
+        if raw_tipoff:
+            tipoff = _parse_timestamp(raw_tipoff)
+            if tipoff:
+                tipoffs[game_id] = tipoff
 
-    The public schedules release exposes game_date but not a reliable tip-off
-    timestamp. Excluding same-day reports is deliberately conservative.
-    """
     kept = []
     for row in injuries:
         raw_game_date = str(row.get("game_date") or "").strip()
         report_time = _parse_timestamp(row.get("report_datetime"))
+        game_id = str(row.get("game_id") or "").strip()
         try:
             game_day = date.fromisoformat(raw_game_date[:10])
         except ValueError:
             continue
-        if report_time and report_time.date() < game_day:
+        if not report_time:
+            continue
+        tipoff = tipoffs.get(game_id)
+        if tipoff:
+            if report_time < tipoff:
+                kept.append(row)
+        elif report_time.date() < game_day:
             kept.append(row)
     return kept
 

@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from app import espn, prop_line, sportsdataverse
 from app.props_board import build_props_board
 from app.matchup_context import build_matchup_context, TEAM_ALIASES
-from app.player_matchups import fetch_defensive_matchups, enrich_player_matchups
+from app.player_matchups import fetch_defensive_matchups, enrich_player_matchups, filter_confirmed_out_offers
 from app.matchup_backtest import summarize_matchup_backtest
 from app.pick_history import update_pick_history, _team_key
 from app.espn import ESPNError
@@ -184,6 +184,17 @@ def main():
                 )
             except Exception:
                 player_matchup_summary = {"offers_enriched": 0, "error": "player_context_unavailable"}
+    props_board, confirmed_out_exclusions = filter_confirmed_out_offers(props_board)
+    player_matchup_summary["confirmed_out_offers_excluded"] = len(confirmed_out_exclusions)
+    player_matchup_summary["confirmed_out_players_excluded"] = sorted({
+        str(row.get("player") or "") for row in confirmed_out_exclusions if row.get("player")
+    })
+    if confirmed_out_exclusions:
+        injury_status["message"] = (
+            str(injury_status.get("message") or "Aktualny raport ESPN.")
+            + f" Potwierdzony OUT: wykluczono {len(confirmed_out_exclusions)} ofert "
+            + f"({len(player_matchup_summary['confirmed_out_players_excluded'])} zawodników)."
+        )
     history_status = update_pick_history(
         props_board, settlement_logs, SITE / "data", now,
         games=games, finalized_games=finalized_games
@@ -230,6 +241,7 @@ def main():
         "odds_count": (odds or {}).get("count", 0),
         "bookmakers": (odds or {}).get("bookmakers", []),
         "injuries": impact_injuries,
+        "confirmed_out_exclusions": confirmed_out_exclusions,
         "games": games,
         "props_board": props_board,
         "pick_history": history_status,

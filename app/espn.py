@@ -213,6 +213,7 @@ def get_injuries() -> dict[str, Any]:
             "player": _name_value(athlete.get("displayName") or athlete.get("fullName") or athlete.get("name")) if isinstance(athlete, dict) else _name_value(athlete),
             "team_id": team_data.get("id") if isinstance(team_data, dict) else None,
             "team": _name_value(team_data.get("displayName") or team_data.get("name")) if isinstance(team_data, dict) else _name_value(team_data),
+            "team_abbreviation": _name_value(team_data.get("abbreviation")) if isinstance(team_data, dict) else None,
             "status": status_text,
             "details": _name_value(entry.get("details") or entry.get("comment") or entry.get("shortComment")),
             "date": entry.get("date") or entry.get("updated"),
