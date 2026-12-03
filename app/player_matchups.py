@@ -708,27 +708,53 @@ def enrich_player_matchups(
                 # NBA Stats person IDs and ESPN roster IDs are different
                 # namespaces. Match the featured player by normalized name,
                 # and use the per-game team IDs as the authoritative team link.
-                defender_team = latest_player_team.get(def_id, ("", None))[0]
-                if not def_id or defender_team != str(opponent_id or ""):
+                if not def_id:
                     continue
+                defender_team = latest_player_team.get(def_id, ("", None))[0]
+                defender_name = row.get("def_player_name") or row.get("defplayername")
+                defender_roster = (
+                    position_lookup.get(def_id)
+                    or position_lookup.get(normalize_name(defender_name))
+                    or {}
+                )
+                roster_team_id = abbr_to_id.get(
+                    str(defender_roster.get("team_abbreviation") or "").upper()
+                )
+                known_teams = [
+                    team_id for team_id in (defender_team, roster_team_id)
+                    if team_id
+                ]
+                # A known conflicting current team invalidates the historical
+                # opponent pairing. Unknown current membership is retained only
+                # as descriptive direct history, never as a likely candidate.
+                if any(team_id != str(opponent_id or "") for team_id in known_teams):
+                    continue
+                current_team_verified = bool(known_teams)
                 rotation = defender_rotation(def_id, str(opponent_id or ""), game_day)
                 if (
                     pname and off_name == pname
                     and own_team_id and off_team_id == str(own_team_id)
                 ):
-                    direct.append({**row, "_defender_rotation": rotation})
+                    direct.append({
+                        **row, "_defender_rotation": rotation,
+                        "_current_team_verified": current_team_verified,
+                    })
                 # Candidate defenders must come from OTHER current teammates
-                # at the same broad role and must still be in the opponent's
-                # recent playing rotation, not merely on an old matchup row.
+                # at the same broad role and have verified current-team
+                # membership plus a meaningful recent playing rotation.
                 if (
                     pname and off_name != pname
                     and _group(off_pos) == group
                     and own_team_id and off_team_id == str(own_team_id)
+                    and current_team_verified
                     and rotation["games"] >= 2
                     and rotation["average_minutes"] is not None
                     and rotation["average_minutes"] >= 10.0
                 ):
-                    same_role.append({**row, "_defender_rotation": rotation})
+                    same_role.append({
+                        **row, "_defender_rotation": rotation,
+                        "_current_team_verified": True,
+                    })
             def defender_summary(row: dict[str, Any], label: str) -> dict[str, Any]:
                 def_id = str(row.get("def_player_id") or row.get("defplayerid") or "")
                 games_played = int(_num(row, "gp") or 0)
@@ -745,6 +771,7 @@ def enrich_player_matchups(
                     "matchup_minutes": round(matchup_minutes, 1) if matchup_minutes is not None else None,
                     "defender_recent_games_l10": rotation.get("games"),
                     "defender_average_minutes_l10": rotation.get("average_minutes"),
+                    "current_team_verified": bool(row.get("_current_team_verified")),
                     "matchup_points": round(_num(row, "player_pts"), 1) if _num(row, "player_pts") is not None else None,
                     "matchup_points_per_game": per_game("player_pts"),
                     "matchup_assists_per_game": per_game("matchup_ast"),
