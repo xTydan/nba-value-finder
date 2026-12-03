@@ -94,7 +94,7 @@ def is_confirmed_out_status(value: Any) -> bool:
     compact = re.sub(r"[^a-z]", "", raw)
     if compact in {"out", "outforseason", "inactive", "injuredreserve", "suspended"}:
         return True
-    return bool(re.match(r"^out(?:$|[\\s:/,(\\-])", raw))
+    return raw == "out" or raw.startswith(("out ", "out-", "out:", "out/", "out("))
 
 
 def filter_confirmed_out_offers(
