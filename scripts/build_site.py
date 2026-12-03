@@ -189,6 +189,12 @@ def main():
     player_matchup_summary["confirmed_out_players_excluded"] = sorted({
         str(row.get("player") or "") for row in confirmed_out_exclusions if row.get("player")
     })
+    if confirmed_out_exclusions:
+        injury_status["message"] = (
+            str(injury_status.get("message") or "Aktualny raport ESPN.")
+            + f" Potwierdzony OUT: wykluczono {len(confirmed_out_exclusions)} ofert "
+            + f"({len(player_matchup_summary['confirmed_out_players_excluded'])} zawodników)."
+        )
     history_status = update_pick_history(
         props_board, settlement_logs, SITE / "data", now,
         games=games, finalized_games=finalized_games
