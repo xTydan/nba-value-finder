@@ -88,6 +88,35 @@ def _rest_summary(days: set[date], game_day: date | None) -> dict[str, Any]:
     }
 
 
+def is_confirmed_out_status(value: Any) -> bool:
+    """Recognize only explicit unavailable designations, never Q/Doubtful."""
+    raw = str(value or "").strip().casefold()
+    compact = re.sub(r"[^a-z]", "", raw)
+    if compact in {"out", "outforseason", "inactive", "injuredreserve", "suspended"}:
+        return True
+    return bool(re.match(r"^out(?:$|[\\s:/,(\\-])", raw))
+
+
+def filter_confirmed_out_offers(
+    offers: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Remove player props only when the target's current report confirms OUT."""
+    kept, excluded = [], []
+    for offer in offers:
+        context = offer.get("player_matchup") or {}
+        target = context.get("target_injury") or {}
+        if target.get("confirmed_out") is True:
+            excluded.append({
+                "player": offer.get("player"),
+                "team": offer.get("team") or offer.get("team_abbreviation"),
+                "status": target.get("status"),
+                "market": offer.get("market"),
+            })
+        else:
+            kept.append(offer)
+    return kept, excluded
+
+
 def _position(value: Any) -> str | None:
     raw = str(value or "").strip().upper()
     return raw if raw in POSITION_GROUPS else None
@@ -510,7 +539,10 @@ def enrich_player_matchups(
 
     injury_by_team: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for injury in injuries:
-        team = name_to_abbr.get(normalize_name(injury.get("team")))
+        team = (
+            name_to_abbr.get(normalize_name(injury.get("team")))
+            or name_to_abbr.get(normalize_name(injury.get("team_abbreviation")))
+        )
         if team:
             injury_by_team[team].append(injury)
 
@@ -787,7 +819,7 @@ def enrich_player_matchups(
             {
                 "player": x.get("player"), "status": x.get("status"),
                 "details": x.get("details"), "date": x.get("date"),
-                "confirmed_out": str(x.get("status") or "").strip().casefold() in {"out", "out for season", "inactive"},
+                "confirmed_out": is_confirmed_out_status(x.get("status")),
                 "is_target": normalize_name(x.get("player")) == pname,
             }
             for x in team_injury_rows
@@ -800,7 +832,7 @@ def enrich_player_matchups(
             context["target_injury"] = {
                 "status": target_report.get("status"),
                 "details": target_report.get("details"),
-                "confirmed_out": str(target_report.get("status") or "").strip().casefold() in {"out", "out for season", "inactive"},
+                "confirmed_out": is_confirmed_out_status(target_report.get("status")),
             }
         out_injuries = [
             x for x in team_injury_rows
