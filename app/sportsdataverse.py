@@ -86,6 +86,7 @@ def load_current_season() -> tuple[list[dict[str, str]], list[dict[str, str]], d
     injury_path = _download(
         f"{RELEASE_BASE}/nba_stats_injury_report/injury_report_{season}.csv",
         DATA_DIR / f"injury_report_{season}.csv",
+        max_age_hours=1,
     )
     schedule_rows: list[dict[str, Any]] = []
     schedule_error = None
