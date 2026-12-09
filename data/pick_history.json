@@ -24498,6 +24498,931 @@
           "settled_at": "2026-12-08T04:01:40.355597+00:00"
         }
       ]
+    },
+    "2026-12-11": {
+      "captured_at": "2026-12-09T07:01:09.028443+00:00",
+      "picks": [
+        {
+          "pick_id": "922840|203471|player_rebounds|1.5|over",
+          "player": "Dennis Schroder",
+          "player_id": "203471",
+          "team": null,
+          "home_team": "Charlotte Hornets",
+          "away_team": "New York Knicks",
+          "event_id": "922840",
+          "game_date_et": "2026-12-10",
+          "market": "player_rebounds",
+          "line": 1.5,
+          "side": "OVER",
+          "odds": 1.8333,
+          "bookmaker": "Elabet",
+          "l10_hits": 10,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "G",
+            "opponent": "NYK",
+            "position_sample_games": 23,
+            "position_allowed": 4.37,
+            "league_position_average": 4.59,
+            "position_defense_delta_pct": -4.8,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "opponent": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-06"
+              },
+              "home_away": "home"
+            },
+            "recent_form": {
+              "average_l5": 2.8,
+              "delta_l5_vs_l10": -0.6,
+              "average_minutes_l10": 28.6,
+              "last_game_date": "2026-12-07"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": -1.5,
+            "baseline_l10": 3.4,
+            "adjusted_reference": 3.24,
+            "difference_vs_line": 1.74,
+            "difference_vs_line_pct": 116.1,
+            "reference_side": "Over",
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.5
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -3.2
+              }
+            ],
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-09T07:01:09.028443+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "922840|1631217|player_points_rebounds_assists|19.5|over",
+          "player": "Moussa Diabate",
+          "player_id": "1631217",
+          "team": null,
+          "home_team": "Charlotte Hornets",
+          "away_team": "New York Knicks",
+          "event_id": "922840",
+          "game_date_et": "2026-12-10",
+          "market": "player_points_rebounds_assists",
+          "line": 19.5,
+          "side": "OVER",
+          "odds": 1.8333,
+          "bookmaker": "Elabet",
+          "l10_hits": 9,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "F",
+            "opponent": "NYK",
+            "position_sample_games": 23,
+            "position_allowed": 25.26,
+            "league_position_average": 27.31,
+            "position_defense_delta_pct": -7.5,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "opponent": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-06"
+              },
+              "home_away": "home"
+            },
+            "recent_form": {
+              "average_l5": 25.4,
+              "delta_l5_vs_l10": 0.3,
+              "average_minutes_l10": 32.0,
+              "last_game_date": "2026-12-07"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": -1.5,
+            "baseline_l10": 25.1,
+            "adjusted_reference": 23.49,
+            "difference_vs_line": 3.99,
+            "difference_vs_line_pct": 20.5,
+            "reference_side": "Over",
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.5
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -4.9
+              }
+            ],
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-09T07:01:09.028443+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "922840|1631217|player_rebounds_assists|11.5|over",
+          "player": "Moussa Diabate",
+          "player_id": "1631217",
+          "team": null,
+          "home_team": "Charlotte Hornets",
+          "away_team": "New York Knicks",
+          "event_id": "922840",
+          "game_date_et": "2026-12-10",
+          "market": "player_rebounds_assists",
+          "line": 11.5,
+          "side": "OVER",
+          "odds": 1.8333,
+          "bookmaker": "Elabet",
+          "l10_hits": 9,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "F",
+            "opponent": "NYK",
+            "position_sample_games": 23,
+            "position_allowed": 10.66,
+            "league_position_average": 10.55,
+            "position_defense_delta_pct": 1.1,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "opponent": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-06"
+              },
+              "home_away": "home"
+            },
+            "recent_form": {
+              "average_l5": 13.4,
+              "delta_l5_vs_l10": -0.5,
+              "average_minutes_l10": 32.0,
+              "last_game_date": "2026-12-07"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": -1.5,
+            "baseline_l10": 13.9,
+            "adjusted_reference": 13.78,
+            "difference_vs_line": 2.28,
+            "difference_vs_line_pct": 19.9,
+            "reference_side": "Over",
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.5
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": 0.7
+              }
+            ],
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-09T07:01:09.028443+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "922840|1641706|player_rebounds|3.5|under",
+          "player": "Brandon Miller",
+          "player_id": "1641706",
+          "team": null,
+          "home_team": "Charlotte Hornets",
+          "away_team": "New York Knicks",
+          "event_id": "922840",
+          "game_date_et": "2026-12-10",
+          "market": "player_rebounds",
+          "line": 3.5,
+          "side": "UNDER",
+          "odds": 1.9091,
+          "bookmaker": "Elabet",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "F",
+            "opponent": "NYK",
+            "position_sample_games": 23,
+            "position_allowed": 7.53,
+            "league_position_average": 7.31,
+            "position_defense_delta_pct": 3.0,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "opponent": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-06"
+              },
+              "home_away": "home"
+            },
+            "recent_form": {
+              "average_l5": 2.8,
+              "delta_l5_vs_l10": -0.3,
+              "average_minutes_l10": 30.1,
+              "last_game_date": "2026-12-07"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": -1.5,
+            "baseline_l10": 3.1,
+            "adjusted_reference": 3.11,
+            "difference_vs_line": -0.39,
+            "difference_vs_line_pct": -11.1,
+            "reference_side": "Under",
+            "selected_side": "Under",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.5
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": 2.0
+              }
+            ],
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-09T07:01:09.028443+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "922840|203471|player_assists|2.5|over",
+          "player": "Dennis Schroder",
+          "player_id": "203471",
+          "team": null,
+          "home_team": "Charlotte Hornets",
+          "away_team": "New York Knicks",
+          "event_id": "922840",
+          "game_date_et": "2026-12-10",
+          "market": "player_assists",
+          "line": 2.5,
+          "side": "OVER",
+          "odds": 1.8696,
+          "bookmaker": "Elabet",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "G",
+            "opponent": "NYK",
+            "position_sample_games": 23,
+            "position_allowed": 4.57,
+            "league_position_average": 4.8,
+            "position_defense_delta_pct": -4.8,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "opponent": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-06"
+              },
+              "home_away": "home"
+            },
+            "recent_form": {
+              "average_l5": 4.2,
+              "delta_l5_vs_l10": -0.3,
+              "average_minutes_l10": 28.6,
+              "last_game_date": "2026-12-07"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": -1.5,
+            "baseline_l10": 4.5,
+            "adjusted_reference": 4.29,
+            "difference_vs_line": 1.79,
+            "difference_vs_line_pct": 71.6,
+            "reference_side": "Over",
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.5
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -3.2
+              }
+            ],
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-09T07:01:09.028443+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "922840|1631217|player_points_rebounds|17.5|over",
+          "player": "Moussa Diabate",
+          "player_id": "1631217",
+          "team": null,
+          "home_team": "Charlotte Hornets",
+          "away_team": "New York Knicks",
+          "event_id": "922840",
+          "game_date_et": "2026-12-10",
+          "market": "player_points_rebounds",
+          "line": 17.5,
+          "side": "OVER",
+          "odds": 1.8696,
+          "bookmaker": "Elabet",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "F",
+            "opponent": "NYK",
+            "position_sample_games": 23,
+            "position_allowed": 22.13,
+            "league_position_average": 24.08,
+            "position_defense_delta_pct": -8.1,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "opponent": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-06"
+              },
+              "home_away": "home"
+            },
+            "recent_form": {
+              "average_l5": 22.2,
+              "delta_l5_vs_l10": -0.3,
+              "average_minutes_l10": 32.0,
+              "last_game_date": "2026-12-07"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": -1.5,
+            "baseline_l10": 22.5,
+            "adjusted_reference": 20.97,
+            "difference_vs_line": 3.47,
+            "difference_vs_line_pct": 19.8,
+            "reference_side": "Over",
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.5
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -5.3
+              }
+            ],
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-09T07:01:09.028443+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "922840|1629675|player_points_assists|18.5|over",
+          "player": "Naz Reid",
+          "player_id": "1629675",
+          "team": null,
+          "home_team": "Charlotte Hornets",
+          "away_team": "New York Knicks",
+          "event_id": "922840",
+          "game_date_et": "2026-12-10",
+          "market": "player_points_assists",
+          "line": 18.5,
+          "side": "OVER",
+          "odds": 1.8333,
+          "bookmaker": "Elabet",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "C",
+            "opponent": "NYK",
+            "position_sample_games": 20,
+            "position_allowed": 15.89,
+            "league_position_average": 18.26,
+            "position_defense_delta_pct": -13.0,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "opponent": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-06"
+              },
+              "home_away": "home"
+            },
+            "recent_form": {
+              "average_l5": 20.8,
+              "delta_l5_vs_l10": -0.4,
+              "average_minutes_l10": 35.4,
+              "last_game_date": "2026-12-07"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": -1.5,
+            "baseline_l10": 21.2,
+            "adjusted_reference": 19.2,
+            "difference_vs_line": 0.7,
+            "difference_vs_line_pct": 3.8,
+            "reference_side": "Over",
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.5
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -8.0
+              }
+            ],
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-09T07:01:09.028443+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "922840|1629632|player_points|18.5|over",
+          "player": "Coby White",
+          "player_id": "1629632",
+          "team": null,
+          "home_team": "Charlotte Hornets",
+          "away_team": "New York Knicks",
+          "event_id": "922840",
+          "game_date_et": "2026-12-10",
+          "market": "player_points",
+          "line": 18.5,
+          "side": "OVER",
+          "odds": 1.8,
+          "bookmaker": "Elabet",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "G",
+            "opponent": "NYK",
+            "position_sample_games": 23,
+            "position_allowed": 15.87,
+            "league_position_average": 17.16,
+            "position_defense_delta_pct": -7.5,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "opponent": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-06"
+              },
+              "home_away": "home"
+            },
+            "recent_form": {
+              "average_l5": 25.0,
+              "delta_l5_vs_l10": 3.2,
+              "average_minutes_l10": 26.8,
+              "last_game_date": "2026-12-07"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": -1.5,
+            "baseline_l10": 21.8,
+            "adjusted_reference": 20.41,
+            "difference_vs_line": 1.91,
+            "difference_vs_line_pct": 10.3,
+            "reference_side": "Over",
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.5
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -4.9
+              }
+            ],
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-09T07:01:09.028443+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "922840|203471|player_rebounds_assists|4.5|over",
+          "player": "Dennis Schroder",
+          "player_id": "203471",
+          "team": null,
+          "home_team": "Charlotte Hornets",
+          "away_team": "New York Knicks",
+          "event_id": "922840",
+          "game_date_et": "2026-12-10",
+          "market": "player_rebounds_assists",
+          "line": 4.5,
+          "side": "OVER",
+          "odds": 2.02,
+          "bookmaker": "Elabet",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "G",
+            "opponent": "NYK",
+            "position_sample_games": 23,
+            "position_allowed": 8.94,
+            "league_position_average": 9.39,
+            "position_defense_delta_pct": -4.8,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "opponent": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-06"
+              },
+              "home_away": "home"
+            },
+            "recent_form": {
+              "average_l5": 7.0,
+              "delta_l5_vs_l10": -0.9,
+              "average_minutes_l10": 28.6,
+              "last_game_date": "2026-12-07"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": -1.5,
+            "baseline_l10": 7.9,
+            "adjusted_reference": 7.53,
+            "difference_vs_line": 3.03,
+            "difference_vs_line_pct": 67.4,
+            "reference_side": "Over",
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.5
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -3.2
+              }
+            ],
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-09T07:01:09.028443+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "922840|1628960|player_points_rebounds|13.5|over",
+          "player": "Grayson Allen",
+          "player_id": "1628960",
+          "team": null,
+          "home_team": "Charlotte Hornets",
+          "away_team": "New York Knicks",
+          "event_id": "922840",
+          "game_date_et": "2026-12-10",
+          "market": "player_points_rebounds",
+          "line": 13.5,
+          "side": "OVER",
+          "odds": 1.7692,
+          "bookmaker": "Elabet",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "G",
+            "opponent": "NYK",
+            "position_sample_games": 23,
+            "position_allowed": 20.24,
+            "league_position_average": 21.75,
+            "position_defense_delta_pct": -7.0,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-07"
+              },
+              "opponent": {
+                "rest_days": 3,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-06"
+              },
+              "home_away": "home"
+            },
+            "recent_form": {
+              "average_l5": 16.8,
+              "delta_l5_vs_l10": -0.3,
+              "average_minutes_l10": 27.5,
+              "last_game_date": "2026-12-07"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": -1.5,
+            "baseline_l10": 17.1,
+            "adjusted_reference": 16.06,
+            "difference_vs_line": 2.56,
+            "difference_vs_line_pct": 19.0,
+            "reference_side": "Over",
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -1.5
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -4.6
+              }
+            ],
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-09T07:01:09.028443+00:00",
+          "result": "PENDING",
+          "actual": null
+        }
+      ]
     }
   }
 }
