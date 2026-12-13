@@ -33501,7 +33501,7 @@
       ]
     },
     "2026-12-14": {
-      "captured_at": "2026-12-13T08:01:07.348542+00:00",
+      "captured_at": "2026-12-13T09:01:09.101204+00:00",
       "picks": [
         {
           "pick_id": "931712|203897|player_rebounds|2.5|over",
@@ -33688,7 +33688,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -33780,7 +33780,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -33969,7 +33969,196 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "931712|203897|player_rebounds_assists|4.5|over",
+          "player": "Zach LaVine",
+          "player_id": "203897",
+          "team": null,
+          "home_team": "Sacramento Kings",
+          "away_team": "New Orleans Pelicans",
+          "event_id": "931712",
+          "game_date_et": "2026-12-13",
+          "market": "player_rebounds_assists",
+          "line": 4.5,
+          "side": "OVER",
+          "odds": 1.9009,
+          "bookmaker": "DraftKings",
+          "l10_hits": 9,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "G",
+            "opponent": "NOP",
+            "position_sample_games": 25,
+            "position_allowed": 9.11,
+            "league_position_average": 9.37,
+            "position_defense_delta_pct": -2.8,
+            "likely_defenders": [
+              {
+                "player_id": "201599",
+                "player": "DeAndre Jordan",
+                "position": "C",
+                "matchup_games": null,
+                "matchup_minutes": 0.7,
+                "defender_recent_games_l10": 6,
+                "defender_average_minutes_l10": 16.2,
+                "current_team_verified": true,
+                "matchup_points": null,
+                "matchup_points_per_game": null,
+                "matchup_assists_per_game": null,
+                "matchup_turnovers_per_game": null,
+                "matchup_blocks_per_game": null,
+                "matchup_threes_per_game": null,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-30",
+                "basis": "historical positional matchup usage",
+                "players_guarded": 3
+              }
+            ],
+            "direct_matchup": {
+              "player_id": "1630529",
+              "player": "Herbert Jones",
+              "position": "F",
+              "matchup_games": 1,
+              "matchup_minutes": 5.9,
+              "defender_recent_games_l10": 10,
+              "defender_average_minutes_l10": 27.2,
+              "current_team_verified": true,
+              "matchup_points": 5.0,
+              "matchup_points_per_game": 5.0,
+              "matchup_assists_per_game": 1.0,
+              "matchup_turnovers_per_game": 0.0,
+              "matchup_blocks_per_game": 0.0,
+              "matchup_threes_per_game": 1.0,
+              "matchup_fg_pct": 33.3,
+              "last_game_date": "2026-10-29",
+              "basis": "direct historical matchup"
+            },
+            "direct_matchups": [
+              {
+                "player_id": "1630529",
+                "player": "Herbert Jones",
+                "position": "F",
+                "matchup_games": 1,
+                "matchup_minutes": 5.9,
+                "defender_recent_games_l10": 10,
+                "defender_average_minutes_l10": 27.2,
+                "current_team_verified": true,
+                "matchup_points": 5.0,
+                "matchup_points_per_game": 5.0,
+                "matchup_assists_per_game": 1.0,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 1.0,
+                "matchup_fg_pct": 33.3,
+                "last_game_date": "2026-10-29",
+                "basis": "direct historical matchup"
+              },
+              {
+                "player_id": "1631121",
+                "player": "Bryce McGowens",
+                "position": "G",
+                "matchup_games": 1,
+                "matchup_minutes": 1.7,
+                "defender_recent_games_l10": 10,
+                "defender_average_minutes_l10": 16.2,
+                "current_team_verified": true,
+                "matchup_points": 0.0,
+                "matchup_points_per_game": 0.0,
+                "matchup_assists_per_game": 0.0,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 0.0,
+                "matchup_fg_pct": 0,
+                "last_game_date": "2026-10-29",
+                "basis": "direct historical matchup"
+              },
+              {
+                "player_id": "1631097",
+                "player": "Bennedict Mathurin",
+                "position": "G",
+                "matchup_games": 1,
+                "matchup_minutes": 1.5,
+                "defender_recent_games_l10": 10,
+                "defender_average_minutes_l10": 13.6,
+                "current_team_verified": true,
+                "matchup_points": 0.0,
+                "matchup_points_per_game": 0.0,
+                "matchup_assists_per_game": 0.0,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 0.0,
+                "matchup_fg_pct": 0,
+                "last_game_date": "2026-10-29",
+                "basis": "direct historical matchup"
+              }
+            ],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 19,
+                "back_to_back": false,
+                "games_last_7_days": 0,
+                "last_game_date": "2026-11-23"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-12-10"
+              },
+              "opponent": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-12-10"
+              },
+              "home_away": "home"
+            },
+            "recent_form": {
+              "average_l5": 7.6,
+              "delta_l5_vs_l10": 1.0,
+              "average_minutes_l10": 32.3,
+              "last_game_date": "2026-11-23"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": 0.7,
+            "baseline_l10": 6.6,
+            "adjusted_reference": 6.52,
+            "difference_vs_line": 2.02,
+            "difference_vs_line_pct": 44.8,
+            "reference_side": "Over",
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": 0.7
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -1.9
+              }
+            ],
+            "confidence": "historical_direct_plus_candidates",
+            "note": "Bezpośrednia historia krycia oraz kandydaci z matchupów obecnych teammate'ów na podobnej roli; kandydaci nie są potwierdzonym przydziałem na kolejny mecz.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -34137,7 +34326,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -34305,7 +34494,175 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "923541|1628436|player_points_rebounds_assists|16.5|under",
+          "player": "Luke Kornet",
+          "player_id": "1628436",
+          "team": null,
+          "home_team": "San Antonio Spurs",
+          "away_team": "Los Angeles Clippers",
+          "event_id": "923541",
+          "game_date_et": "2026-12-13",
+          "market": "player_points_rebounds_assists",
+          "line": 16.5,
+          "side": "UNDER",
+          "odds": 1.9091,
+          "bookmaker": "theScore Bet",
+          "l10_hits": 9,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "C",
+            "opponent": "LAC",
+            "position_sample_games": 19,
+            "position_allowed": 31.41,
+            "league_position_average": 29.01,
+            "position_defense_delta_pct": 8.2,
+            "likely_defenders": [],
+            "direct_matchup": {
+              "player_id": "1642949",
+              "player": "Yanic Konan Niederhäuser",
+              "position": "C",
+              "matchup_games": 1,
+              "matchup_minutes": 1.9,
+              "defender_recent_games_l10": 5,
+              "defender_average_minutes_l10": 12.6,
+              "current_team_verified": true,
+              "matchup_points": 0.0,
+              "matchup_points_per_game": 0.0,
+              "matchup_assists_per_game": 0.0,
+              "matchup_turnovers_per_game": 0.0,
+              "matchup_blocks_per_game": 0.0,
+              "matchup_threes_per_game": 0.0,
+              "matchup_fg_pct": null,
+              "last_game_date": "2026-11-19",
+              "basis": "direct historical matchup"
+            },
+            "direct_matchups": [
+              {
+                "player_id": "1642949",
+                "player": "Yanic Konan Niederhäuser",
+                "position": "C",
+                "matchup_games": 1,
+                "matchup_minutes": 1.9,
+                "defender_recent_games_l10": 5,
+                "defender_average_minutes_l10": 12.6,
+                "current_team_verified": true,
+                "matchup_points": 0.0,
+                "matchup_points_per_game": 0.0,
+                "matchup_assists_per_game": 0.0,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 0.0,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-19",
+                "basis": "direct historical matchup"
+              },
+              {
+                "player_id": "201572",
+                "player": "Brook Lopez",
+                "position": "C",
+                "matchup_games": 1,
+                "matchup_minutes": 1.4,
+                "defender_recent_games_l10": 10,
+                "defender_average_minutes_l10": 24.0,
+                "current_team_verified": true,
+                "matchup_points": 2.0,
+                "matchup_points_per_game": 2.0,
+                "matchup_assists_per_game": 2.0,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 0.0,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-19",
+                "basis": "direct historical matchup"
+              },
+              {
+                "player_id": "1629060",
+                "player": "Rui Hachimura",
+                "position": "F",
+                "matchup_games": 1,
+                "matchup_minutes": 0.5,
+                "defender_recent_games_l10": 10,
+                "defender_average_minutes_l10": 31.1,
+                "current_team_verified": true,
+                "matchup_points": 0.0,
+                "matchup_points_per_game": 0.0,
+                "matchup_assists_per_game": 0.0,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 0.0,
+                "matchup_fg_pct": null,
+                "last_game_date": "2026-11-19",
+                "basis": "direct historical matchup"
+              }
+            ],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 8,
+                "back_to_back": false,
+                "games_last_7_days": 0,
+                "last_game_date": "2026-12-04"
+              },
+              "team": {
+                "rest_days": 4,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-08"
+              },
+              "opponent": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-12-10"
+              },
+              "home_away": "home"
+            },
+            "recent_form": {
+              "average_l5": 6.8,
+              "delta_l5_vs_l10": -2.4,
+              "average_minutes_l10": 15.3,
+              "last_game_date": "2026-12-04"
+            },
+            "venue_split": {
+              "target_venue": "home",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": 0.6,
+            "baseline_l10": 9.2,
+            "adjusted_reference": 9.72,
+            "difference_vs_line": -6.78,
+            "difference_vs_line_pct": -41.1,
+            "reference_side": "Under",
+            "selected_side": "Under",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": 0.6
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": 5.0
+              }
+            ],
+            "confidence": "historical_direct",
+            "note": "Bezpośredni historyczny matchup z danych NBA Stats; nie jest gwarancją przypisania w nadchodzącym meczu.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -34473,7 +34830,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -34641,7 +34998,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -34809,7 +35166,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -34901,7 +35258,175 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "923541|1629060|player_points|13.5|over",
+          "player": "Rui Hachimura",
+          "player_id": "1629060",
+          "team": null,
+          "home_team": "San Antonio Spurs",
+          "away_team": "Los Angeles Clippers",
+          "event_id": "923541",
+          "game_date_et": "2026-12-13",
+          "market": "player_points",
+          "line": 13.5,
+          "side": "OVER",
+          "odds": 1.8696,
+          "bookmaker": "Elabet",
+          "l10_hits": 9,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "F",
+            "opponent": "SAS",
+            "position_sample_games": 25,
+            "position_allowed": 15.44,
+            "league_position_average": 16.75,
+            "position_defense_delta_pct": -7.9,
+            "likely_defenders": [],
+            "direct_matchup": {
+              "player_id": "1630170",
+              "player": "Devin Vassell",
+              "position": "G",
+              "matchup_games": 1,
+              "matchup_minutes": 2.9,
+              "defender_recent_games_l10": 10,
+              "defender_average_minutes_l10": 32.3,
+              "current_team_verified": true,
+              "matchup_points": 5.0,
+              "matchup_points_per_game": 5.0,
+              "matchup_assists_per_game": 1.0,
+              "matchup_turnovers_per_game": 0.0,
+              "matchup_blocks_per_game": 0.0,
+              "matchup_threes_per_game": 1.0,
+              "matchup_fg_pct": 100.0,
+              "last_game_date": "2026-11-19",
+              "basis": "direct historical matchup"
+            },
+            "direct_matchups": [
+              {
+                "player_id": "1630170",
+                "player": "Devin Vassell",
+                "position": "G",
+                "matchup_games": 1,
+                "matchup_minutes": 2.9,
+                "defender_recent_games_l10": 10,
+                "defender_average_minutes_l10": 32.3,
+                "current_team_verified": true,
+                "matchup_points": 5.0,
+                "matchup_points_per_game": 5.0,
+                "matchup_assists_per_game": 1.0,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 1.0,
+                "matchup_fg_pct": 100.0,
+                "last_game_date": "2026-11-19",
+                "basis": "direct historical matchup"
+              },
+              {
+                "player_id": "1629640",
+                "player": "Keldon Johnson",
+                "position": "F",
+                "matchup_games": 1,
+                "matchup_minutes": 2.8,
+                "defender_recent_games_l10": 10,
+                "defender_average_minutes_l10": 22.5,
+                "current_team_verified": true,
+                "matchup_points": 2.0,
+                "matchup_points_per_game": 2.0,
+                "matchup_assists_per_game": 0.0,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 0.0,
+                "matchup_fg_pct": 50.0,
+                "last_game_date": "2026-11-19",
+                "basis": "direct historical matchup"
+              },
+              {
+                "player_id": "1642264",
+                "player": "Stephon Castle",
+                "position": "G",
+                "matchup_games": 1,
+                "matchup_minutes": 1.9,
+                "defender_recent_games_l10": 10,
+                "defender_average_minutes_l10": 33.3,
+                "current_team_verified": true,
+                "matchup_points": 2.0,
+                "matchup_points_per_game": 2.0,
+                "matchup_assists_per_game": 0.0,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 0.0,
+                "matchup_fg_pct": 100.0,
+                "last_game_date": "2026-11-19",
+                "basis": "direct historical matchup"
+              }
+            ],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-12-10"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-12-10"
+              },
+              "opponent": {
+                "rest_days": 4,
+                "back_to_back": false,
+                "games_last_7_days": 1,
+                "last_game_date": "2026-12-08"
+              },
+              "home_away": "away"
+            },
+            "recent_form": {
+              "average_l5": 14.6,
+              "delta_l5_vs_l10": -1.6,
+              "average_minutes_l10": 31.1,
+              "last_game_date": "2026-12-10"
+            },
+            "venue_split": {
+              "target_venue": "away",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": 0.6,
+            "baseline_l10": 16.2,
+            "adjusted_reference": 15.43,
+            "difference_vs_line": 1.93,
+            "difference_vs_line_pct": 14.3,
+            "reference_side": "Over",
+            "selected_side": "Over",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": 0.6
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": -5.3
+              }
+            ],
+            "confidence": "historical_direct",
+            "note": "Bezpośredni historyczny matchup z danych NBA Stats; nie jest gwarancją przypisania w nadchodzącym meczu.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -35090,175 +35615,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "923541|1628436|player_points_rebounds_assists|16.5|under",
-          "player": "Luke Kornet",
-          "player_id": "1628436",
-          "team": null,
-          "home_team": "San Antonio Spurs",
-          "away_team": "Los Angeles Clippers",
-          "event_id": "923541",
-          "game_date_et": "2026-12-13",
-          "market": "player_points_rebounds_assists",
-          "line": 16.5,
-          "side": "UNDER",
-          "odds": 1.9434,
-          "bookmaker": "FanDuel",
-          "l10_hits": 9,
-          "l10_sample": 10,
-          "player_matchup": {
-            "available": true,
-            "position": "C",
-            "opponent": "LAC",
-            "position_sample_games": 19,
-            "position_allowed": 31.41,
-            "league_position_average": 29.01,
-            "position_defense_delta_pct": 8.2,
-            "likely_defenders": [],
-            "direct_matchup": {
-              "player_id": "1642949",
-              "player": "Yanic Konan Niederhäuser",
-              "position": "C",
-              "matchup_games": 1,
-              "matchup_minutes": 1.9,
-              "defender_recent_games_l10": 5,
-              "defender_average_minutes_l10": 12.6,
-              "current_team_verified": true,
-              "matchup_points": 0.0,
-              "matchup_points_per_game": 0.0,
-              "matchup_assists_per_game": 0.0,
-              "matchup_turnovers_per_game": 0.0,
-              "matchup_blocks_per_game": 0.0,
-              "matchup_threes_per_game": 0.0,
-              "matchup_fg_pct": null,
-              "last_game_date": "2026-11-19",
-              "basis": "direct historical matchup"
-            },
-            "direct_matchups": [
-              {
-                "player_id": "1642949",
-                "player": "Yanic Konan Niederhäuser",
-                "position": "C",
-                "matchup_games": 1,
-                "matchup_minutes": 1.9,
-                "defender_recent_games_l10": 5,
-                "defender_average_minutes_l10": 12.6,
-                "current_team_verified": true,
-                "matchup_points": 0.0,
-                "matchup_points_per_game": 0.0,
-                "matchup_assists_per_game": 0.0,
-                "matchup_turnovers_per_game": 0.0,
-                "matchup_blocks_per_game": 0.0,
-                "matchup_threes_per_game": 0.0,
-                "matchup_fg_pct": null,
-                "last_game_date": "2026-11-19",
-                "basis": "direct historical matchup"
-              },
-              {
-                "player_id": "201572",
-                "player": "Brook Lopez",
-                "position": "C",
-                "matchup_games": 1,
-                "matchup_minutes": 1.4,
-                "defender_recent_games_l10": 10,
-                "defender_average_minutes_l10": 24.0,
-                "current_team_verified": true,
-                "matchup_points": 2.0,
-                "matchup_points_per_game": 2.0,
-                "matchup_assists_per_game": 2.0,
-                "matchup_turnovers_per_game": 0.0,
-                "matchup_blocks_per_game": 0.0,
-                "matchup_threes_per_game": 0.0,
-                "matchup_fg_pct": null,
-                "last_game_date": "2026-11-19",
-                "basis": "direct historical matchup"
-              },
-              {
-                "player_id": "1629060",
-                "player": "Rui Hachimura",
-                "position": "F",
-                "matchup_games": 1,
-                "matchup_minutes": 0.5,
-                "defender_recent_games_l10": 10,
-                "defender_average_minutes_l10": 31.1,
-                "current_team_verified": true,
-                "matchup_points": 0.0,
-                "matchup_points_per_game": 0.0,
-                "matchup_assists_per_game": 0.0,
-                "matchup_turnovers_per_game": 0.0,
-                "matchup_blocks_per_game": 0.0,
-                "matchup_threes_per_game": 0.0,
-                "matchup_fg_pct": null,
-                "last_game_date": "2026-11-19",
-                "basis": "direct historical matchup"
-              }
-            ],
-            "injury_adjustment": null,
-            "team_injuries": [],
-            "version": 2,
-            "schedule_context": {
-              "player": {
-                "rest_days": 8,
-                "back_to_back": false,
-                "games_last_7_days": 0,
-                "last_game_date": "2026-12-04"
-              },
-              "team": {
-                "rest_days": 4,
-                "back_to_back": false,
-                "games_last_7_days": 1,
-                "last_game_date": "2026-12-08"
-              },
-              "opponent": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-12-10"
-              },
-              "home_away": "home"
-            },
-            "recent_form": {
-              "average_l5": 6.8,
-              "delta_l5_vs_l10": -2.4,
-              "average_minutes_l10": 15.3,
-              "last_game_date": "2026-12-04"
-            },
-            "venue_split": {
-              "target_venue": "home",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "pace_adjustment_pct": 0.6,
-            "baseline_l10": 9.2,
-            "adjusted_reference": 9.72,
-            "difference_vs_line": -6.78,
-            "difference_vs_line_pct": -41.1,
-            "reference_side": "Under",
-            "selected_side": "Under",
-            "side_alignment": "supports",
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": 0.6
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": 5.0
-              }
-            ],
-            "confidence": "historical_direct",
-            "note": "Bezpośredni historyczny matchup z danych NBA Stats; nie jest gwarancją przypisania w nadchodzącym meczu.",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -35426,7 +35783,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -35594,456 +35951,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "923541|1629060|player_points|12.5|over",
-          "player": "Rui Hachimura",
-          "player_id": "1629060",
-          "team": null,
-          "home_team": "San Antonio Spurs",
-          "away_team": "Los Angeles Clippers",
-          "event_id": "923541",
-          "game_date_et": "2026-12-13",
-          "market": "player_points",
-          "line": 12.5,
-          "side": "OVER",
-          "odds": 1.9524,
-          "bookmaker": "Fanatics",
-          "l10_hits": 9,
-          "l10_sample": 10,
-          "player_matchup": {
-            "available": true,
-            "position": "F",
-            "opponent": "SAS",
-            "position_sample_games": 25,
-            "position_allowed": 15.44,
-            "league_position_average": 16.75,
-            "position_defense_delta_pct": -7.9,
-            "likely_defenders": [],
-            "direct_matchup": {
-              "player_id": "1630170",
-              "player": "Devin Vassell",
-              "position": "G",
-              "matchup_games": 1,
-              "matchup_minutes": 2.9,
-              "defender_recent_games_l10": 10,
-              "defender_average_minutes_l10": 32.3,
-              "current_team_verified": true,
-              "matchup_points": 5.0,
-              "matchup_points_per_game": 5.0,
-              "matchup_assists_per_game": 1.0,
-              "matchup_turnovers_per_game": 0.0,
-              "matchup_blocks_per_game": 0.0,
-              "matchup_threes_per_game": 1.0,
-              "matchup_fg_pct": 100.0,
-              "last_game_date": "2026-11-19",
-              "basis": "direct historical matchup"
-            },
-            "direct_matchups": [
-              {
-                "player_id": "1630170",
-                "player": "Devin Vassell",
-                "position": "G",
-                "matchup_games": 1,
-                "matchup_minutes": 2.9,
-                "defender_recent_games_l10": 10,
-                "defender_average_minutes_l10": 32.3,
-                "current_team_verified": true,
-                "matchup_points": 5.0,
-                "matchup_points_per_game": 5.0,
-                "matchup_assists_per_game": 1.0,
-                "matchup_turnovers_per_game": 0.0,
-                "matchup_blocks_per_game": 0.0,
-                "matchup_threes_per_game": 1.0,
-                "matchup_fg_pct": 100.0,
-                "last_game_date": "2026-11-19",
-                "basis": "direct historical matchup"
-              },
-              {
-                "player_id": "1629640",
-                "player": "Keldon Johnson",
-                "position": "F",
-                "matchup_games": 1,
-                "matchup_minutes": 2.8,
-                "defender_recent_games_l10": 10,
-                "defender_average_minutes_l10": 22.5,
-                "current_team_verified": true,
-                "matchup_points": 2.0,
-                "matchup_points_per_game": 2.0,
-                "matchup_assists_per_game": 0.0,
-                "matchup_turnovers_per_game": 0.0,
-                "matchup_blocks_per_game": 0.0,
-                "matchup_threes_per_game": 0.0,
-                "matchup_fg_pct": 50.0,
-                "last_game_date": "2026-11-19",
-                "basis": "direct historical matchup"
-              },
-              {
-                "player_id": "1642264",
-                "player": "Stephon Castle",
-                "position": "G",
-                "matchup_games": 1,
-                "matchup_minutes": 1.9,
-                "defender_recent_games_l10": 10,
-                "defender_average_minutes_l10": 33.3,
-                "current_team_verified": true,
-                "matchup_points": 2.0,
-                "matchup_points_per_game": 2.0,
-                "matchup_assists_per_game": 0.0,
-                "matchup_turnovers_per_game": 0.0,
-                "matchup_blocks_per_game": 0.0,
-                "matchup_threes_per_game": 0.0,
-                "matchup_fg_pct": 100.0,
-                "last_game_date": "2026-11-19",
-                "basis": "direct historical matchup"
-              }
-            ],
-            "injury_adjustment": null,
-            "team_injuries": [],
-            "version": 2,
-            "schedule_context": {
-              "player": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-12-10"
-              },
-              "team": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-12-10"
-              },
-              "opponent": {
-                "rest_days": 4,
-                "back_to_back": false,
-                "games_last_7_days": 1,
-                "last_game_date": "2026-12-08"
-              },
-              "home_away": "away"
-            },
-            "recent_form": {
-              "average_l5": 14.6,
-              "delta_l5_vs_l10": -1.6,
-              "average_minutes_l10": 31.1,
-              "last_game_date": "2026-12-10"
-            },
-            "venue_split": {
-              "target_venue": "away",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "pace_adjustment_pct": 0.6,
-            "baseline_l10": 16.2,
-            "adjusted_reference": 15.43,
-            "difference_vs_line": 2.93,
-            "difference_vs_line_pct": 23.4,
-            "reference_side": "Over",
-            "selected_side": "Over",
-            "side_alignment": "supports",
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": 0.6
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": -5.3
-              }
-            ],
-            "confidence": "historical_direct",
-            "note": "Bezpośredni historyczny matchup z danych NBA Stats; nie jest gwarancją przypisania w nadchodzącym meczu.",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "931712|203897|player_rebounds_assists|4.5|over",
-          "player": "Zach LaVine",
-          "player_id": "203897",
-          "team": null,
-          "home_team": "Sacramento Kings",
-          "away_team": "New Orleans Pelicans",
-          "event_id": "931712",
-          "game_date_et": "2026-12-13",
-          "market": "player_rebounds_assists",
-          "line": 4.5,
-          "side": "OVER",
-          "odds": 1.8333,
-          "bookmaker": "Hard Rock Bet",
-          "l10_hits": 9,
-          "l10_sample": 10,
-          "player_matchup": {
-            "available": true,
-            "position": "G",
-            "opponent": "NOP",
-            "position_sample_games": 25,
-            "position_allowed": 9.11,
-            "league_position_average": 9.37,
-            "position_defense_delta_pct": -2.8,
-            "likely_defenders": [
-              {
-                "player_id": "201599",
-                "player": "DeAndre Jordan",
-                "position": "C",
-                "matchup_games": null,
-                "matchup_minutes": 0.7,
-                "defender_recent_games_l10": 6,
-                "defender_average_minutes_l10": 16.2,
-                "current_team_verified": true,
-                "matchup_points": null,
-                "matchup_points_per_game": null,
-                "matchup_assists_per_game": null,
-                "matchup_turnovers_per_game": null,
-                "matchup_blocks_per_game": null,
-                "matchup_threes_per_game": null,
-                "matchup_fg_pct": null,
-                "last_game_date": "2026-11-30",
-                "basis": "historical positional matchup usage",
-                "players_guarded": 3
-              }
-            ],
-            "direct_matchup": {
-              "player_id": "1630529",
-              "player": "Herbert Jones",
-              "position": "F",
-              "matchup_games": 1,
-              "matchup_minutes": 5.9,
-              "defender_recent_games_l10": 10,
-              "defender_average_minutes_l10": 27.2,
-              "current_team_verified": true,
-              "matchup_points": 5.0,
-              "matchup_points_per_game": 5.0,
-              "matchup_assists_per_game": 1.0,
-              "matchup_turnovers_per_game": 0.0,
-              "matchup_blocks_per_game": 0.0,
-              "matchup_threes_per_game": 1.0,
-              "matchup_fg_pct": 33.3,
-              "last_game_date": "2026-10-29",
-              "basis": "direct historical matchup"
-            },
-            "direct_matchups": [
-              {
-                "player_id": "1630529",
-                "player": "Herbert Jones",
-                "position": "F",
-                "matchup_games": 1,
-                "matchup_minutes": 5.9,
-                "defender_recent_games_l10": 10,
-                "defender_average_minutes_l10": 27.2,
-                "current_team_verified": true,
-                "matchup_points": 5.0,
-                "matchup_points_per_game": 5.0,
-                "matchup_assists_per_game": 1.0,
-                "matchup_turnovers_per_game": 0.0,
-                "matchup_blocks_per_game": 0.0,
-                "matchup_threes_per_game": 1.0,
-                "matchup_fg_pct": 33.3,
-                "last_game_date": "2026-10-29",
-                "basis": "direct historical matchup"
-              },
-              {
-                "player_id": "1631121",
-                "player": "Bryce McGowens",
-                "position": "G",
-                "matchup_games": 1,
-                "matchup_minutes": 1.7,
-                "defender_recent_games_l10": 10,
-                "defender_average_minutes_l10": 16.2,
-                "current_team_verified": true,
-                "matchup_points": 0.0,
-                "matchup_points_per_game": 0.0,
-                "matchup_assists_per_game": 0.0,
-                "matchup_turnovers_per_game": 0.0,
-                "matchup_blocks_per_game": 0.0,
-                "matchup_threes_per_game": 0.0,
-                "matchup_fg_pct": 0,
-                "last_game_date": "2026-10-29",
-                "basis": "direct historical matchup"
-              },
-              {
-                "player_id": "1631097",
-                "player": "Bennedict Mathurin",
-                "position": "G",
-                "matchup_games": 1,
-                "matchup_minutes": 1.5,
-                "defender_recent_games_l10": 10,
-                "defender_average_minutes_l10": 13.6,
-                "current_team_verified": true,
-                "matchup_points": 0.0,
-                "matchup_points_per_game": 0.0,
-                "matchup_assists_per_game": 0.0,
-                "matchup_turnovers_per_game": 0.0,
-                "matchup_blocks_per_game": 0.0,
-                "matchup_threes_per_game": 0.0,
-                "matchup_fg_pct": 0,
-                "last_game_date": "2026-10-29",
-                "basis": "direct historical matchup"
-              }
-            ],
-            "injury_adjustment": null,
-            "team_injuries": [],
-            "version": 2,
-            "schedule_context": {
-              "player": {
-                "rest_days": 19,
-                "back_to_back": false,
-                "games_last_7_days": 0,
-                "last_game_date": "2026-11-23"
-              },
-              "team": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-12-10"
-              },
-              "opponent": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-12-10"
-              },
-              "home_away": "home"
-            },
-            "recent_form": {
-              "average_l5": 7.6,
-              "delta_l5_vs_l10": 1.0,
-              "average_minutes_l10": 32.3,
-              "last_game_date": "2026-11-23"
-            },
-            "venue_split": {
-              "target_venue": "home",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "pace_adjustment_pct": 0.7,
-            "baseline_l10": 6.6,
-            "adjusted_reference": 6.52,
-            "difference_vs_line": 2.02,
-            "difference_vs_line_pct": 44.8,
-            "reference_side": "Over",
-            "selected_side": "Over",
-            "side_alignment": "supports",
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": 0.7
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": -1.9
-              }
-            ],
-            "confidence": "historical_direct_plus_candidates",
-            "note": "Bezpośrednia historia krycia oraz kandydaci z matchupów obecnych teammate'ów na podobnej roli; kandydaci nie są potwierdzonym przydziałem na kolejny mecz.",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
-          "result": "PENDING",
-          "actual": null
-        },
-        {
-          "pick_id": "923389|1641824|player_rebounds_assists|5.5|over",
-          "player": "Matas Buzelis",
-          "player_id": "1641824",
-          "team": null,
-          "home_team": "Chicago Bulls",
-          "away_team": "Houston Rockets",
-          "event_id": "923389",
-          "game_date_et": "2026-12-13",
-          "market": "player_rebounds_assists",
-          "line": 5.5,
-          "side": "OVER",
-          "odds": 1.7143,
-          "bookmaker": "Elabet",
-          "l10_hits": 9,
-          "l10_sample": 10,
-          "player_matchup": {
-            "available": true,
-            "position": "F",
-            "opponent": "HOU",
-            "position_sample_games": 24,
-            "position_allowed": 10.2,
-            "league_position_average": 10.57,
-            "position_defense_delta_pct": -3.5,
-            "likely_defenders": [],
-            "direct_matchup": null,
-            "direct_matchups": [],
-            "injury_adjustment": null,
-            "team_injuries": [],
-            "version": 2,
-            "schedule_context": {
-              "player": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-12-10"
-              },
-              "team": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-12-10"
-              },
-              "opponent": {
-                "rest_days": 2,
-                "back_to_back": false,
-                "games_last_7_days": 2,
-                "last_game_date": "2026-12-10"
-              },
-              "home_away": "home"
-            },
-            "recent_form": {
-              "average_l5": 7.2,
-              "delta_l5_vs_l10": 0.2,
-              "average_minutes_l10": 29.8,
-              "last_game_date": "2026-12-10"
-            },
-            "venue_split": {
-              "target_venue": "home",
-              "home_average": null,
-              "home_games": 0,
-              "away_average": null,
-              "away_games": 0,
-              "target_venue_average": null
-            },
-            "pace_adjustment_pct": -0.4,
-            "baseline_l10": 7.0,
-            "adjusted_reference": 6.81,
-            "difference_vs_line": 1.31,
-            "difference_vs_line_pct": 23.8,
-            "reference_side": "Over",
-            "selected_side": "Over",
-            "side_alignment": "supports",
-            "reference_factors": [
-              {
-                "type": "game_pace",
-                "applied_pct": -0.4
-              },
-              {
-                "type": "position_defense",
-                "applied_pct": -2.3
-              }
-            ],
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
-            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
-          },
-          "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -36059,7 +35967,7 @@
           "market": "player_points_assists",
           "line": 14.5,
           "side": "OVER",
-          "odds": 1.7143,
+          "odds": 1.7692,
           "bookmaker": "Elabet",
           "l10_hits": 9,
           "l10_sample": 10,
@@ -36211,7 +36119,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -36303,7 +36211,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -36395,7 +36303,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -36487,7 +36395,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -36579,7 +36487,7 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -36671,7 +36579,99 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
+          "result": "PENDING",
+          "actual": null
+        },
+        {
+          "pick_id": "923389|203935|player_points_assists|8.5|under",
+          "player": "Marcus Smart",
+          "player_id": "203935",
+          "team": null,
+          "home_team": "Chicago Bulls",
+          "away_team": "Houston Rockets",
+          "event_id": "923389",
+          "game_date_et": "2026-12-13",
+          "market": "player_points_assists",
+          "line": 8.5,
+          "side": "UNDER",
+          "odds": 1.8696,
+          "bookmaker": "Unibet",
+          "l10_hits": 8,
+          "l10_sample": 10,
+          "player_matchup": {
+            "available": true,
+            "position": "G",
+            "opponent": "CHI",
+            "position_sample_games": 23,
+            "position_allowed": 22.57,
+            "league_position_average": 21.93,
+            "position_defense_delta_pct": 2.9,
+            "likely_defenders": [],
+            "direct_matchup": null,
+            "direct_matchups": [],
+            "injury_adjustment": null,
+            "team_injuries": [],
+            "version": 2,
+            "schedule_context": {
+              "player": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-12-10"
+              },
+              "team": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-12-10"
+              },
+              "opponent": {
+                "rest_days": 2,
+                "back_to_back": false,
+                "games_last_7_days": 2,
+                "last_game_date": "2026-12-10"
+              },
+              "home_away": "away"
+            },
+            "recent_form": {
+              "average_l5": 8.8,
+              "delta_l5_vs_l10": 1.0,
+              "average_minutes_l10": 21.9,
+              "last_game_date": "2026-12-10"
+            },
+            "venue_split": {
+              "target_venue": "away",
+              "home_average": null,
+              "home_games": 0,
+              "away_average": null,
+              "away_games": 0,
+              "target_venue_average": null
+            },
+            "pace_adjustment_pct": -0.4,
+            "baseline_l10": 7.8,
+            "adjusted_reference": 7.92,
+            "difference_vs_line": -0.58,
+            "difference_vs_line_pct": -6.8,
+            "reference_side": "Under",
+            "selected_side": "Under",
+            "side_alignment": "supports",
+            "reference_factors": [
+              {
+                "type": "game_pace",
+                "applied_pct": -0.4
+              },
+              {
+                "type": "position_defense",
+                "applied_pct": 1.9
+              }
+            ],
+            "confidence": "moderate",
+            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
+          },
+          "matchup_context_version": 2,
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
@@ -36687,7 +36687,7 @@
           "market": "player_rebounds_assists",
           "line": 9.5,
           "side": "UNDER",
-          "odds": 1.9091,
+          "odds": 1.9524,
           "bookmaker": "Elabet",
           "l10_hits": 8,
           "l10_sample": 10,
@@ -36839,37 +36839,113 @@
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         },
         {
-          "pick_id": "923389|203935|player_points_assists|8.5|under",
-          "player": "Marcus Smart",
-          "player_id": "203935",
+          "pick_id": "931712|1630180|player_rebounds_assists|6.5|over",
+          "player": "Saddiq Bey",
+          "player_id": "1630180",
           "team": null,
-          "home_team": "Chicago Bulls",
-          "away_team": "Houston Rockets",
-          "event_id": "923389",
+          "home_team": "Sacramento Kings",
+          "away_team": "New Orleans Pelicans",
+          "event_id": "931712",
           "game_date_et": "2026-12-13",
-          "market": "player_points_assists",
-          "line": 8.5,
-          "side": "UNDER",
-          "odds": 1.8696,
-          "bookmaker": "Unibet",
+          "market": "player_rebounds_assists",
+          "line": 6.5,
+          "side": "OVER",
+          "odds": 1.9524,
+          "bookmaker": "Elabet",
           "l10_hits": 8,
           "l10_sample": 10,
           "player_matchup": {
             "available": true,
-            "position": "G",
-            "opponent": "CHI",
+            "position": "F",
+            "opponent": "SAC",
             "position_sample_games": 23,
-            "position_allowed": 22.57,
-            "league_position_average": 21.93,
-            "position_defense_delta_pct": 2.9,
+            "position_allowed": 9.99,
+            "league_position_average": 10.57,
+            "position_defense_delta_pct": -5.5,
             "likely_defenders": [],
-            "direct_matchup": null,
-            "direct_matchups": [],
+            "direct_matchup": {
+              "player_id": "1629631",
+              "player": "De'Andre Hunter",
+              "position": "F",
+              "matchup_games": 2,
+              "matchup_minutes": 5.1,
+              "defender_recent_games_l10": 10,
+              "defender_average_minutes_l10": 36.5,
+              "current_team_verified": true,
+              "matchup_points": 5.0,
+              "matchup_points_per_game": 2.5,
+              "matchup_assists_per_game": 0.0,
+              "matchup_turnovers_per_game": 0.5,
+              "matchup_blocks_per_game": 0.0,
+              "matchup_threes_per_game": 0.5,
+              "matchup_fg_pct": 50.0,
+              "last_game_date": "2026-11-30",
+              "basis": "direct historical matchup"
+            },
+            "direct_matchups": [
+              {
+                "player_id": "1629631",
+                "player": "De'Andre Hunter",
+                "position": "F",
+                "matchup_games": 2,
+                "matchup_minutes": 5.1,
+                "defender_recent_games_l10": 10,
+                "defender_average_minutes_l10": 36.5,
+                "current_team_verified": true,
+                "matchup_points": 5.0,
+                "matchup_points_per_game": 2.5,
+                "matchup_assists_per_game": 0.0,
+                "matchup_turnovers_per_game": 0.5,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 0.5,
+                "matchup_fg_pct": 50.0,
+                "last_game_date": "2026-11-30",
+                "basis": "direct historical matchup"
+              },
+              {
+                "player_id": "1631099",
+                "player": "Keegan Murray",
+                "position": "F",
+                "matchup_games": 1,
+                "matchup_minutes": 3.4,
+                "defender_recent_games_l10": 10,
+                "defender_average_minutes_l10": 34.8,
+                "current_team_verified": true,
+                "matchup_points": 0.0,
+                "matchup_points_per_game": 0.0,
+                "matchup_assists_per_game": 0.0,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.0,
+                "matchup_threes_per_game": 0.0,
+                "matchup_fg_pct": 0,
+                "last_game_date": "2026-11-30",
+                "basis": "direct historical matchup"
+              },
+              {
+                "player_id": "1643567",
+                "player": "Emanuel Sharp",
+                "position": "G",
+                "matchup_games": 2,
+                "matchup_minutes": 2.2,
+                "defender_recent_games_l10": 10,
+                "defender_average_minutes_l10": 16.7,
+                "current_team_verified": true,
+                "matchup_points": 3.0,
+                "matchup_points_per_game": 1.5,
+                "matchup_assists_per_game": 0.5,
+                "matchup_turnovers_per_game": 0.0,
+                "matchup_blocks_per_game": 0.5,
+                "matchup_threes_per_game": 0.5,
+                "matchup_fg_pct": 50.0,
+                "last_game_date": "2026-11-30",
+                "basis": "direct historical matchup"
+              }
+            ],
             "injury_adjustment": null,
             "team_injuries": [],
             "version": 2,
@@ -36895,9 +36971,9 @@
               "home_away": "away"
             },
             "recent_form": {
-              "average_l5": 8.8,
-              "delta_l5_vs_l10": 1.0,
-              "average_minutes_l10": 21.9,
+              "average_l5": 7.2,
+              "delta_l5_vs_l10": -0.9,
+              "average_minutes_l10": 32.7,
               "last_game_date": "2026-12-10"
             },
             "venue_split": {
@@ -36908,30 +36984,30 @@
               "away_games": 0,
               "target_venue_average": null
             },
-            "pace_adjustment_pct": -0.4,
-            "baseline_l10": 7.8,
-            "adjusted_reference": 7.92,
-            "difference_vs_line": -0.58,
-            "difference_vs_line_pct": -6.8,
-            "reference_side": "Under",
-            "selected_side": "Under",
+            "pace_adjustment_pct": 0.7,
+            "baseline_l10": 8.1,
+            "adjusted_reference": 7.86,
+            "difference_vs_line": 1.36,
+            "difference_vs_line_pct": 20.9,
+            "reference_side": "Over",
+            "selected_side": "Over",
             "side_alignment": "supports",
             "reference_factors": [
               {
                 "type": "game_pace",
-                "applied_pct": -0.4
+                "applied_pct": 0.7
               },
               {
                 "type": "position_defense",
-                "applied_pct": 1.9
+                "applied_pct": -3.6
               }
             ],
-            "confidence": "moderate",
-            "note": "Produkcja rywali grających na tej samej pozycji przeciwko tej drużynie; nie jest to indywidualny przydział krycia.",
+            "confidence": "historical_direct",
+            "note": "Bezpośredni historyczny matchup z danych NBA Stats; nie jest gwarancją przypisania w nadchodzącym meczu.",
             "reference_note": "Orientacyjna korekta średniej L10, nie skalibrowana prognoza prawdopodobieństwa ani rekomendacja zakładu."
           },
           "matchup_context_version": 2,
-          "captured_at": "2026-12-13T08:01:07.348542+00:00",
+          "captured_at": "2026-12-13T09:01:09.101204+00:00",
           "result": "PENDING",
           "actual": null
         }
