@@ -31,8 +31,8 @@
   };
 
   // ---------------------------------------------------------------- prices and value (rules.js)
-  const { cost } = Rules, judge = m => Rules.judge(m, D.rules), isValue = (m, plays) => !m.hold && Rules.isValue(m, D.rules, plays), units = p => Rules.stake(p.fair, p.cost, D.rules) * (p.scale ?? 1);
-  const PROP = ['pid', 'stat', 'line', 'bid', 'ask', 'model', 'fee', 'liquidity', 'token'];
+  const { cost } = Rules, judge = m => Rules.judge(m, D.rules), isValue = (m, plays) => !m.hold && m.thin == null && Rules.isValue(m, D.rules, plays), units = p => Rules.stake(p.fair, p.cost, D.rules) * (p.scale ?? 1);
+  const PROP = ['pid', 'stat', 'line', 'bid', 'ask', 'model', 'fee', 'liquidity', 'token', 'thin'];
   const propOf = row => judge({ kind: 'prop', w: D.blend.props, ...Object.fromEntries(PROP.map((k, i) => [k, row[i]])) });
   const yesOdds = m => m && m.ok && m.book !== 'no' ? 1 / cost(m.ask, m.fee) : null, noOdds = m => m && m.ok && m.book !== 'yes' ? 1 / cost(1 - m.bid, m.fee) : null;
   // how far a line is from even; a line without a price has to be clearly closer to win
@@ -129,7 +129,7 @@
     const o = side === 'yes' ? yesOdds(m) : noOdds(m); if (!m.ok || o == null || m.fair == null) return oddsTip(m, side);
     const f = v => side === 'yes' ? v : 1 - v, fair = f(m.fair), edge = fair - 1 / o, r = D.rules, pp = v => pl(Math.abs(v) * 100, 1) + ' pkt proc.';
     const why = isValue(m, plays) && m.best.side === side ? `Zapas nad ceną to ${pp(edge)}, więc to value.` : edge <= 0 ? 'Cena jest wyższa niż szansa, więc się nie opłaca.' : edge < r.min_edge ? `Zapas nad ceną to tylko ${pp(edge)}, a value zaczyna się od ${pl(r.min_edge * 100)}.`
-      : o > r.max_odds || o < r.min_odds ? `Kurs jest poza zakresem ${odds(r.min_odds)}–${odds(r.max_odds)}, w którym szukam value.` : m.kind === 'prop' && plays < r.plays ? `Szansa na grę to tylko ${pct(plays)}, więc to nie jest value.` : m.hold ? 'Value poczeka na raport NBA o kontuzjach.' : '';
+      : o > r.max_odds || o < r.min_odds ? `Kurs jest poza zakresem ${odds(r.min_odds)}–${odds(r.max_odds)}, w którym szukam value.` : m.kind === 'prop' && plays < r.plays ? `Szansa na grę to tylko ${pct(plays)}, więc to nie jest value.` : m.thin != null ? `Zapas wystarcza, ale po tej cenie da się kupić najwyżej za $${pl(m.thin, m.thin < 10 ? 2 : 0)}, więc to nie jest value.` : m.hold ? 'Value poczeka na raport NBA o kontuzjach.' : '';
     return `${m.kind === 'prop' ? (side === 'yes' ? 'Powyżej: m' : 'Poniżej: m') : 'M'}odel ${pct(f(m.model))} i rynek ${pct(f(m.mid))} dają razem ${pct(fair, 1)}. Cena z opłatą to ${cents(1 / o)}. ${why}`;
   }
 
