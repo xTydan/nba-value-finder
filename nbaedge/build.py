@@ -316,6 +316,8 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
     for g, ev, _, ps in ready:
         for p in ps:
             p["depth"] = books.get(p["token"])
+            if p["depth"] is not None and p["depth"] < market.MIN_DEPTH:
+                LOG.info("Too little on offer for a pick: %s %s %s %s at %s, $%.2f up to %.3f", p.get("player") or p["kind"], p.get("stat") or "", p["side"], p["line"], p["price"], p["depth"], market.limit_price(p))
         ps[:] = pick_rows([p for p in ps if p["depth"] is None or p["depth"] >= market.MIN_DEPTH], g, ev["url"] if ev else "")
         all_picks += ps
     market.share_out(all_picks)

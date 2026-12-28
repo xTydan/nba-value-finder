@@ -208,6 +208,7 @@ def depth(wanted: list[tuple[str, float]]) -> dict[str, float]:
             r = requests.post(f"{CLOB}/books", json=[{"token_id": t} for t in part], timeout=30, headers={"User-Agent": USER_AGENT})
             r.raise_for_status()
             for b in r.json():
+                LOG.info("BOOK limit %s bids %s asks %s", part.get(str(b.get("asset_id"))), sorted(b.get("bids") or [], key=lambda x: -float(x["price"]))[:4], sorted(b.get("asks") or [], key=lambda x: float(x["price"]))[:6])
                 limit = part.get(str(b.get("asset_id")))
                 if limit is not None:
                     levels = [(_num(x.get("price")), _num(x.get("size"))) for x in b.get("asks") or []]
