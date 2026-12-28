@@ -1,0 +1,206 @@
+"""Parsers of ESPN, the league's injury report and Polymarket, on answers shaped like the real ones."""
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from nbaedge import availability as av, espn, polymarket as pm
+from nbaedge.common import name_key, team_code
+
+NOW = datetime(2026, 12, 27, 20, 0, tzinfo=timezone.utc)
+
+
+def event(state="pre", home="WSH", away="POR", **extra):
+    kind = dict(pre=("STATUS_SCHEDULED", False), post=("STATUS_FINAL", True))
+    kind["in"] = ("STATUS_IN_PROGRESS", False)
+    name, done = kind[state]
+    return {"id": "401910187", "date": "2026-12-26T18:00Z", "season": {"year": 2027, "type": 2}, "competitions": [{
+        "date": "2026-12-26T18:00Z", "neutralSite": False, "timeValid": True, "status": {"period": 4, "type": {"name": name, "state": state, "completed": done, "shortDetail": "Final"}},
+        "competitors": [{"homeAway": "home", "score": "123", "team": {"abbreviation": home}}, {"homeAway": "away", "score": "113", "team": {"abbreviation": away}}]}], **extra}
+
+
+@pytest.mark.parametrize("text, code", [("GS", "GSW"), ("Utah Jazz", "UTA"), ("Trail Blazers", "POR"), ("LA Clippers", "LAC"), ("Los Angeles Lakers", "LAL"), ("76ers", "PHI"), ("Team LeBron", None), ("", None), (None, None)])
+def test_team_code(text, code):
+    assert team_code(text) == code
+
+
+def test_name_key_ignores_accents_suffixes_and_marks():
+    assert name_key("Nikola Jokić") == name_key("Nikola Jokic")
+    assert name_key("Derrick Jones Jr.") == "derrickjones"
+    assert name_key("Shai Gilgeous-Alexander") == "shaigilgeousalexander"
+
+
+def test_schedule_event():
+    g = espn.parse_event(event("post"))
+    assert (g["home"], g["away"], g["hs"], g["as_"], g["final"]) == ("WAS", "POR", 123, 113, True)
+    assert g["date_et"] == "2026-12-26" and g["season"] == 2027
+    before = espn.parse_event(event())
+    assert before["state"] == "pre" and before["hs"] is None and not before["final"]
+    assert espn.parse_event(event(home="STARS")) is None
+
+
+def test_box_score():
+    names = ["MIN", "PTS", "FG", "3PT", "FT", "REB", "AST", "TO", "STL", "BLK", "OREB", "DREB", "PF", "+/-"]
+    data = {"boxscore": {"players": [{"team": {"abbreviation": "POR"}, "statistics": [{"names": names, "athletes": [
+        {"athlete": {"id": "4431736", "displayName": "Toumani Camara", "position": {"abbreviation": "F"}}, "starter": True, "didNotPlay": False, "reason": "COACH'S DECISION",
+         "stats": ["35", "16", "7-17", "2-9", "0-1", "7", "2", "1", "2", "0", "1", "6", "3", "-1"]},
+        {"athlete": {"id": "4592435", "displayName": "Branden Carlson", "position": {"abbreviation": "C"}}, "starter": False, "didNotPlay": True, "reason": "COACH'S DECISION", "stats": []}]}]}]}}
+    played, bench = espn.parse_box(data, 1)
+    assert (played["min"], played["pts"], played["fg3m"], played["fga"], played["oreb"], played["dreb"], played["tov"], played["pf"]) == (35, 16, 2, 17, 1, 6, 1, 3)
+    assert played["starter"] and not played["dnp"]
+    assert bench["dnp"] and bench["min"] is None
+
+
+def test_roster_flat_and_grouped():
+    p = {"id": "3112335", "displayName": "Nikola Jokic", "position": {"abbreviation": "C"}}
+    want = [dict(pid=3112335, name="Nikola Jokic", position="C")]
+    assert espn.parse_roster({"athletes": [p]}) == want
+    assert espn.parse_roster({"athletes": [{"position": "centers", "items": [p]}]}) == want
+
+
+def injury(status="Out", note="", returns=None, date="2026-12-26T21:00Z", pid=3112335):
+    return {"injuries": [{"displayName": "Denver Nuggets", "injuries": [{
+        "status": status, "shortComment": note, "date": date, "details": {"type": "Ankle", "detail": "Sprain", "side": "Left", "returnDate": returns},
+        "athlete": {"displayName": "Nikola Jokic", "links": [{"href": f"https://www.espn.com/nba/player/_/id/{pid}/nikola-jokic"}]}}]}]}
+
+
+@pytest.mark.parametrize("status, note, returns, game, want", [
+    ("Out", "Jokic (ankle) has been ruled out for Sunday's game against the Pacers.", "2026-12-30", "2026-12-27", "Out"),
+    ("Out", "Jokic (ankle) is questionable for Sunday's game against the Pacers.", "2026-12-27", "2026-12-27", "Questionable"),   # listed out, really a game-time decision
+    ("Day-To-Day", "Jokic (ankle) is probable for Sunday's game against the Pacers.", "2026-12-27", "2026-12-27", "Probable"),
+    ("Out", "Jokic (ankle) was ruled out for Saturday's game.", "2026-12-27", "2026-12-27", "Waiting"),                           # the note is about the game before
+    ("Out", "Jokic (ankle) was ruled out for Saturday's game.", "2027-01-10", "2026-12-27", "Out"),
+    ("Out", "Jokic underwent surgery and will be re-evaluated in four weeks.", None, "2026-12-27", "Out"),
+    ("Day-To-Day", "Jokic (ankle) was limited in practice.", "2026-12-27", "2026-12-27", "Day-To-Day")])
+def test_espn_injury_is_read_for_the_right_game(status, note, returns, game, want):
+    entry = espn.parse_injuries(injury(status, note, returns))[3112335]
+    assert entry["why"] == "Left Ankle Sprain" and entry["team"] == "DEN"
+    assert av.espn_status(entry, game) == want
+
+
+REPORT = """Injury Report: 12/27/26 02:45 PM
+Page 1 of 3
+Game Date Game Time Matchup Team Player Name Current Status Reason
+12/27/2026 09:00 (ET) IND@DEN Indiana Pacers Haliburton, Tyrese Out Injury/Illness - Right Hamstring; Strain
+Injury/Illness - Left Ankle; Injury
+Siakam, Pascal Questionable
+Management
+Denver Nuggets Holmes II, DaRon Out G League - On Assignment
+Jokic, Nikola Probable Injury/Illness - Left Ankle; Sprain
+10:00 (ET) PHI@LAC Philadelphia 76ers NOT YET SUBMITTED
+LA Clippers NOT YET SUBMITTED
+"""
+
+
+def test_league_report():
+    r = av.parse_report(REPORT)
+    ind = r[("2026-12-27", "IND")]
+    assert ind["submitted"] and ind["players"]["tyresehaliburton"][0] == "Out" and ind["players"]["pascalsiakam"][0] == "Questionable"
+    den = r[("2026-12-27", "DEN")]["players"]
+    assert den["nikolajokic"][0] == "Probable" and den["daronholmes"][0] == "Out"
+    assert not r[("2026-12-27", "PHI")]["submitted"] and not r[("2026-12-27", "LAC")]["submitted"]
+
+
+def test_league_report_without_spaces():
+    r = av.parse_report("12/27/2026 09:00(ET) IND@DEN IndianaPacers Haliburton,TyreseOutInjury/Illness-RightHamstring;Strain\nDenverNuggets Jokic,NikolaProbableInjury/Illness")
+    assert r[("2026-12-27", "IND")]["players"]["tyresehaliburton"][0] == "Out"
+    assert r[("2026-12-27", "DEN")]["players"]["nikolajokic"][0] == "Probable"
+
+
+GAME = dict(date_et="2026-12-27", tip="2026-12-28T02:00:00Z")
+ROSTER = [dict(pid=1, name="Nikola Jokić", position="C"), dict(pid=2, name="DaRon Holmes II", position="F"), dict(pid=3, name="Jamal Murray", position="G")]
+
+
+def status(espn_list=None, league=None, nightly=None):
+    return av.players_status(GAME, "DEN", ROSTER, NOW, espn_list or {}, league or {}, nightly or {}, {1: 101, 2: 102, 3: 103}, "0022600450")
+
+
+def test_league_report_comes_first():
+    s = status(league=av.parse_report(REPORT))
+    assert (s[1]["status"], s[2]["status"], s[3]["status"]) == ("Probable", "Out", "None")
+    assert s[1]["p"] > 0.9 and s[2]["p"] < 0.01 and s[3]["p"] > 0.95
+
+
+def test_fresh_scratch_beats_the_report():
+    out = espn.parse_injuries(injury("Out", "ruled out for Sunday's game", "2026-12-30", "2026-12-27T19:50Z", pid=3))
+    assert status(out, av.parse_report(REPORT))[3]["status"] == "Out"
+    old = espn.parse_injuries(injury("Out", "ruled out for Friday's game", "2026-12-27", "2026-12-24T19:50Z", pid=3))
+    assert status(old, av.parse_report(REPORT))[3]["status"] == "None"             # healthy again: not in the league's report
+
+
+def test_night_report_catches_players_sent_to_the_g_league():
+    s = status(nightly={("0022600450", 102): ("Out", "G League - Two-Way")})
+    assert s[2]["status"] == "Out" and s[2]["why"].startswith("G League") and s[1]["status"] == "None"
+
+
+def test_long_absence_makes_a_return_unlikely():
+    """ESPN puts the next game as the return date when nobody knows: the games already missed say more."""
+    entry = espn.parse_injuries(injury("Out", "Jokic (ankle) was ruled out for Saturday's game.", "2026-12-27", "2026-12-26T21:00Z"))
+    p = [av.players_status(GAME, "DEN", [dict(pid=3112335, name="Nikola Jokic", position="C")], NOW, entry, {}, {}, {}, None, {3112335: k})[3112335]["p"] for k in (0, 1, 2, 5, 12, 40)]
+    assert p == sorted(p, reverse=True) and p[0] > 0.55 and 0.4 < p[1] < 0.55 and p[3] < 0.13 and p[-1] < 0.03
+
+
+def test_picks_wait_for_both_reports():
+    game = dict(date_et="2026-12-27", tip="2026-12-28T07:00:00Z", home="DEN", away="IND")
+    league = av.parse_report(REPORT)
+    assert av.line_ups_known(game, league, NOW) and not av.line_ups_known(game | dict(home="LAC", away="PHI"), league, NOW)
+    assert not av.line_ups_known(game, {}, NOW) and av.line_ups_known(game, {}, NOW + timedelta(hours=4))
+
+
+def test_chance_grows_with_status():
+    p = [av.chance(s, 3) for s in ("Out", "Doubtful", "Questionable", "Day-To-Day", "Probable", "None")]
+    assert p == sorted(p) and p[0] < 0.01 and p[-1] > 0.97
+
+
+# ---------------------------------------------------------------- Polymarket
+def market(kind, question, outcomes, line=None, bid=0.40, ask=0.42, **k):
+    import json
+    return dict({"id": "1", "question": question, "groupItemTitle": question, "sportsMarketType": kind, "line": line, "outcomes": json.dumps(outcomes), "bestBid": bid, "bestAsk": ask, "liquidityNum": 5000,
+                 "clobTokenIds": json.dumps(["111", "222"]), "closed": False, "acceptingOrders": True, "feesEnabled": True, "feeSchedule": {"exponent": 1, "rate": 0.05, "takerOnly": True}}, **k)
+
+
+def parse(*a, **k):
+    return pm.parse_market(market(*a, **k), "GSW", "DEN")
+
+
+def test_moneyline_is_turned_to_the_home_side():
+    m = parse("moneyline", "Nuggets vs. Warriors", ["Nuggets", "Warriors"], bid=0.63, ask=0.64)
+    assert m["kind"] == "ml" and m["bid"] == pytest.approx(0.36) and m["ask"] == pytest.approx(0.37) and m["tokens"] == ["222", "111"] and m["ok"]
+
+
+def test_spreads_become_one_scale_of_home_margins():
+    home = parse("spreads", "Spread: Warriors (-1.5)", ["Warriors", "Nuggets"], -1.5, 0.34, 0.36)
+    assert home["line"] == 1.5 and home["bid"] == 0.34                                    # Warriors win by 2 or more
+    away = parse("spreads", "Spread: Nuggets (-4.5)", ["Nuggets", "Warriors"], -4.5, 0.49, 0.50)
+    assert away["line"] == -4.5 and away["bid"] == pytest.approx(0.50) and away["ask"] == pytest.approx(0.51)     # "yes": Warriors lose by at most 4
+
+
+def test_totals_team_totals_and_props():
+    assert parse("totals", "Nuggets vs. Warriors: O/U 236.5", ["Over", "Under"], 236.5)["kind"] == "total"
+    t = parse("team_totals", "Warriors Team Total: O/U 117.5", ["Over", "Under"], 117.5)
+    assert (t["kind"], t["team"], t["line"]) == ("team_total", "GSW", 117.5)
+    p = parse("threes", "Jamal Murray: 3-Pointers Made O/U 2.5", ["Yes", "No"], 2.5)
+    assert (p["kind"], p["stat"], p["player"], p["line"]) == ("prop", "fg3m", "Jamal Murray", 2.5)
+    for kind in ("first_half_totals", "q1_spreads", "exact_margin"):
+        assert parse(kind, "x", ["Over", "Under"], 50.5) is None
+
+
+def test_thin_books_are_not_trusted():
+    assert not parse("points", "Nikola Jokić: Points O/U 9.5", ["Yes", "No"], 9.5, 0.05, 0.97)["ok"]
+    assert not parse("points", "Nikola Jokić: Points O/U 9.5", ["Yes", "No"], 9.5, 0.40, 0.42, liquidityNum=20)["ok"]
+    one_sided = parse("points", "Nikola Jokić: Points O/U 9.5", ["Yes", "No"], 9.5, None, 0.42)
+    assert one_sided["mid"] is None and not one_sided["ok"]
+
+
+def test_event():
+    ev = {"id": "1543104", "slug": "nba-den-gsw-2026-12-25", "title": "Nuggets vs. Warriors", "startTime": "2026-12-26T03:30:00Z", "closed": False,
+          "teams": [{"name": "Nuggets", "abbreviation": "den", "ordering": "away"}, {"name": "Warriors", "abbreviation": "gsw", "ordering": "home"}],
+          "markets": [market("moneyline", "Nuggets vs. Warriors", ["Nuggets", "Warriors"])]}
+    e = pm.parse_event(ev)
+    assert (e["home"], e["away"], e["date_et"], len(e["markets"])) == ("GSW", "DEN", "2026-12-25", 1)
+    assert pm.parse_event({**ev, "teams": []})["home"] == "GSW"                           # titles read "away vs. home"
+    assert pm.parse_event({**ev, "slug": "nba-den-gsw-2026-12-25-exact-margin"}) is None
+    assert pm.parse_event({**ev, "closed": True}) is None
+
+
+def test_fee_is_highest_in_the_middle():
+    assert pm.fee(0.5, 0.05) == pytest.approx(0.0125) and pm.fee(0.9, 0.05) == pytest.approx(0.0045)

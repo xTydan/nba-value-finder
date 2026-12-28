@@ -1,0 +1,973 @@
+{
+ "model_version": "nba-map-v1",
+ "trained_at": "2026-12-28T02:31:11Z",
+ "last_game": "2026-12-26",
+ "player_games": 282667,
+ "games": {
+  "all": {
+   "since": 2020,
+   "model": {
+    "games": 9376,
+    "accuracy": 0.6713,
+    "log_loss": 0.6033,
+    "brier": 0.2084
+   },
+   "elo": {
+    "games": 9376,
+    "accuracy": 0.6473,
+    "log_loss": 0.6298,
+    "brier": 0.2198
+   },
+   "market": {
+    "games": 9376,
+    "accuracy": 0.6756,
+    "log_loss": 0.6014,
+    "brier": 0.2075
+   },
+   "fair": {
+    "games": 9376,
+    "accuracy": 0.676,
+    "log_loss": 0.6001,
+    "brier": 0.207
+   },
+   "margin_mae": 10.6,
+   "market_margin_mae": 10.51,
+   "total_mae": 13.97
+  },
+  "recent": {
+   "since": 2025,
+   "model": {
+    "games": 3108,
+    "accuracy": 0.6869,
+    "log_loss": 0.5878,
+    "brier": 0.2021
+   },
+   "elo": {
+    "games": 3108,
+    "accuracy": 0.6628,
+    "log_loss": 0.6162,
+    "brier": 0.2137
+   },
+   "market": {
+    "games": 3108,
+    "accuracy": 0.6834,
+    "log_loss": 0.5857,
+    "brier": 0.2012
+   },
+   "fair": {
+    "games": 3108,
+    "accuracy": 0.686,
+    "log_loss": 0.5847,
+    "brier": 0.2008
+   },
+   "margin_mae": 10.89,
+   "market_margin_mae": 10.83,
+   "total_mae": 14.03
+  }
+ },
+ "first_season": 2017,
+ "possessions": 2621593,
+ "against_line": [
+  {
+   "gap": 0,
+   "games": 9243,
+   "hit": 0.5102
+  },
+  {
+   "gap": 1,
+   "games": 5806,
+   "hit": 0.5181
+  },
+  {
+   "gap": 2,
+   "games": 3023,
+   "hit": 0.5246
+  },
+  {
+   "gap": 3,
+   "games": 1420,
+   "hit": 0.5366
+  },
+  {
+   "gap": 4,
+   "games": 594,
+   "hit": 0.5421
+  }
+ ],
+ "calibration": [
+  {
+   "range": "50-60%",
+   "games": 3181,
+   "predicted": 0.5491,
+   "actual": 0.5549
+  },
+  {
+   "range": "60-70%",
+   "games": 2665,
+   "predicted": 0.6475,
+   "actual": 0.6537
+  },
+  {
+   "range": "70-80%",
+   "games": 2079,
+   "predicted": 0.7469,
+   "actual": 0.7422
+  },
+  {
+   "range": "80-90%",
+   "games": 1194,
+   "predicted": 0.8444,
+   "actual": 0.8409
+  },
+  {
+   "range": "90-100%",
+   "games": 264,
+   "predicted": 0.927,
+   "actual": 0.928
+  }
+ ],
+ "by_season": [
+  {
+   "season": 2020,
+   "games": 1143,
+   "accuracy": 0.6457,
+   "log_loss": 0.6179,
+   "brier": 0.2144
+  },
+  {
+   "season": 2021,
+   "games": 1169,
+   "accuracy": 0.6484,
+   "log_loss": 0.6218,
+   "brier": 0.2167
+  },
+  {
+   "season": 2022,
+   "games": 1323,
+   "accuracy": 0.6772,
+   "log_loss": 0.6058,
+   "brier": 0.209
+  },
+  {
+   "season": 2023,
+   "games": 1320,
+   "accuracy": 0.6561,
+   "log_loss": 0.6272,
+   "brier": 0.2185
+  },
+  {
+   "season": 2024,
+   "games": 1319,
+   "accuracy": 0.6861,
+   "log_loss": 0.5855,
+   "brier": 0.2005
+  },
+  {
+   "season": 2025,
+   "games": 1321,
+   "accuracy": 0.6919,
+   "log_loss": 0.5896,
+   "brier": 0.2029
+  },
+  {
+   "season": 2026,
+   "games": 1322,
+   "accuracy": 0.6891,
+   "log_loss": 0.5793,
+   "brier": 0.1984
+  },
+  {
+   "season": 2027,
+   "games": 466,
+   "accuracy": 0.6674,
+   "log_loss": 0.6064,
+   "brier": 0.2103
+  }
+ ],
+ "stats": {
+  "pts": {
+   "games": 170029,
+   "rmse": 6.038,
+   "last10_rmse": 6.452,
+   "calibration": [
+    {
+     "range": "0-10%",
+     "lines": 5896,
+     "predicted": 0.0803,
+     "actual": 0.0709
+    },
+    {
+     "range": "10-20%",
+     "lines": 22502,
+     "predicted": 0.1537,
+     "actual": 0.1516
+    },
+    {
+     "range": "20-30%",
+     "lines": 29642,
+     "predicted": 0.2538,
+     "actual": 0.2464
+    },
+    {
+     "range": "30-40%",
+     "lines": 44795,
+     "predicted": 0.3518,
+     "actual": 0.345
+    },
+    {
+     "range": "40-50%",
+     "lines": 36905,
+     "predicted": 0.4647,
+     "actual": 0.4529
+    },
+    {
+     "range": "50-60%",
+     "lines": 41308,
+     "predicted": 0.5326,
+     "actual": 0.5285
+    },
+    {
+     "range": "60-70%",
+     "lines": 44284,
+     "predicted": 0.653,
+     "actual": 0.6527
+    },
+    {
+     "range": "70-80%",
+     "lines": 34598,
+     "predicted": 0.7442,
+     "actual": 0.7501
+    },
+    {
+     "range": "80-90%",
+     "lines": 20821,
+     "predicted": 0.846,
+     "actual": 0.8457
+    },
+    {
+     "range": "90-100%",
+     "lines": 3189,
+     "predicted": 0.9144,
+     "actual": 0.9125
+    }
+   ],
+   "calibration_error": 0.0052
+  },
+  "reb": {
+   "games": 170029,
+   "rmse": 2.507,
+   "last10_rmse": 2.668,
+   "calibration": [
+    {
+     "range": "0-10%",
+     "lines": 999,
+     "predicted": 0.0885,
+     "actual": 0.0701
+    },
+    {
+     "range": "10-20%",
+     "lines": 17672,
+     "predicted": 0.1625,
+     "actual": 0.1549
+    },
+    {
+     "range": "20-30%",
+     "lines": 29309,
+     "predicted": 0.2469,
+     "actual": 0.243
+    },
+    {
+     "range": "30-40%",
+     "lines": 38514,
+     "predicted": 0.3526,
+     "actual": 0.3511
+    },
+    {
+     "range": "40-50%",
+     "lines": 38318,
+     "predicted": 0.4549,
+     "actual": 0.4489
+    },
+    {
+     "range": "50-60%",
+     "lines": 40630,
+     "predicted": 0.5494,
+     "actual": 0.5468
+    },
+    {
+     "range": "60-70%",
+     "lines": 36887,
+     "predicted": 0.6512,
+     "actual": 0.6512
+    },
+    {
+     "range": "70-80%",
+     "lines": 43433,
+     "predicted": 0.7479,
+     "actual": 0.7403
+    },
+    {
+     "range": "80-90%",
+     "lines": 34828,
+     "predicted": 0.8498,
+     "actual": 0.8494
+    },
+    {
+     "range": "90-100%",
+     "lines": 3350,
+     "predicted": 0.9111,
+     "actual": 0.9066
+    }
+   ],
+   "calibration_error": 0.0036
+  },
+  "ast": {
+   "games": 170029,
+   "rmse": 1.818,
+   "last10_rmse": 1.933,
+   "calibration": [
+    {
+     "range": "0-10%",
+     "lines": 272,
+     "predicted": 0.0902,
+     "actual": 0.0993
+    },
+    {
+     "range": "10-20%",
+     "lines": 8604,
+     "predicted": 0.1645,
+     "actual": 0.1614
+    },
+    {
+     "range": "20-30%",
+     "lines": 21432,
+     "predicted": 0.2543,
+     "actual": 0.2535
+    },
+    {
+     "range": "30-40%",
+     "lines": 36866,
+     "predicted": 0.3548,
+     "actual": 0.3595
+    },
+    {
+     "range": "40-50%",
+     "lines": 47398,
+     "predicted": 0.4532,
+     "actual": 0.4599
+    },
+    {
+     "range": "50-60%",
+     "lines": 52948,
+     "predicted": 0.551,
+     "actual": 0.5559
+    },
+    {
+     "range": "60-70%",
+     "lines": 47451,
+     "predicted": 0.6491,
+     "actual": 0.6569
+    },
+    {
+     "range": "70-80%",
+     "lines": 41764,
+     "predicted": 0.7477,
+     "actual": 0.7543
+    },
+    {
+     "range": "80-90%",
+     "lines": 25529,
+     "predicted": 0.8475,
+     "actual": 0.8479
+    },
+    {
+     "range": "90-100%",
+     "lines": 1676,
+     "predicted": 0.9126,
+     "actual": 0.9057
+    }
+   ],
+   "calibration_error": 0.0051
+  },
+  "fg3m": {
+   "games": 170029,
+   "rmse": 1.265,
+   "last10_rmse": 1.324,
+   "calibration": [
+    {
+     "range": "0-10%",
+     "lines": 24620,
+     "predicted": 0.0244,
+     "actual": 0.0201
+    },
+    {
+     "range": "10-20%",
+     "lines": 6105,
+     "predicted": 0.1527,
+     "actual": 0.1684
+    },
+    {
+     "range": "20-30%",
+     "lines": 21979,
+     "predicted": 0.2599,
+     "actual": 0.2616
+    },
+    {
+     "range": "30-40%",
+     "lines": 38679,
+     "predicted": 0.3546,
+     "actual": 0.3602
+    },
+    {
+     "range": "40-50%",
+     "lines": 48388,
+     "predicted": 0.4522,
+     "actual": 0.4497
+    },
+    {
+     "range": "50-60%",
+     "lines": 51129,
+     "predicted": 0.5507,
+     "actual": 0.5581
+    },
+    {
+     "range": "60-70%",
+     "lines": 44085,
+     "predicted": 0.648,
+     "actual": 0.65
+    },
+    {
+     "range": "70-80%",
+     "lines": 33266,
+     "predicted": 0.7472,
+     "actual": 0.7433
+    },
+    {
+     "range": "80-90%",
+     "lines": 15608,
+     "predicted": 0.8415,
+     "actual": 0.8405
+    }
+   ],
+   "calibration_error": 0.0042
+  },
+  "stl": {
+   "games": 170029,
+   "rmse": 0.937,
+   "last10_rmse": 0.98,
+   "calibration": [
+    {
+     "range": "10-20%",
+     "lines": 235,
+     "predicted": 0.1875,
+     "actual": 0.2128
+    },
+    {
+     "range": "20-30%",
+     "lines": 17371,
+     "predicted": 0.2709,
+     "actual": 0.2816
+    },
+    {
+     "range": "30-40%",
+     "lines": 50000,
+     "predicted": 0.3547,
+     "actual": 0.3583
+    },
+    {
+     "range": "40-50%",
+     "lines": 69916,
+     "predicted": 0.452,
+     "actual": 0.4554
+    },
+    {
+     "range": "50-60%",
+     "lines": 78472,
+     "predicted": 0.5493,
+     "actual": 0.5513
+    },
+    {
+     "range": "60-70%",
+     "lines": 49373,
+     "predicted": 0.6443,
+     "actual": 0.6456
+    },
+    {
+     "range": "70-80%",
+     "lines": 16687,
+     "predicted": 0.738,
+     "actual": 0.74
+    },
+    {
+     "range": "80-90%",
+     "lines": 1864,
+     "predicted": 0.825,
+     "actual": 0.8036
+    }
+   ],
+   "calibration_error": 0.0032
+  },
+  "blk": {
+   "games": 170029,
+   "rmse": 0.75,
+   "last10_rmse": 0.783,
+   "calibration": [
+    {
+     "range": "0-10%",
+     "lines": 6565,
+     "predicted": 0.0837,
+     "actual": 0.0777
+    },
+    {
+     "range": "10-20%",
+     "lines": 62175,
+     "predicted": 0.1555,
+     "actual": 0.152
+    },
+    {
+     "range": "20-30%",
+     "lines": 66667,
+     "predicted": 0.2499,
+     "actual": 0.241
+    },
+    {
+     "range": "30-40%",
+     "lines": 58651,
+     "predicted": 0.348,
+     "actual": 0.3388
+    },
+    {
+     "range": "40-50%",
+     "lines": 42009,
+     "predicted": 0.4464,
+     "actual": 0.4489
+    },
+    {
+     "range": "50-60%",
+     "lines": 28000,
+     "predicted": 0.5464,
+     "actual": 0.5503
+    },
+    {
+     "range": "60-70%",
+     "lines": 13763,
+     "predicted": 0.6426,
+     "actual": 0.6412
+    },
+    {
+     "range": "70-80%",
+     "lines": 4893,
+     "predicted": 0.7417,
+     "actual": 0.7239
+    },
+    {
+     "range": "80-90%",
+     "lines": 1216,
+     "predicted": 0.8327,
+     "actual": 0.7985
+    }
+   ],
+   "calibration_error": 0.0061
+  },
+  "tov": {
+   "games": 170029,
+   "rmse": 1.189,
+   "last10_rmse": 1.261,
+   "calibration": [
+    {
+     "range": "10-20%",
+     "lines": 1061,
+     "predicted": 0.185,
+     "actual": 0.2017
+    },
+    {
+     "range": "20-30%",
+     "lines": 15797,
+     "predicted": 0.263,
+     "actual": 0.2573
+    },
+    {
+     "range": "30-40%",
+     "lines": 36922,
+     "predicted": 0.3568,
+     "actual": 0.355
+    },
+    {
+     "range": "40-50%",
+     "lines": 56241,
+     "predicted": 0.4534,
+     "actual": 0.4505
+    },
+    {
+     "range": "50-60%",
+     "lines": 61514,
+     "predicted": 0.5506,
+     "actual": 0.545
+    },
+    {
+     "range": "60-70%",
+     "lines": 54046,
+     "predicted": 0.6478,
+     "actual": 0.6524
+    },
+    {
+     "range": "70-80%",
+     "lines": 38612,
+     "predicted": 0.7456,
+     "actual": 0.748
+    },
+    {
+     "range": "80-90%",
+     "lines": 17698,
+     "predicted": 0.8401,
+     "actual": 0.8413
+    },
+    {
+     "range": "90-100%",
+     "lines": 2049,
+     "predicted": 0.9086,
+     "actual": 0.9078
+    }
+   ],
+   "calibration_error": 0.0037
+  },
+  "pra": {
+   "games": 170029,
+   "rmse": 7.653,
+   "last10_rmse": 8.312,
+   "calibration": [
+    {
+     "range": "0-10%",
+     "lines": 17711,
+     "predicted": 0.0652,
+     "actual": 0.0566
+    },
+    {
+     "range": "10-20%",
+     "lines": 27549,
+     "predicted": 0.1498,
+     "actual": 0.1456
+    },
+    {
+     "range": "20-30%",
+     "lines": 30382,
+     "predicted": 0.2516,
+     "actual": 0.2471
+    },
+    {
+     "range": "30-40%",
+     "lines": 37705,
+     "predicted": 0.3419,
+     "actual": 0.3454
+    },
+    {
+     "range": "40-50%",
+     "lines": 31815,
+     "predicted": 0.482,
+     "actual": 0.4876
+    },
+    {
+     "range": "50-60%",
+     "lines": 29801,
+     "predicted": 0.5225,
+     "actual": 0.5228
+    },
+    {
+     "range": "60-70%",
+     "lines": 30812,
+     "predicted": 0.6564,
+     "actual": 0.6576
+    },
+    {
+     "range": "70-80%",
+     "lines": 38163,
+     "predicted": 0.7482,
+     "actual": 0.7539
+    },
+    {
+     "range": "80-90%",
+     "lines": 26879,
+     "predicted": 0.849,
+     "actual": 0.8522
+    },
+    {
+     "range": "90-100%",
+     "lines": 13123,
+     "predicted": 0.9293,
+     "actual": 0.9262
+    }
+   ],
+   "calibration_error": 0.0039
+  },
+  "pr": {
+   "games": 170029,
+   "rmse": 7.12,
+   "last10_rmse": 7.672,
+   "calibration": [
+    {
+     "range": "0-10%",
+     "lines": 12683,
+     "predicted": 0.0724,
+     "actual": 0.063
+    },
+    {
+     "range": "10-20%",
+     "lines": 28380,
+     "predicted": 0.1506,
+     "actual": 0.1488
+    },
+    {
+     "range": "20-30%",
+     "lines": 29707,
+     "predicted": 0.2523,
+     "actual": 0.2471
+    },
+    {
+     "range": "30-40%",
+     "lines": 41827,
+     "predicted": 0.345,
+     "actual": 0.346
+    },
+    {
+     "range": "40-50%",
+     "lines": 33054,
+     "predicted": 0.4789,
+     "actual": 0.4786
+    },
+    {
+     "range": "50-60%",
+     "lines": 30998,
+     "predicted": 0.5257,
+     "actual": 0.5314
+    },
+    {
+     "range": "60-70%",
+     "lines": 35109,
+     "predicted": 0.6554,
+     "actual": 0.6596
+    },
+    {
+     "range": "70-80%",
+     "lines": 37359,
+     "predicted": 0.7459,
+     "actual": 0.7525
+    },
+    {
+     "range": "80-90%",
+     "lines": 26161,
+     "predicted": 0.8491,
+     "actual": 0.8499
+    },
+    {
+     "range": "90-100%",
+     "lines": 8662,
+     "predicted": 0.9221,
+     "actual": 0.9194
+    }
+   ],
+   "calibration_error": 0.0035
+  },
+  "pa": {
+   "games": 170029,
+   "rmse": 6.54,
+   "last10_rmse": 7.054,
+   "calibration": [
+    {
+     "range": "0-10%",
+     "lines": 11243,
+     "predicted": 0.0698,
+     "actual": 0.0585
+    },
+    {
+     "range": "10-20%",
+     "lines": 25386,
+     "predicted": 0.1521,
+     "actual": 0.1525
+    },
+    {
+     "range": "20-30%",
+     "lines": 31178,
+     "predicted": 0.2528,
+     "actual": 0.2504
+    },
+    {
+     "range": "30-40%",
+     "lines": 41346,
+     "predicted": 0.3491,
+     "actual": 0.3488
+    },
+    {
+     "range": "40-50%",
+     "lines": 33385,
+     "predicted": 0.4728,
+     "actual": 0.4719
+    },
+    {
+     "range": "50-60%",
+     "lines": 35217,
+     "predicted": 0.528,
+     "actual": 0.5293
+    },
+    {
+     "range": "60-70%",
+     "lines": 37556,
+     "predicted": 0.6547,
+     "actual": 0.6525
+    },
+    {
+     "range": "70-80%",
+     "lines": 36610,
+     "predicted": 0.7465,
+     "actual": 0.7528
+    },
+    {
+     "range": "80-90%",
+     "lines": 23743,
+     "predicted": 0.8466,
+     "actual": 0.8472
+    },
+    {
+     "range": "90-100%",
+     "lines": 8276,
+     "predicted": 0.9247,
+     "actual": 0.9241
+    }
+   ],
+   "calibration_error": 0.0022
+  },
+  "ra": {
+   "games": 170029,
+   "rmse": 3.345,
+   "last10_rmse": 3.597,
+   "calibration": [
+    {
+     "range": "0-10%",
+     "lines": 5913,
+     "predicted": 0.0801,
+     "actual": 0.0766
+    },
+    {
+     "range": "10-20%",
+     "lines": 28803,
+     "predicted": 0.1521,
+     "actual": 0.1461
+    },
+    {
+     "range": "20-30%",
+     "lines": 25831,
+     "predicted": 0.2493,
+     "actual": 0.2461
+    },
+    {
+     "range": "30-40%",
+     "lines": 40318,
+     "predicted": 0.349,
+     "actual": 0.346
+    },
+    {
+     "range": "40-50%",
+     "lines": 29673,
+     "predicted": 0.4589,
+     "actual": 0.4574
+    },
+    {
+     "range": "50-60%",
+     "lines": 41743,
+     "predicted": 0.5451,
+     "actual": 0.5415
+    },
+    {
+     "range": "60-70%",
+     "lines": 27184,
+     "predicted": 0.6593,
+     "actual": 0.6538
+    },
+    {
+     "range": "70-80%",
+     "lines": 41467,
+     "predicted": 0.7454,
+     "actual": 0.7436
+    },
+    {
+     "range": "80-90%",
+     "lines": 34015,
+     "predicted": 0.852,
+     "actual": 0.852
+    },
+    {
+     "range": "90-100%",
+     "lines": 8993,
+     "predicted": 0.9189,
+     "actual": 0.9165
+    }
+   ],
+   "calibration_error": 0.0029
+  },
+  "bs": {
+   "games": 170029,
+   "rmse": 1.222,
+   "last10_rmse": 1.281,
+   "calibration": [
+    {
+     "range": "20-30%",
+     "lines": 13545,
+     "predicted": 0.2688,
+     "actual": 0.2693
+    },
+    {
+     "range": "30-40%",
+     "lines": 34661,
+     "predicted": 0.3572,
+     "actual": 0.3601
+    },
+    {
+     "range": "40-50%",
+     "lines": 54803,
+     "predicted": 0.4528,
+     "actual": 0.4581
+    },
+    {
+     "range": "50-60%",
+     "lines": 65684,
+     "predicted": 0.5522,
+     "actual": 0.5474
+    },
+    {
+     "range": "60-70%",
+     "lines": 59414,
+     "predicted": 0.6486,
+     "actual": 0.649
+    },
+    {
+     "range": "70-80%",
+     "lines": 39920,
+     "predicted": 0.7448,
+     "actual": 0.7439
+    },
+    {
+     "range": "80-90%",
+     "lines": 15605,
+     "predicted": 0.8366,
+     "actual": 0.8334
+    }
+   ],
+   "calibration_error": 0.0029
+  }
+ },
+ "minutes": {
+  "rmse": 5.73,
+  "last10_rmse": 6.89
+ },
+ "archive": {
+  "lines": 2211,
+  "from": "2026-11-24",
+  "to": "2026-12-26",
+  "weight": 0.45,
+  "log_loss": {
+   "model": 0.691,
+   "bookmaker": 0.69,
+   "blend": 0.6859
+  },
+  "note": "Model użyty w tym teście nie widział meczów tego sezonu. To jeden miesiąc i linie wybrane wcześniej przez filtr trendów starej wersji, więc przewaga połączenia nad bukmacherem (0,004 ± 0,003) nie jest jeszcze pewna."
+ }
+}

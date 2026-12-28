@@ -1,74 +1,69 @@
-name: Build and publish NBA Value Finder
+name: Refresh
 
+# Reads results, rosters, injuries and Polymarket prices, forecasts the coming games and publishes the page.
+# GitHub starts scheduled runs only a few times a day, whatever the schedule says. So from 9 hours before the first game to
+# the last tip-off every refresh orders the next one through timer.yml: every 30 minutes, in the last 3 hours every 15.
 on:
   push:
     branches: [main]
+    paths: ["nbaedge/**", "web/**", "models/**", "requirements.txt", ".github/workflows/pages.yml"]
   workflow_dispatch:
   schedule:
-    # Retry four times per hour; avoid GitHub Actions top-of-hour congestion.
-    - cron: "2,17,32,47 * * * *"
+    - cron: "2,17,32,47 * * * *"          # not on the full hour, when GitHub is busiest
 
 concurrency:
-  group: nba-value-finder-pages
+  group: refresh
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
-    timeout-minutes: 25
+    outputs:
+      wait: ${{ steps.build.outputs.wait }}
     steps:
-      - name: Log scheduled refresh trigger
-        run: |
-          echo "Workflow event: $GITHUB_EVENT_NAME"
-          echo "UTC start: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          echo "Commit: $GITHUB_SHA"
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Configure Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - name: Install dependencies
-        run: |
-          python -m pip install -r requirements.txt
-          python -m pip install pytest
-      - name: Test pick history
-        run: python -m pytest -q tests/test_pick_history.py
-      - name: Set daily cache key
-        id: cache-date
-        run: echo "day=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
-      - name: Cache current-season NBA datasets
+          python-version: "3.13"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - id: season
+        run: echo "start=$(date -u -d '-8 months' +%Y)" >> "$GITHUB_OUTPUT"
+      - name: Finished seasons
         uses: actions/cache@v4
         with:
-          path: data_cache
-          key: nba-sportsdata-${{ steps.cache-date.outputs.day }}
-          restore-keys: |
-            nba-sportsdata-
-      - name: Build current data snapshot
-        env:
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-          ODDS_MAX_AGE_SECONDS: "900"
-        run: python scripts/build_site.py
-      - name: Validate freshly generated snapshot
-        run: python -c 'import json,pathlib; p=pathlib.Path("site/data/latest.json"); d=json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}; assert d.get("generated_at"), "Missing fresh snapshot; refusing to deploy"; print("Validated snapshot:",d["generated_at"],"props:",len(d.get("props_board",[])),"games:",len(d.get("games",[])))'
-      - name: Persist daily pick history
+          path: cache/past
+          key: past-${{ steps.season.outputs.start }}-${{ hashFiles('nbaedge/history.py') }}
+          restore-keys: past-
+      - name: Files of this season and the record since its last commit
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/now
+          key: now-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: now-
+      - name: Forecast
+        id: build
+        run: python -m nbaedge.build --out site
+      - name: Keep the files for the next run
+        uses: actions/cache/save@v4
+        with:
+          path: cache/now
+          key: now-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Commit the record (twice a day)
+        if: steps.build.outputs.commit == 'true' && github.ref == 'refs/heads/main'
+        continue-on-error: true              # it is also in the cache, the next refresh tries again
         run: |
-          if [ -f data/pick_history.json ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/pick_history.json data/all_pick_history.json
-            if ! git diff --cached --quiet; then
-              git commit -m "Update daily NBA pick history [skip ci]"
-              # A code or documentation commit can land while this snapshot is building.
-              # Rebase the generated archive commit onto the latest branch before pushing.
-              git pull --rebase origin "$GITHUB_REF_NAME"
-              git push origin "HEAD:$GITHUB_REF_NAME"
-            fi
-          fi
-      - name: Upload static site artifact
-        uses: actions/upload-pages-artifact@v3
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m "Record of forecasts [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
@@ -82,10 +77,21 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Deploy
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4
+
+  next:
+    needs: [build, deploy]
+    if: ${{ !cancelled() && needs.build.outputs.wait != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Order the next refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WAIT: ${{ needs.build.outputs.wait }}
+        run: gh workflow run timer.yml --repo "$GITHUB_REPOSITORY" --ref main -f minutes="$WAIT"

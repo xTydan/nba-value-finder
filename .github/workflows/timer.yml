@@ -1,0 +1,29 @@
+name: Timer
+
+# Waits and starts the next refresh, see pages.yml. Only one timer runs at a time: a newer one replaces it.
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes to wait
+        required: true
+        default: "12"
+
+permissions:
+  actions: write
+
+concurrency:
+  group: timer
+  cancel-in-progress: true
+
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          MINUTES: ${{ inputs.minutes }}
+        run: |
+          sleep "${MINUTES}m"
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main

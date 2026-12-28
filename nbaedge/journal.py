@@ -1,0 +1,198 @@
+"""The record: every forecast is stored before the game, frozen at the start and graded afterwards.
+
+data/journal.json    games (last forecast and market price before the start) and picks (as they first appeared)
+data/lines/*.csv     one line per player and statistic with a trustworthy price, to check and later re-fit the blend
+
+A pick counts from the moment it first appears, at the price of that moment, whatever happens later. That is what somebody
+following the list would have got. The last price before the start gives the closing line value.
+"""
+from __future__ import annotations
+
+import csv
+import math
+import shutil
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from .common import clean, iso, parse_time, read_json, write_json
+from .live import GameForecast
+from .market import blend
+
+LINE_COLUMNS = ["date", "gid", "pid", "stat", "line", "model", "mid", "bid", "ask", "plays", "actual", "hit"]
+VOID_AFTER = timedelta(days=3)
+COMMIT_EVERY = timedelta(hours=11, minutes=30)
+
+
+def load(path: Path) -> dict[str, Any]:
+    j = read_json(path, {}) or {}
+    return dict(version=1, at=j.get("at"), games=j.get("games") or {}, picks=j.get("picks") or [])
+
+
+def save(j: dict[str, Any], path: Path, now: datetime) -> None:
+    j["at"] = iso(now)
+    write_json(path, j, indent=None)
+
+
+def copy(source: Path, target: Path) -> None:
+    """The journal and its lines belong together, so they are always copied as one."""
+    shutil.rmtree(target / "lines", ignore_errors=True)
+    if (source / "lines").exists():
+        shutil.copytree(source / "lines", target / "lines")
+    target.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source / "journal.json", target / "journal.json")
+
+
+def take_newer(kept: Path, data: Path, now: datetime) -> bool:
+    """The record goes into the repository twice a day and is kept in the cache in between. Bring the newer copy into `data`
+    and tell whether it is time to commit again."""
+    committed, cached = (load(p / "journal.json")["at"] for p in (data, kept))
+    if cached and (not committed or cached > committed):
+        copy(kept, data)
+    return not committed or now - parse_time(committed) >= COMMIT_EVERY
+
+
+# ---------------------------------------------------------------- before the start
+def record(j: dict[str, Any], g: GameForecast, markets: list[dict[str, Any]], picks: list[dict[str, Any]], now: datetime, weight: float) -> None:
+    """Store the present forecast of a game that has not started, and picks seen for the first time."""
+    game = g.game
+    if parse_time(game["tip"]) <= now:
+        return
+    ml = next((m for m in markets if m["kind"] == "ml"), None)
+    mid = ml["mid"] if ml and ml["ok"] else None
+    old = j["games"].get(str(game["gid"])) or {}
+    p = g.home_wins()
+    lines = []
+    by: dict[tuple[int, str], dict[str, Any]] = {}
+    for m in markets:
+        if m["kind"] == "prop" and m["ok"] and m["model"] is not None:
+            k = (m["pid"], m["stat"])
+            if k not in by or abs(m["mid"] - 0.5) < abs(by[k]["mid"] - 0.5):
+                by[k] = m
+    for (pid, stat), m in sorted(by.items()):
+        lines.append([pid, stat, m["line"], m["model"], m["mid"], m["bid"], m["ask"], clean(g.players[pid].plays, 3)])
+    j["games"][str(game["gid"])] = dict(
+        tip=game["tip"], date=game["date_et"], home=game["home"], away=game["away"], p=clean(p), margin=clean(g.margin, 2), total=clean(g.total, 1),
+        mid=mid if mid is not None else old.get("mid"), fair=clean(blend(p, mid, weight)) if mid is not None else old.get("fair"),
+        at=iso(now), status="pending", lines=lines or old.get("lines") or [])
+    prices = {m["id"]: m for m in markets}
+    seen = {}
+    for x in j["picks"]:
+        if x["gid"] == game["gid"] and x["status"] == "pending":
+            seen[x["pid"] if x["kind"] == "prop" else "game"] = x
+            m = prices.get(x["market"])
+            if m and m["ok"]:
+                x["close"] = clean(m["mid"] if x["side"] == "yes" else 1 - m["mid"])
+                x["close_at"] = iso(now)
+    current = {(x["market"], x["side"]) for x in picks}
+    for x in seen.values():
+        x["live"] = (x["market"], x["side"]) in current          # still a value pick at the present price
+    for x in picks:
+        key = x["pid"] if x["kind"] == "prop" else "game"
+        if key not in seen:
+            keep = ("gid", "market", "kind", "stat", "pid", "player", "team", "line", "side", "price", "cost", "odds", "fair", "model", "edge", "ev", "mid", "units", "url")
+            j["picks"].append({k: x.get(k) for k in keep} | dict(home=game["home"], away=game["away"], tip=game["tip"], date=game["date_et"], at=iso(now),
+                                                                 status="pending", live=True, close=x["mid"], close_at=iso(now)))
+
+
+# ---------------------------------------------------------------- after the game
+def yes_won(x: dict[str, Any], home: str, hs: int, as_: int, actual: float | None) -> bool | None:
+    """Did "yes" win? actual: the player's statistic, None when he did not play (then "yes" loses)."""
+    if x["kind"] == "ml":
+        return hs > as_
+    if x["kind"] == "spread":
+        return hs - as_ > x["line"]
+    if x["kind"] == "total":
+        return hs + as_ > x["line"]
+    if x["kind"] == "team_total":
+        return (hs if x["team"] == home else as_) > x["line"]
+    return actual is not None and actual > x["line"]
+
+
+def grade(j: dict[str, Any], finals: dict[int, dict[str, Any]], boxes: dict[int, dict[int, dict[str, float]]], now: datetime, lines_dir: Path) -> int:
+    """finals: finished games (hs, as_); boxes: statistics of the players who took part, per game. Returns games graded."""
+    done = 0
+    for gid, e in j["games"].items():
+        if e["status"] != "pending" or parse_time(e["tip"]) > now:
+            continue
+        final, box = finals.get(int(gid)), boxes.get(int(gid))
+        if final is None or not box:
+            if now - parse_time(e["tip"]) > VOID_AFTER:
+                e["status"], e["lines"] = "void", []
+            continue
+        hs, as_ = int(final["hs"]), int(final["as_"])
+        y = 1 if hs > as_ else 0
+        e.update(status="final", hs=hs, as_=as_, correct=(e["p"] >= 0.5) == bool(y), brier=clean((e["p"] - y) ** 2))
+        rows = []
+        for pid, stat, line, model, mid, bid, ask, plays in e.pop("lines", []):
+            v = (box.get(pid) or {}).get(stat)
+            rows.append([e["date"], gid, pid, stat, line, model, mid, bid, ask, plays, "" if v is None else int(v), int(v is not None and v > line)])
+        _append(lines_dir / f"{e['date'][:7]}.csv", rows)
+        done += 1
+    for x in j["picks"]:
+        if x["status"] != "pending" or parse_time(x["tip"]) > now:
+            continue
+        e = j["games"].get(str(x["gid"])) or {}
+        if e.get("status") == "void":
+            x.update(status="void", profit=0.0, profit_units=0.0)
+        elif e.get("status") == "final":
+            actual = ((boxes.get(x["gid"]) or {}).get(x["pid"]) or {}).get(x["stat"]) if x["kind"] == "prop" else None
+            won = yes_won(x, e["home"], e["hs"], e["as_"], actual) == (x["side"] == "yes")
+            gain = 1 / x["cost"] - 1
+            x.update(status="won" if won else "lost", actual=actual if x["kind"] == "prop" else None, score=f"{e['as_']}-{e['hs']}",
+                     profit=clean(gain if won else -1.0, 3), profit_units=clean(x["units"] * (gain if won else -1.0), 3),
+                     clv=clean(x["close"] / x["cost"] - 1) if x.get("close") else None)
+            x.pop("live", None)
+    return done
+
+
+def _append(path: Path, rows: list[list[Any]]) -> None:
+    if not rows:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = not path.exists()
+    with path.open("a", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        if new:
+            w.writerow(LINE_COLUMNS)
+        w.writerows(rows)
+
+
+# ---------------------------------------------------------------- summary
+def _loss(p: float, y: int) -> float:
+    p = min(0.999, max(0.001, p))
+    return -math.log(p if y else 1 - p)
+
+
+def _totals(bets: list[dict[str, Any]]) -> dict[str, Any]:
+    staked = sum(b["units"] for b in bets)
+    clv = [b["clv"] for b in bets if b.get("clv") is not None]
+    return dict(bets=len(bets), won=sum(b["status"] == "won" for b in bets), profit=clean(sum(b["profit"] for b in bets), 2), roi=clean(sum(b["profit"] for b in bets) / len(bets)),
+                units=clean(staked, 1), profit_units=clean(sum(b["profit_units"] for b in bets), 2), roi_units=clean(sum(b["profit_units"] for b in bets) / staked) if staked else None,
+                expected=clean(sum(b["ev"] for b in bets) / len(bets)), clv=clean(sum(clv) / len(clv)) if clv else None, beat_close=clean(sum(c > 0 for c in clv) / len(clv)) if clv else None)
+
+
+def summary(j: dict[str, Any], lines_dir: Path, weight: float = 0.45) -> dict[str, Any]:
+    done = [e for e in j["games"].values() if e["status"] == "final"]
+    out: dict[str, Any] = dict(pending=sum(e["status"] == "pending" for e in j["games"].values()), games=len(done))
+    if done:
+        ys = [int(e["hs"] > e["as_"]) for e in done]
+        out.update(accuracy=clean(sum(e["correct"] for e in done) / len(done)), brier=clean(sum(e["brier"] for e in done) / len(done)), log_loss=clean(sum(_loss(e["p"], y) for e, y in zip(done, ys)) / len(done)))
+        priced = [(e, y) for e, y in zip(done, ys) if e.get("mid") is not None]
+        if priced:
+            out["priced"] = dict(games=len(priced), model=clean(sum(_loss(e["p"], y) for e, y in priced) / len(priced)), market=clean(sum(_loss(e["mid"], y) for e, y in priced) / len(priced)),
+                                 fair=clean(sum(_loss(e["fair"], y) for e, y in priced) / len(priced)))
+    bets = [x for x in j["picks"] if x["status"] in ("won", "lost")]
+    if bets:
+        out["picks"] = dict(all=_totals(bets), props=_totals(p) if (p := [b for b in bets if b["kind"] == "prop"]) else None, games=_totals(p) if (p := [b for b in bets if b["kind"] != "prop"]) else None)
+    n, s = 0, [0.0, 0.0, 0.0]
+    for path in sorted(lines_dir.glob("*.csv")):
+        with path.open(encoding="utf-8", newline="") as fh:
+            for r in csv.DictReader(fh):
+                p, m, y = float(r["model"]), float(r["mid"]), int(r["hit"])
+                n += 1
+                for i, q in enumerate((p, m, blend(p, m, weight))):
+                    s[i] += _loss(q, y)
+    if n:
+        out["lines"] = dict(lines=n, model=clean(s[0] / n), market=clean(s[1] / n), fair=clean(s[2] / n))
+    return out

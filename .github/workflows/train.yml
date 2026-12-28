@@ -1,0 +1,52 @@
+name: Train
+
+# Learns the models again with the newest games. Ratings and form are renewed in every refresh, so once a month is enough.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "40 9 3 11,12,1,2,3,4 *"
+
+concurrency:
+  group: train
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - id: season
+        run: echo "start=$(date -u -d '-8 months' +%Y)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: cache/past
+          key: past-${{ steps.season.outputs.start }}-${{ hashFiles('nbaedge/history.py') }}
+          restore-keys: past-
+      - name: Learn and compare with the present models
+        run: python -m nbaedge.learn --out new --compare models
+      - name: Test the new models
+        run: |
+          rm -rf models && mv new models
+          python -m pytest -q
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models
+          git diff --cached --quiet && exit 0
+          git commit -m "Models trained on the newest games [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Refresh the page with the new models
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
