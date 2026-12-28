@@ -184,11 +184,16 @@ def test_totals_team_totals_and_props():
         assert parse(kind, "x", ["Over", "Under"], 50.5) is None
 
 
-def test_thin_books_are_not_trusted():
-    assert not parse("points", "Nikola Jokić: Points O/U 9.5", ["Yes", "No"], 9.5, 0.05, 0.97)["ok"]
-    assert not parse("points", "Nikola Jokić: Points O/U 9.5", ["Yes", "No"], 9.5, 0.40, 0.42, liquidityNum=20)["ok"]
-    one_sided = parse("points", "Nikola Jokić: Points O/U 9.5", ["Yes", "No"], 9.5, None, 0.42)
-    assert one_sided["mid"] is None and not one_sided["ok"]
+def test_books_with_an_offer_on_one_side():
+    line = lambda bid, ask, **k: parse("points", "Nikola Jokić: Points O/U 9.5", ["Yes", "No"], 9.5, bid, ask, **k)  # noqa: E731
+    assert not line(0.05, 0.97)["ok"] and not line(None, None)["ok"]
+    assert not line(0.40, 0.42, liquidityNum=20)["ok"]
+    assert line(0.40, 0.42)["book"] == "both" and line(0.40, 0.42)["mid"] == pytest.approx(0.41, abs=1e-3)
+    over = line(None, 0.42)
+    assert over["ok"] and over["book"] == "yes" and 0.37 < over["mid"] < 0.40
+    assert line(0.01, 0.42)["mid"] == over["mid"]                                         # a placeholder of 1 cent changes nothing
+    assert line(0.01, 0.10)["mid"] > 0.08                                                 # and is not half of a price
+    assert not line(0.40, 0.42, acceptingOrders=False)["ok"]
 
 
 def test_event():

@@ -5,7 +5,8 @@ Rules (taken over from CS2EDGE, adjusted to what the NBA backtest showed):
   closing line; on 2,400 archived player lines it beat both the model and the bookmaker. When model and market disagree a
   lot, the market often knows something, so a value bet rests on the fair chance, not on the model alone;
 * the price paid is the best ask plus Polymarket's taker fee;
-* a pick needs an edge of 3 points on the fair chance, odds of at most 4.0 and a book that can be trusted;
+* a pick needs an edge of 3 points on the fair chance, odds of at most 4.0 and a book that can be trusted. On player lines
+  usually only "over" is on offer, see polymarket.judge; then only "over" can be a pick;
 * stake: a quarter of the Kelly fraction, 1 unit = 1% of the bankroll, between 0.5 and 3 units. When the picks of one night
   add up to more than 20 units, all of them are made smaller: they share the model's mistakes, so they are not separate bets.
 """
@@ -99,7 +100,9 @@ def value(m: dict[str, Any], w: float) -> None:
         return
     m["fair"] = clean(blend(m["model"], m["mid"], w))
     sides = {}
-    for side, p, q, price in (("yes", m["fair"], m["model"], m["ask"]), ("no", 1 - m["fair"], 1 - m["model"], 1 - m["bid"])):
+    for side, p, q, price in (("yes", m["fair"], m["model"], m["ask"]), ("no", 1 - m["fair"], 1 - m["model"], 1 - (m["bid"] or 0.0))):
+        if m["book"] not in ("both", side):
+            continue
         c = cost(price, m["fee"])
         if c and c < 1:
             sides[side] = dict(side=side, price=clean(price), cost=clean(c), odds=clean(1 / c, 3), fair=clean(p), model=clean(q), edge=clean(p - c), ev=clean(p / c - 1), model_edge=clean(q - c))
@@ -150,8 +153,10 @@ def picks(markets: list[dict[str, Any]], g: GameForecast) -> list[dict[str, Any]
     out = []
     for m in best.values():
         b = m["best"]
+        # prices of the token that is bought: "no" at 1 - bid is an order against the bid for "yes"
+        bid, ask = (m["bid"], m["ask"]) if b["side"] == "yes" else tuple(clean(1 - x) if x is not None else None for x in (m["ask"], m["bid"]))
         out.append(dict(gid=g.game["gid"], market=m["id"], kind=m["kind"], stat=m["stat"], pid=m.get("pid"), player=m["player"], team=m["team"], line=m["line"], **b,
-                        mid=clean(m["mid"] if b["side"] == "yes" else 1 - m["mid"]), units=stake(b["fair"], b["cost"]), liquidity=m["liquidity"], fee=m["fee"],
+                        mid=clean(m["mid"] if b["side"] == "yes" else 1 - m["mid"]), bid=bid, ask=ask, units=stake(b["fair"], b["cost"]), liquidity=m["liquidity"], fee=m["fee"],
                         token=(m["tokens"] or [None, None])[0 if b["side"] == "yes" else 1]))
     return sorted(out, key=lambda x: -x["ev"])
 

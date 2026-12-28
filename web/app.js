@@ -34,7 +34,11 @@
   const { cost } = Rules, judge = m => Rules.judge(m, D.rules), isValue = (m, plays) => !m.hold && Rules.isValue(m, D.rules, plays), units = p => Rules.stake(p.fair, p.cost, D.rules) * (p.scale ?? 1);
   const PROP = ['pid', 'stat', 'line', 'bid', 'ask', 'model', 'fee', 'liquidity', 'token'];
   const propOf = row => judge({ kind: 'prop', w: D.blend.props, ...Object.fromEntries(PROP.map((k, i) => [k, row[i]])) });
-  const yesOdds = m => m && m.ok ? 1 / cost(m.ask, m.fee) : null, noOdds = m => m && m.ok ? 1 / cost(1 - m.bid, m.fee) : null;
+  const yesOdds = m => m && m.ok && m.book !== 'no' ? 1 / cost(m.ask, m.fee) : null, noOdds = m => m && m.ok && m.book !== 'yes' ? 1 / cost(1 - m.bid, m.fee) : null;
+  // how far a line is from even; a line without a price has to be clearly closer to win
+  const off = m => Math.abs((m.ok ? m.mid : m.model ?? 0) - .5) + (m.ok ? 0 : .08);
+  // the market's chance, with a mark when it is read from an offer on one side only
+  const marketPct = (m, side = 'yes') => m.ok ? (m.book === 'both' ? '' : '~') + pct(side === 'yes' ? m.mid : 1 - m.mid) : '–';
 
   // what is bet on, in words. p: kind, line, side, home, away, team, stat, player
   // the same split for narrow tables: [subject, condition]
@@ -127,7 +131,7 @@
     if (!rows.length) return `<div class="card empty" style="margin-bottom:16px"><strong>Brak kursów Polymarket na ten mecz</strong>Prognoza działa bez nich, value pojawi się, gdy rynek ruszy.</div>`;
     const tr = (m, side) => { const b = m.ok ? { yes: [m.model, m.fair, yesOdds(m)], no: [1 - m.model, 1 - m.fair, noOdds(m)] }[side] : [side === 'yes' ? m.model : 1 - m.model, null, null], val = isValue(m) && m.best.side === side;
       const [a, c] = betParts({ ...m, side, home: g.home, away: g.away });
-      return `<tr><td>${esc(a)}${c ? `<br><b>${c}</b>` : ''}</td><td><b>${pct(b[0])}</b></td><td>${m.ok ? pct(side === 'yes' ? m.mid : 1 - m.mid) : '–'}</td><td class="wide">${pct(b[1])}</td><td>${chip(b[2], val)}</td><td class="${val ? 'pos' : 'dim'}">${b[2] == null ? 'brak' : spct(b[1] * b[2] - 1)}</td></tr>`; };
+      return `<tr><td>${esc(a)}${c ? `<br><b>${c}</b>` : ''}</td><td><b>${pct(b[0])}</b></td><td>${marketPct(m, side)}</td><td class="wide">${pct(b[1])}</td><td>${chip(b[2], val)}</td><td class="${val ? 'pos' : 'dim'}">${b[2] == null ? 'brak' : spct(b[1] * b[2] - 1)}</td></tr>`; };
     return `<div class="card" style="margin-bottom:16px"><h3>Kursy na mecz</h3><p class="sub">Najbliższe linie. Kurs zawiera opłatę Polymarket. ${live.at ? 'Ceny z ' + live.at.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) + '.' : ''}</p><div class="scroll"><table><thead><tr><th>Zakład</th><th>Model</th><th>Rynek</th><th class="wide">Razem</th><th>Kurs</th><th>Zysk</th></tr></thead><tbody>${rows.map(m => tr(m, 'yes') + tr(m, 'no')).join('')}</tbody></table></div></div>`;
   }
 
@@ -154,7 +158,7 @@
     return table('away') + table('home');
   }
   function playerPanel(g, p) {
-    const c = ui.calc['p' + p.pid] ??= { stat: 'pts' }, lines = g.prop_markets.filter(m => m.pid === p.pid && m.stat === c.stat), main = lines.filter(m => m.ok).sort((a, b) => Math.abs(a.mid - .5) - Math.abs(b.mid - .5))[0];
+    const c = ui.calc['p' + p.pid] ??= { stat: 'pts' }, lines = g.prop_markets.filter(m => m.pid === p.pid && m.stat === c.stat), main = [...lines].sort((a, b) => off(a) - off(b))[0];
     c.line ??= main?.line ?? Math.max(.5, Math.floor(p.avg[c.stat]) + .5);
     return `<div class="panel" data-player="${p.pid}"><b>${esc(p.name)}</b><p class="sub thin">${COLS.slice(4).map(s => `${STAT[s][0].toLowerCase()} ${pl(p.avg[s], 1)}`).join(', ')}</p><div class="calc" data-calc="p${p.pid}"><select data-k="stat" aria-label="Statystyka">${Object.keys(STAT).map(s => `<option value="${s}"${s === c.stat ? ' selected' : ''}>${STAT[s][0]}</option>`).join('')}</select>${stepper(c.line)}</div><div class="answers" data-answers>${answersPlayer(p, c)}</div>${lastGames(p, c)}${lines.length ? propTable(lines.map(m => ({ ...m, _p: p })), false) : ''}</div>`;
   }
@@ -177,9 +181,9 @@
     return `<div class="scroll"><table><thead><tr><th>${names ? 'Zawodnik' : 'Linia'}</th><th class="wide">Średnia</th><th>Model</th><th class="wide">Rynek</th><th>Pow.</th><th>Pon.</th><th>Zysk</th></tr></thead><tbody>${rows.map(m => {
       const p = m._p || m, plays = p.plays ?? 1, v = isValue(m, plays), b = m.best, avg = m._p ? m._p.avg[m.stat] : m.avg;
       const label = `${STAT[m.stat][0]} ${m.line.toFixed(1)}`;
-      return `<tr${names ? ` data-go="#/mecz/${m.gid}/zawodnicy" data-pid="${m.pid}" data-stat="${m.stat}" data-line="${m.line}" data-row` : ''}><td>${names ? `<span class="who"><b>${esc(m.name)}</b><small>${m.pteam}, ${label.toLowerCase()}<span class="thin">, śr. ${pl(avg, 1)}</span></small></span>` : label}</td><td class="wide">${pl(avg, 1)}</td><td><b>${pct(m.model)}</b></td><td class="wide">${m.ok ? pct(m.mid) : '–'}</td><td>${chip(yesOdds(m), v && b.side === 'yes')}</td><td>${chip(noOdds(m), v && b.side === 'no')}</td><td class="${v ? 'pos' : 'dim'}">${b ? spct(b.ev) : 'brak'}</td></tr>`; }).join('')}</tbody></table></div>`;
+      return `<tr${names ? ` data-go="#/mecz/${m.gid}/zawodnicy" data-pid="${m.pid}" data-stat="${m.stat}" data-line="${m.line}" data-row` : ''}><td>${names ? `<span class="who"><b>${esc(m.name)}</b><small>${m.pteam}, ${label.toLowerCase()}<span class="thin">, śr. ${pl(avg, 1)}</span></small></span>` : label}</td><td class="wide">${pl(avg, 1)}</td><td><b>${pct(m.model)}</b></td><td class="wide">${marketPct(m)}</td><td>${chip(yesOdds(m), v && b.side === 'yes')}</td><td>${chip(noOdds(m), v && b.side === 'no')}</td><td class="${v ? 'pos' : 'dim'}">${b ? spct(b.ev) : 'brak'}</td></tr>`; }).join('')}</tbody></table></div>`;
   }
-  const note = '<p class="note">Model i rynek pokazują szansę na wynik powyżej linii. Zawodnik, który nie zagra, przegrywa na Polymarket każde „powyżej”, dlatego szansa zawiera też ryzyko nieobecności. „Brak” oznacza za cienki rynek, żeby mu ufać.</p>';
+  const note = '<p class="note">Model i rynek pokazują szansę na wynik powyżej linii. Zawodnik, który nie zagra, przegrywa na Polymarket każde „powyżej”, dlatego szansa zawiera też ryzyko nieobecności. Zwykle da się tam kupić tylko „powyżej”, stąd puste „Pon.”. Szansa rynku ze znakiem ~ to wtedy cena bez typowego narzutu sprzedawcy. „Brak” oznacza, że nie ma ceny, której można ufać.</p>';
   function tabProps(g) {
     const by = new Map(), all = [...g.teams.away.players, ...g.teams.home.players];
     g.prop_markets.forEach(m => { const k = m.pid + m.stat; const o = by.get(k); if (!o || better(m, o)) by.set(k, m); });
@@ -187,8 +191,7 @@
     const out = ['away', 'home'].map(k => { const pids = new Map(g.teams[k].players.map((p, i) => [p.pid, i])); const rows = [...by.values()].filter(m => pids.has(m.pid)).sort((a, b) => pids.get(a.pid) - pids.get(b.pid) || Object.keys(STAT).indexOf(a.stat) - Object.keys(STAT).indexOf(b.stat)).map(m => { const p = all.find(x => x.pid === m.pid); return { ...m, gid: g.gid, name: p.name, pteam: g.teams[k].code, avg: p.avg[m.stat], plays: p.plays }; }); return rows.length ? `<div class="card">${teamH(g.teams[k].code)}<p class="sub">Dla każdej statystyki linia najbliżej połowy.</p>${propTable(rows)}</div>` : ''; }).join('');
     return out + note;
   }
-  // the line a bookmaker would hang: trusted price first, then closest to even
-  const better = (a, b) => a.ok !== b.ok ? a.ok : a.ok ? Math.abs(a.mid - .5) < Math.abs(b.mid - .5) : Math.abs((a.model ?? 0) - .5) < Math.abs((b.model ?? 0) - .5);
+  const better = (a, b) => off(a) < off(b);                   // the line a bookmaker would hang
 
   async function pageProps() {
     if (!PROPS) {
@@ -223,7 +226,7 @@
     const extra = p.kind === 'prop' ? `${p.pteam}, prognoza ${pl(p.average, 1)} w ${Math.round(p.minutes)} min` : '';
     return `<article class="card pick"><div><p class="what">${esc(betName(p))}</p><p class="where"><a href="#/mecz/${p.gid}">${esc(T(p.away).nick)} – ${esc(T(p.home).nick)}</a>, ${dmy(p.tip)} ${time(p.tip)}${extra ? '<br>' + extra : ''}</p></div>
       <div class="price"><b class="num">${odds(1 / p.cost)}</b><small>kurs z opłatą</small></div>
-      <div class="row3 num"><div><span>Zysk</span><b class="pos">${spct(p.ev)}</b></div><div><span>Model</span><b>${pct(p.model)}</b></div><div><span>Rynek</span><b>${pct(p.mid)}</b></div><div><span>Razem</span><b>${pct(p.fair)}</b></div><div><span>Stawka</span><b>${pl(units(p), 1)} j.</b></div></div>
+      <div class="row3 num"><div><span>Zysk</span><b class="pos">${spct(p.ev)}</b></div><div><span>Model</span><b>${pct(p.model)}</b></div><div><span>Rynek</span><b>${p._m && p._m.book === 'yes' ? '~' : ''}${pct(p.mid)}</b></div><div><span>Razem</span><b>${pct(p.fair)}</b></div><div><span>Stawka</span><b>${pl(units(p), 1)} j.</b></div></div>
       <div class="go"><span>Warto do ceny ${pl(p.limit * 100, 1)}¢${p.depth != null ? `, dostępne za ok. $${pl(p.depth)}` : ''}</span>${p.url ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Otwórz Polymarket</a>` : ''}</div></article>`;
   }
   function pagePicks() {
@@ -322,7 +325,7 @@
     D = d; PROPS = null; detail.clear();
     D.games.forEach(g => g.ml && Object.assign(judge(g.ml), { hold: g.known === false }));
     // a pick is watched through the token it buys, so "yes" of this small market is the pick itself
-    D.picks.forEach(p => { if (p.token) p._m = judge({ kind: p.kind, bid: 2 * p.mid - p.price, ask: p.price, model: p.model, w: D.blend[p.kind === 'prop' ? 'props' : p.kind === 'ml' || p.kind === 'spread' ? 'game' : 'total'], fee: p.fee, liquidity: p.liquidity, token: p.token }); });
+    D.picks.forEach(p => { if (p.token) p._m = judge({ kind: p.kind, bid: p.bid, ask: p.ask, model: p.model, w: D.blend[p.kind === 'prop' ? 'props' : p.kind === 'ml' || p.kind === 'spread' ? 'game' : 'total'], fee: p.fee, liquidity: p.liquidity, token: p.token }); });
   }
   async function refresh() { try { const d = await getJson('data/index.json'); if (!D || d.generated_at !== D.generated_at) { adopt(d); quietRender(); renew(); } } catch { /* keep what is on the page */ } }
 
