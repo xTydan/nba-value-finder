@@ -133,7 +133,7 @@ tr[data-row] { cursor: pointer; } tr[data-row]:hover td { background: #f5f9ff; }
 /* ---------------------------------------------------------------- phones */
 @media (max-width: 860px) {
   .shell { padding: 0 14px calc(96px + env(safe-area-inset-bottom)); }
-  .bar { top: 0; height: 56px; margin: 0 -14px; padding: 0 14px; border-width: 0 0 1px; border-radius: 0; box-shadow: 0 1px 8px rgba(15, 34, 64, .06); justify-content: space-between; }
+  .bar { top: 0; height: 56px; margin: 0 -14px; padding: 0 14px; background: #fff; border-width: 0 0 1px; border-radius: 0; box-shadow: 0 1px 8px rgba(15, 34, 64, .06); justify-content: space-between; }
   .tabs { position: fixed; inset: auto 0 0; z-index: 40; gap: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -6px 24px rgba(15, 34, 64, .08); }
   .tabs a { flex: 1; flex-direction: column; gap: 3px; padding: 7px 2px 5px; font-size: 12px; } .tabs a:hover { background: none; } .tabs a.on { background: var(--blue-soft); color: var(--blue); box-shadow: none; } .tabs svg { display: block; width: 22px; height: 22px; } .count { position: absolute; top: 2px; left: calc(50% + 7px); }
   .top { margin: 22px 0 16px; } h1 { font-size: 29px; }
