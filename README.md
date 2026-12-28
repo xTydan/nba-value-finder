@@ -7,10 +7,10 @@ Strona: https://xtydan.github.io/nba-value-finder/
 ## Jak liczy
 
 1. **Wspólny rating zawodników.** Wszystkie posiadania od 2016 r. (kto był na parkiecie i ile punktów padło) są dopasowane naraz. Nowsze ważą więcej (połowa wagi po roku), a zawodnik z małą liczbą akcji jest ściągany do oceny wynikającej z jego statystyk.
-2. **Skład na dziś.** Oficjalny raport NBA o kontuzjach i lista ESPN dają szansę na grę każdego zawodnika. Niepewni są liczeni w obu wariantach, do 16 składów na drużynę. Minuty nieobecnych przechodzą na resztę.
+2. **Skład na dziś.** Oficjalny raport NBA o kontuzjach i lista ESPN dają szansę na grę każdego zawodnika. Niepewni są liczeni w obu wariantach, do 16 składów na drużynę. Dopóki raportu nie ma, szansa powrotu zależy od liczby opuszczonych meczów (po jednym 48%, po pięciu ok. 12%). Minuty nieobecnych przechodzą na resztę.
 3. **Mecz.** Siła składów, dopasowanie drużyn, parkiet, zmęczenie i tempo dają przewagę i sumę punktów. Rozkład przewagi jest zmierzony na dawnych meczach, bo mecz nie może skończyć się remisem i zwykła krzywa myli się przy małych handicapach.
 4. **Propsy.** Minuty × tempo × statystyki poprawione o siłę rywali × to, na co pozwala dzisiejszy przeciwnik, a potem poprawka z uczenia maszynowego. Wynikiem jest szansa każdej liczby punktów, zbiórek, asyst itd., więc model odpowiada na dowolną linię.
-5. **Uczciwa szansa.** Model połączony z ceną rynku: 40% wagi modelu przy meczach, 45% przy propsach. Typ powstaje, gdy uczciwa szansa jest o co najmniej 3 punkty procentowe wyższa niż pełny koszt (cena i opłata Polymarket), a kurs nie przekracza 4.00.
+5. **Uczciwa szansa.** Model połączony z ceną rynku: 40% wagi modelu przy meczach, 45% przy propsach. Typ powstaje, gdy uczciwa szansa jest o co najmniej 3 punkty procentowe wyższa niż pełny koszt (cena i opłata Polymarket), kurs nie przekracza 4.00 i znany jest raport o kontuzjach obu drużyn (zwykle wieczorem dzień przed meczem).
 6. **Stawka.** Jedna czwarta Kelly'ego, najwyżej 3 jednostki na typ i ok. 20 na całą noc. Jednostka to 1% budżetu.
 
 ## Czy działa

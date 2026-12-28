@@ -16,7 +16,7 @@ from typing import Any
 import pandas as pd
 
 from . import MODEL_VERSION, espn, forecast as fc, history, journal, market, polymarket
-from .availability import UNCERTAIN, league_report, players_status
+from .availability import UNCERTAIN, league_report, line_ups_known, players_status
 from .book import replay
 from .common import (CODES, DATA, LOG, MODELS, NOW, ROOT, TEAMS, WARSAW, clean, day_number, iso, name_key, parse_time, read_json, season_of,
                      team_name, utcnow, write_json)
@@ -90,6 +90,18 @@ def recent_roster(players: pd.DataFrame, team: str) -> list[dict[str, Any]]:
     p = players.drop_duplicates("pid", keep="last")
     p = p[(p.team == team) & (p.day >= players.day.max() - 21)]
     return [dict(pid=int(r.pid), name=r.name_, position={0: "G", 1: "F", 2: "C"}[int(r.pos)]) for r in p.rename(columns={"name": "name_"}).itertuples()]
+
+
+def games_missed(games: pd.DataFrame, players: pd.DataFrame, rosters: dict[str, list[dict[str, Any]]]) -> dict[int, int]:
+    """How many games of his team in a row a player has missed this season."""
+    last = players[players.played].groupby("pid").day.max().to_dict()
+    done = games[games.final & (games.season == games.season[games.final].max())]
+    out = {}
+    for t, roster in rosters.items():
+        days = done.day[(done.home == t) | (done.away == t)].to_numpy()
+        for p in roster:
+            out[p["pid"]] = int((days > last.get(p["pid"], -1)).sum())
+    return out
 
 
 def results_for_grading(games: pd.DataFrame, players: pd.DataFrame, since: int) -> tuple[dict[int, dict[str, Any]], dict[int, dict[int, dict[str, float]]]]:
@@ -262,7 +274,9 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
         events = []
         src.add("Kursy Polymarket", False, "Polymarket nie odpowiada")
     # forecasts, day by day
-    status = {(g["gid"], t): players_status(g, t, rosters[t], now, injuries, report, nightly, nba_id, nba_gid.get(g["gid"])) for g in coming for t in (g["home"], g["away"])}
+    missed = games_missed(games, players, rosters)
+    status = {(g["gid"], t): players_status(g, t, rosters[t], now, injuries, report, nightly, nba_id, nba_gid.get(g["gid"]), missed) for g in coming for t in (g["home"], g["away"])}
+    known = {g["gid"]: line_ups_known(g, report, now) for g in coming}
     forecasts: list[GameForecast] = []
     for date in sorted({g["date_et"] for g in coming}):
         waiting: dict[str, list[int]] = {}
@@ -287,7 +301,8 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
             ev = {**ev, "markets": [m for m in ev["markets"] if m["kind"] == "prop"]}
         names = {name_key(p["name"]): p["pid"] for t in (g.game["home"], g.game["away"]) for p in rosters[t]}
         markets = market.attach(g, ev, blend, names)
-        ready.append((g, ev, markets, market.picks(markets, g)))
+        # before the injury reports are in, the market often knows more about the line-ups than the model: no picks yet
+        ready.append((g, ev, markets, market.picks(markets, g) if known[g.game["gid"]] else []))
     wanted = [(p["token"], market.limit_price(p)) for *_, ps in ready for p in ps if p["token"]]
     books = polymarket.depth(wanted) if wanted else {}
     for g, ev, _, ps in ready:
@@ -301,7 +316,7 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
         gm = g.game
         st = {side: status[(gm["gid"], gm[side])] for side in ("home", "away")}
         ml = next((m for m in markets if m["kind"] == "ml"), None)
-        summary = dict(gid=gm["gid"], tip=gm["tip"], date=gm["date_et"], home=gm["home"], away=gm["away"], state="pre", neutral=gm["neutral"], p=clean(g.home_wins()),
+        summary = dict(gid=gm["gid"], tip=gm["tip"], date=gm["date_et"], home=gm["home"], away=gm["away"], state="pre", neutral=gm["neutral"], known=known[gm["gid"]], p=clean(g.home_wins()),
                        margin=clean(g.margin, 1), total=clean(g.total, 1), home_pts=clean((g.total + g.margin) / 2, 1), away_pts=clean((g.total - g.margin) / 2, 1),
                        ml=market_rows([ml])[0] if ml else None, markets=len(markets), picks=len(rows), url=ev["url"] if ev else None,
                        doubts=sum(UNCERTAIN[0] < x["p"] < UNCERTAIN[1] and pid in g.players for s in st.values() for pid, x in s.items()))
@@ -310,12 +325,12 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
                                 teams={side: g.teams[side] | dict(record=form[gm[side]], players=player_rows(g, side, st[side], recent), out=[x | dict(why=why_pl(x["why"])) for x in g.missing[side]]) for side in ("home", "away")},
                                 game_markets=market_rows([m for m in markets if m["kind"] != "prop"]), prop_markets=prop_rows(markets))
         write_json(details / f"{gm['gid']}.json", detail)
-        LOG.info("%s %s at %s: %s to win %.1f%% (market %s), margin %.1f, total %.1f, %s markets, %s picks, out: %s, in doubt: %s", gm["tip"], gm["away"], gm["home"], gm["home"], 100 * g.home_wins(),
-                 f"{100 * ml['mid']:.1f}%" if ml and ml["ok"] else "none", g.margin, g.total, len(markets), len(rows), sum(x["status"] != "None" for side in g.missing.values() for x in side), summary["doubts"])
+        LOG.info("%s %s at %s: %s to win %.1f%% (market %s), margin %.1f, total %.1f, %s markets, %s picks, reports %s, out: %s, in doubt: %s", gm["tip"], gm["away"], gm["home"], gm["home"], 100 * g.home_wins(),
+                 f"{100 * ml['mid']:.1f}%" if ml and ml["ok"] else "none", g.margin, g.total, len(markets), len(rows), "in" if known[gm["gid"]] else "missing", sum(x["status"] != "None" for side in g.missing.values() for x in side), summary["doubts"])
         lines = prop_rows(markets)
         if lines:
             who = {m[0] for m in lines}
-            props.append(dict(gid=gm["gid"], lines=lines, players={p.pid: dict(name=p.name, team=p.team, plays=clean(p.plays, 3), avg={c: clean(p.average(c), 1) for c in STAT_ORDER}) for p in g.players.values() if p.pid in who}))
+            props.append(dict(gid=gm["gid"], known=known[gm["gid"]], lines=lines, players={p.pid: dict(name=p.name, team=p.team, plays=clean(p.plays, 3), avg={c: clean(p.average(c), 1) for c in STAT_ORDER}) for p in g.players.values() if p.pid in who}))
     # results
     finals, boxes = results_for_grading(games, players, day_number(now.date()) - 12)
     graded = journal.grade(j, finals, boxes, now, lines_dir)

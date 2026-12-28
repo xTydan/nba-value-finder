@@ -1,5 +1,5 @@
 """Parsers of ESPN, the league's injury report and Polymarket, on answers shaped like the real ones."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -67,7 +67,7 @@ def injury(status="Out", note="", returns=None, date="2026-12-26T21:00Z", pid=31
     ("Out", "Jokic (ankle) has been ruled out for Sunday's game against the Pacers.", "2026-12-30", "2026-12-27", "Out"),
     ("Out", "Jokic (ankle) is questionable for Sunday's game against the Pacers.", "2026-12-27", "2026-12-27", "Questionable"),   # listed out, really a game-time decision
     ("Day-To-Day", "Jokic (ankle) is probable for Sunday's game against the Pacers.", "2026-12-27", "2026-12-27", "Probable"),
-    ("Out", "Jokic (ankle) was ruled out for Saturday's game.", "2026-12-27", "2026-12-27", "Questionable"),                      # the note is about the game before
+    ("Out", "Jokic (ankle) was ruled out for Saturday's game.", "2026-12-27", "2026-12-27", "Waiting"),                           # the note is about the game before
     ("Out", "Jokic (ankle) was ruled out for Saturday's game.", "2027-01-10", "2026-12-27", "Out"),
     ("Out", "Jokic underwent surgery and will be re-evaluated in four weeks.", None, "2026-12-27", "Out"),
     ("Day-To-Day", "Jokic (ankle) was limited in practice.", "2026-12-27", "2026-12-27", "Day-To-Day")])
@@ -130,6 +130,20 @@ def test_fresh_scratch_beats_the_report():
 def test_night_report_catches_players_sent_to_the_g_league():
     s = status(nightly={("0022600450", 102): ("Out", "G League - Two-Way")})
     assert s[2]["status"] == "Out" and s[2]["why"].startswith("G League") and s[1]["status"] == "None"
+
+
+def test_long_absence_makes_a_return_unlikely():
+    """ESPN puts the next game as the return date when nobody knows: the games already missed say more."""
+    entry = espn.parse_injuries(injury("Out", "Jokic (ankle) was ruled out for Saturday's game.", "2026-12-27", "2026-12-26T21:00Z"))
+    p = [av.players_status(GAME, "DEN", [dict(pid=3112335, name="Nikola Jokic", position="C")], NOW, entry, {}, {}, {}, None, {3112335: k})[3112335]["p"] for k in (0, 1, 2, 5, 12, 40)]
+    assert p == sorted(p, reverse=True) and p[0] > 0.55 and 0.4 < p[1] < 0.55 and p[3] < 0.13 and p[-1] < 0.03
+
+
+def test_picks_wait_for_both_reports():
+    game = dict(date_et="2026-12-27", tip="2026-12-28T07:00:00Z", home="DEN", away="IND")
+    league = av.parse_report(REPORT)
+    assert av.line_ups_known(game, league, NOW) and not av.line_ups_known(game | dict(home="LAC", away="PHI"), league, NOW)
+    assert not av.line_ups_known(game, {}, NOW) and av.line_ups_known(game, {}, NOW + timedelta(hours=4))
 
 
 def test_chance_grows_with_status():

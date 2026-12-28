@@ -158,7 +158,8 @@ def refresh(world, tmp_path, monkeypatch):
     def run(now=NOW, **broken):
         monkeypatch.setattr(history, "load", lambda last=None: tuple(x.copy() for x in broken.get("tables", (games, players, stints))))
         monkeypatch.setattr(history, "official_report", lambda *a, **k: {})
-        monkeypatch.setattr(B, "league_report", lambda n: ({}, None))
+        reports = {} if "espn" in broken or "no_reports" in broken else {(g.date_et, t): dict(submitted=True, players={}) for g in games.itertuples() for t in (g.home, g.away)}
+        monkeypatch.setattr(B, "league_report", lambda n: (reports, iso(now) if reports else None))
         monkeypatch.setattr(polymarket, "depth", lambda wanted: {t: 500.0 for t, _ in wanted})
 
         def fail(error):
@@ -181,7 +182,7 @@ def test_refresh(refresh, world):
     r, out, folders = refresh()
     coming = [g for g in r["games"] if g["state"] == "pre"]
     assert len(coming) >= 15 and all(0.02 < g["p"] < 0.98 and 150 < g["total"] < 290 for g in coming)
-    assert all(s["ok"] for s in r["sources"] if s["name"] not in ("Oficjalny raport NBA",))
+    assert all(s["ok"] for s in r["sources"]) and all(g["known"] for g in coming)
     g = json.loads((out / "data" / f"game-{coming[0]['gid']}.json").read_text())
     assert g["chance"]["margin"][0] == -39.5 and len(g["chance"]["margin"][1]) == 81
     i = int(0.5 - g["chance"]["margin"][0])
@@ -194,6 +195,12 @@ def test_refresh(refresh, world):
     assert r["picks"] and all(p["edge"] >= 0.03 and p["odds"] <= 4 and p["url"].startswith("https://polymarket.com/event/nba-") for p in r["picks"])
     j = read_json(folders["data"] / "journal.json")
     assert len(j["games"]) == len(coming) and all(x["status"] == "pending" and x["url"] for x in j["picks"])
+
+
+def test_no_picks_before_the_injury_reports(refresh):
+    r, *_ = refresh(no_reports=True)
+    coming = [g for g in r["games"] if g["state"] == "pre"]
+    assert coming and not any(g["known"] for g in coming) and all(g["p"] is not None for g in coming) and not r["picks"]
 
 
 def test_next_refresh():

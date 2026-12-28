@@ -21,7 +21,11 @@ HOURS = [0.5, 2.0, 5.0, 10.0, 24.0]
 PLAYS = {"None": [0.989, 0.985, 0.981, 0.961, 0.956], "Available": [0.991, 0.991, 0.991, 0.987, 0.986], "Probable": [0.955, 0.955, 0.948, 0.915, 0.915],
          "Day-To-Day": [0.62, 0.60, 0.60, 0.62, 0.65], "Questionable": [0.60, 0.51, 0.51, 0.52, 0.54], "Doubtful": [0.01, 0.015, 0.02, 0.05, 0.05],
          "Out": [0.0, 0.0, 0.001, 0.006, 0.009]}
+# chance to play the next game after so many missed in a row with an injury (29,000 cases since 2021/22)
+MISSED = [1, 2, 3, 4, 5.5, 7.5, 11.5, 19, 30]
+RETURNS = [0.48, 0.27, 0.19, 0.14, 0.11, 0.09, 0.066, 0.05, 0.026]
 UNCERTAIN = (0.03, 0.90)            # chances in between are played through as separate line-ups
+KNOWN_HOURS = 8                     # so close to the start ESPN's list is enough when the league's report cannot be read
 REPORT = "https://ak-static.cms.nba.com/referee/injury/Injury-Report_{}.pdf"
 STATUSES = "Out|Doubtful|Questionable|Probable|Available"
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
@@ -105,22 +109,39 @@ def about_game(entry: dict[str, Any], date_et: str) -> bool | None:
 
 
 def espn_status(entry: dict[str, Any], date_et: str) -> str:
-    """ESPN's entry read for one game date. The word of the note counts for the game it names; for later games the
-    expected return date decides, and a player whose return date has come is treated as questionable."""
+    """ESPN's entry read for one game date. The word of the note counts for the game it names. For later games the expected
+    return date decides; ESPN often writes the next game there when nobody knows, so a player whose date has come is only
+    "Waiting": his chance depends on how many games he has missed."""
     status, returns = entry["status"], str(entry.get("returns") or "")[:10]
     if about_game(entry, date_et):
         return status
     if returns > date_et:
         return "Out"
     if "Out" in (status, entry.get("listed")):
-        return "Questionable" if returns else "Out"
+        return "Waiting" if returns else "Out"
     return "Day-To-Day"
+
+
+def waiting_chance(status: str, missed: int, hours: float) -> float:
+    """Chance of a player whose status for this very game is not announced yet."""
+    open_ = chance("Day-To-Day", hours)
+    if missed < 1:
+        return open_
+    back = float(np.interp(missed, MISSED, RETURNS))
+    return back if status == "Waiting" else (back + open_) / 2
+
+
+def line_ups_known(game: dict[str, Any], league: dict[tuple[str, str], dict[str, Any]], now: datetime) -> bool:
+    """Both teams have handed in their injury report for this game (due at 5 pm the day before), or the start is near."""
+    if parse_time(game["tip"]) - now <= timedelta(hours=KNOWN_HOURS):
+        return True
+    return all((league.get((game["date_et"], t)) or {}).get("submitted") for t in (game["home"], game["away"]))
 
 
 # ---------------------------------------------------------------- everything together
 def players_status(game: dict[str, Any], team: str, roster: list[dict[str, Any]], now: datetime, espn: dict[int, dict[str, Any]],
                    league: dict[tuple[str, str], dict[str, Any]], nightly: dict[tuple[str, int], tuple[str, str]], nba_id: dict[int, int],
-                   nba_gid: str | None) -> dict[int, dict[str, Any]]:
+                   nba_gid: str | None, missed: dict[int, int] | None = None) -> dict[int, dict[str, Any]]:
     """{player: {"p": chance to play, "status", "why", "source"}} for the roster of one team.
 
     league   newest report of the league (parse_report)      nightly  last report in the season files (history.official_report)"""
@@ -155,8 +176,9 @@ def players_status(game: dict[str, Any], team: str, roster: list[dict[str, Any]]
             status, source, why = night[0], "NBA", night[1]
         else:
             status, source = "None", ""
-        out[pid] = dict(p=round(chance(status, hours), 3), status=status, why=why, source=source, note=(entry or {}).get("note") or "")
+        p_ = waiting_chance(status, (missed or {}).get(pid, 1), hours) if source == "ESPN" and status in ("Waiting", "Day-To-Day") else chance(status, hours)
+        out[pid] = dict(p=round(p_, 3), status=status, why=why, source=source, note=(entry or {}).get("note") or "")
     return out
 
 
-__all__ = ["players_status", "league_report", "parse_report", "chance", "espn_status", "UNCERTAIN", "TEAMS"]
+__all__ = ["players_status", "line_ups_known", "league_report", "parse_report", "chance", "espn_status", "UNCERTAIN", "TEAMS"]

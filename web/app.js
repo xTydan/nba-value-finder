@@ -8,7 +8,7 @@
   const STAT = { pts: ['Punkty', 'PKT'], reb: ['Zbiórki', 'ZB'], ast: ['Asysty', 'AS'], fg3m: ['Trójki', '3PT'], stl: ['Przechwyty', 'PRZ'], blk: ['Bloki', 'BLK'], tov: ['Straty', 'STR'],
     pra: ['Punkty + zbiórki + asysty', 'PRA'], pr: ['Punkty + zbiórki', 'P+Z'], pa: ['Punkty + asysty', 'P+A'], ra: ['Zbiórki + asysty', 'Z+A'], bs: ['Bloki + przechwyty', 'B+P'] };
   const GEN = { pts: 'pkt', reb: 'zb.', ast: 'as.', fg3m: 'trójek', stl: 'przechw.', blk: 'bl.', tov: 'strat', pra: 'pkt+zb+as', pr: 'pkt+zb', pa: 'pkt+as', ra: 'zb+as', bs: 'bl+przechw.' };
-  const STATUS = { Out: 'nie zagra', Doubtful: 'raczej nie zagra', Questionable: 'niepewny', 'Day-To-Day': 'niepewny', Probable: 'raczej zagra', Available: 'zagra' };
+  const STATUS = { Out: 'nie zagra', Doubtful: 'raczej nie zagra', Questionable: 'niepewny', 'Day-To-Day': 'niepewny', Waiting: 'opuścił ostatni mecz', Probable: 'raczej zagra', Available: 'zagra' };
   let D = null, PROPS = null, live = { at: null, ok: null };
   const detail = new Map(), ui = { stat: 'pts', game: '', q: '', value: false, all: false, sort: 'ev', open: null, calc: {} };
 
@@ -31,7 +31,7 @@
   };
 
   // ---------------------------------------------------------------- prices and value (rules.js)
-  const { cost } = Rules, judge = m => Rules.judge(m, D.rules), isValue = (m, plays) => Rules.isValue(m, D.rules, plays), units = p => Rules.stake(p.fair, p.cost, D.rules) * (p.scale ?? 1);
+  const { cost } = Rules, judge = m => Rules.judge(m, D.rules), isValue = (m, plays) => !m.hold && Rules.isValue(m, D.rules, plays), units = p => Rules.stake(p.fair, p.cost, D.rules) * (p.scale ?? 1);
   const PROP = ['pid', 'stat', 'line', 'bid', 'ask', 'model', 'fee', 'liquidity', 'token'];
   const propOf = row => judge({ kind: 'prop', w: D.blend.props, ...Object.fromEntries(PROP.map((k, i) => [k, row[i]])) });
   const yesOdds = m => m && m.ok ? 1 / cost(m.ask, m.fee) : null, noOdds = m => m && m.ok ? 1 / cost(1 - m.bid, m.fee) : null;
@@ -91,7 +91,7 @@
   // a ladder is [first line, chance of more than it, than the next line ...] in thousandths
   const more = ([first, p], l) => { const i = Math.round(l - first); return i < 0 ? 1 : i >= p.length ? 0 : p[i] / 1000; };
 
-  function expand(g) { g.game_markets = (g.game_markets || []).map(judge); g.prop_markets = (g.prop_markets || []).map(propOf); return g; }
+  function expand(g) { g.game_markets = (g.game_markets || []).map(judge); g.prop_markets = (g.prop_markets || []).map(propOf); if (g.known === false) [...g.game_markets, ...g.prop_markets].forEach(m => m.hold = true); return g; }
   async function pageGame(id, tab = 'mecz') {
     if (!detail.has(id)) {
       view.innerHTML = '<div class="loading">Wczytuję mecz…</div>';
@@ -106,7 +106,7 @@
       <div class="duel">${side('away')}<span class="mid">prognoza<br>wyniku</span>${side('home')}</div>
       <div class="big num"><span>${pct(1 - g.p)}</span><span>${pct(g.p)}</span></div><div class="split"><i style="width:${(1 - g.p) * 100}%;--c:${T(g.away).color}"></i><i style="flex:1;--c:${T(g.home).color}"></i></div>
       <div class="facts"><div><span>Przewaga</span><b>${Math.abs(g.margin) < .05 ? 'remis' : esc((g.margin > 0 ? g.home : g.away)) + ' ' + line(-Math.abs(g.margin))}</b></div><div><span>Suma</span><b>${pl(g.total, 1)}</b></div><div><span>Tempo</span><b>${pl(g.pace, 1)}</b></div></div>
-      ${live_ ? '<p class="note">Prognoza z ostatniej chwili przed meczem. W trakcie gry się nie zmienia.</p>' : ''}</div>
+      ${live_ ? '<p class="note">Prognoza z ostatniej chwili przed meczem. W trakcie gry się nie zmienia.</p>' : g.known === false ? '<p class="note">NBA nie podała jeszcze raportu o kontuzjach na ten mecz, więc skład jest przybliżony. Typy pojawią się po raporcie, zwykle wieczorem dzień przed meczem.</p>' : ''}</div>
       <nav class="subtabs" aria-label="Części analizy">${tabs.map(([k, n]) => `<a href="#/mecz/${id}/${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
     h += tab === 'zawodnicy' ? tabPlayers(g) : tab === 'propsy' ? tabProps(g) : tabGame(g, state);
     view.innerHTML = h;
@@ -193,7 +193,7 @@
   async function pageProps() {
     if (!PROPS) {
       view.innerHTML = '<div class="loading">Wczytuję propsy…</div>';
-      try { PROPS = (await getJson('data/props.json')).games.flatMap(g => g.lines.map(l => { const m = propOf(l), p = g.players[m.pid]; return Object.assign(m, { gid: g.gid, name: p.name, pteam: p.team, plays: p.plays, avg: p.avg[m.stat] }); })); } catch { PROPS = []; }
+      try { PROPS = (await getJson('data/props.json')).games.flatMap(g => g.lines.map(l => { const m = propOf(l), p = g.players[m.pid]; return Object.assign(m, { hold: g.known === false, gid: g.gid, name: p.name, pteam: p.team, plays: p.plays, avg: p.avg[m.stat] }); })); } catch { PROPS = []; }
       if (route()[0] !== 'propsy') return;
       renew();
     }
@@ -229,7 +229,7 @@
   function pagePicks() {
     const list = livePicks(), r = D.rules, w = D.blend;
     view.innerHTML = head('Model kontra rynek', 'Typy z value', 'Zakłady, w których cena na Polymarket jest niższa niż uczciwa szansa.' + (list.length ? ` Teraz ${list.length} ${plural(list.length, 'typ', 'typy', 'typów')}, razem ${pl(list.reduce((n, p) => n + units(p), 0), 0)} j.` : '')) + (list.length ? list.map(pickCard).join('') : empty('Teraz żaden kurs nie daje value', 'To częste: rynek NBA jest mocny. Lista odświeża się sama, najwięcej dzieje się po ogłoszeniu składów.')) +
-      `<div class="card" style="margin-top:16px"><h3>Skąd biorą się typy</h3><ol class="steps"><li><div><b>Uczciwa szansa („Razem”)</b><p>Model i rynek połączone w jedną liczbę. Waga modelu to ${pct(w.game)} przy meczach i ${pct(w.props)} przy propsach. W testach taka mieszanka przewidywała lepiej niż sam model i sam rynek.</p></div></li><li><div><b>Zysk</b><p>Średni wynik zakładu za 1 zł stawki, gdyby uczciwa szansa była dokładna. Pojedynczy typ wciąż często przegrywa.</p></div></li><li><div><b>Pełny koszt</b><p>Najlepsza cena w arkuszu plus opłata Polymarket (do 1,25¢ za udział).</p></div></li><li><div><b>Zapas</b><p>Typ musi mieć co najmniej ${pl(r.min_edge * 100)} punkty procentowe przewagi, kurs do ${odds(r.max_odds)} i rynek, na którym da się kupić. Z linii jednego zawodnika zostaje najlepsza.</p></div></li><li><div><b>Stawka</b><p>Jedna czwarta stawki Kelly'ego, najwyżej ${pl(r.stake[1])} jednostki na typ i ok. ${pl(r.night)} na całą noc. Jednostka to 1% budżetu.</p></div></li></ol></div>`;
+      `<div class="card" style="margin-top:16px"><h3>Skąd biorą się typy</h3><ol class="steps"><li><div><b>Uczciwa szansa („Razem”)</b><p>Model i rynek połączone w jedną liczbę. Waga modelu to ${pct(w.game)} przy meczach i ${pct(w.props)} przy propsach. W testach taka mieszanka przewidywała lepiej niż sam model i sam rynek.</p></div></li><li><div><b>Zysk</b><p>Średni wynik zakładu za 1 zł stawki, gdyby uczciwa szansa była dokładna. Pojedynczy typ wciąż często przegrywa.</p></div></li><li><div><b>Pełny koszt</b><p>Najlepsza cena w arkuszu plus opłata Polymarket (do 1,25¢ za udział).</p></div></li><li><div><b>Znany skład</b><p>Typ powstaje dopiero, gdy NBA poda raport o kontuzjach obu drużyn, zwykle wieczorem dzień przed meczem. Bez niego rynek wie o składach więcej niż model.</p></div></li><li><div><b>Zapas</b><p>Typ musi mieć co najmniej ${pl(r.min_edge * 100)} punkty procentowe przewagi, kurs do ${odds(r.max_odds)} i rynek, na którym da się kupić. Z linii jednego zawodnika zostaje najlepsza.</p></div></li><li><div><b>Stawka</b><p>Jedna czwarta stawki Kelly'ego, najwyżej ${pl(r.stake[1])} jednostki na typ i ok. ${pl(r.night)} na całą noc. Jednostka to 1% budżetu.</p></div></li></ol></div>`;
   }
 
   // ---------------------------------------------------------------- history
@@ -320,7 +320,7 @@
   }
   function adopt(d) {
     D = d; PROPS = null; detail.clear();
-    D.games.forEach(g => g.ml && judge(g.ml));
+    D.games.forEach(g => g.ml && Object.assign(judge(g.ml), { hold: g.known === false }));
     // a pick is watched through the token it buys, so "yes" of this small market is the pick itself
     D.picks.forEach(p => { if (p.token) p._m = judge({ kind: p.kind, bid: 2 * p.mid - p.price, ask: p.price, model: p.model, w: D.blend[p.kind === 'prop' ? 'props' : p.kind === 'ml' || p.kind === 'spread' ? 'game' : 'total'], fee: p.fee, liquidity: p.liquidity, token: p.token }); });
   }
