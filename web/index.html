@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#eef3f9">
+  <title>NBAEDGE</title>
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="bar">
+      <a class="brand" href="#/" aria-label="NBAEDGE, strona główna"><img src="mark.svg" alt="" width="34" height="34"><span>NBA<b>EDGE</b></span></a>
+      <nav class="tabs" aria-label="Główne menu">
+        <a href="#/" data-tab="mecze"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg>Mecze</a>
+        <a href="#/typy" data-tab="typy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 16.800l-5.400 2.900 1.100-6.100L3.200 9.400l6.100-.8z"/></svg>Typy<i class="count" id="pickCount" hidden></i></a>
+        <a href="#/propsy" data-tab="propsy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.6-4.200 3.700-6.500 7.500-6.500s6.900 2.300 7.500 6.500"/></svg>Propsy</a>
+        <a href="#/historia" data-tab="historia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v4.500h4.500M12 8v4.500l3 1.800"/></svg>Historia</a>
+        <a href="#/model" data-tab="model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Model</a>
+      </nav>
+      <span class="fresh" id="fresh" role="status"><i></i><span>Wczytuję</span></span>
+    </header>
+    <main id="view" tabindex="-1"><div class="loading">Wczytuję prognozy…</div></main>
+    <footer class="foot">NBAEDGE · prywatny model prognoz NBA. Prognoza to szansa, nie pewność.</footer>
+  </div>
+  <noscript>Ta strona potrzebuje JavaScriptu.</noscript>
+  <script src="rules.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

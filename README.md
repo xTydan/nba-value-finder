@@ -1,44 +1,76 @@
-# NBA Player Props
+# NBAEDGE
 
-Statyczny portal do przeglądania przedmeczowych linii statystycznych zawodników NBA według pokrycia w ostatnich meczach.
+Prywatny model prognoz NBA: zwycięzca, handicap, suma punktów i statystyki zawodników, porównane z cenami na Polymarket. Działa na tej samej zasadzie co CS2EDGE.
 
-## Jak działa
+Strona: https://xtydan.github.io/nba-value-finder/
 
-1. GitHub Actions odświeża dane co 30 minut.
-2. Kursy player props pobierane są z PropLine; raport absencji i terminarz z ESPN; statystyki zawodników i historyczne raporty absencji z SportsDataverse.
-3. Linie są łączone z historią zawodnika po identyfikatorze i zweryfikowanej nazwie.
-4. Ranking pokazuje pokrycie Over i Under dla każdej konkretnej linii, wyniki ostatnich meczów, średnią, minuty oraz dostępne kursy obu stron.
-5. Strona jest statyczna i publikowana przez GitHub Pages. Klucz API pozostaje w sekrecie GitHub Actions.
+## Jak liczy
 
-## Ranking i filtry
+1. **Wspólny rating zawodników.** Wszystkie posiadania od 2016 r. (kto był na parkiecie i ile punktów padło) są dopasowane naraz. Nowsze ważą więcej (połowa wagi po roku), a zawodnik z małą liczbą akcji jest ściągany do oceny wynikającej z jego statystyk.
+2. **Skład na dziś.** Oficjalny raport NBA o kontuzjach i lista ESPN dają szansę na grę każdego zawodnika. Niepewni są liczeni w obu wariantach, do 16 składów na drużynę. Minuty nieobecnych przechodzą na resztę.
+3. **Mecz.** Siła składów, dopasowanie drużyn, parkiet, zmęczenie i tempo dają przewagę i sumę punktów. Rozkład przewagi jest zmierzony na dawnych meczach, bo mecz nie może skończyć się remisem i zwykła krzywa myli się przy małych handicapach.
+4. **Propsy.** Minuty × tempo × statystyki poprawione o siłę rywali × to, na co pozwala dzisiejszy przeciwnik, a potem poprawka z uczenia maszynowego. Wynikiem jest szansa każdej liczby punktów, zbiórek, asyst itd., więc model odpowiada na dowolną linię.
+5. **Uczciwa szansa.** Model połączony z ceną rynku: 40% wagi modelu przy meczach, 45% przy propsach. Typ powstaje, gdy uczciwa szansa jest o co najmniej 3 punkty procentowe wyższa niż pełny koszt (cena i opłata Polymarket), a kurs nie przekracza 4.00.
+6. **Stawka.** Jedna czwarta Kelly'ego, najwyżej 3 jednostki na typ i ok. 20 na całą noc. Jednostka to 1% budżetu.
 
-- Filtr statystyki: punkty, zbiórki, asysty, trójki, przechwyty, bloki, straty, P+R, P+A, R+A, PRA i bloki + przechwyty.
-- Sortowanie: najwyższe pokrycie, średnia z ostatnich meczów, kurs, średnie minuty.
-- Wyszukiwanie zawodnika.
-- Pokrycie jest liczone jako liczba meczów, w których wynik był powyżej lub poniżej dokładnej linii. Push jest osobno oznaczony.
-- Do rankingu trafiają linie z minimum 5 meczami historii. Jeśli gracz rozegrał mniej niż 10 spotkań w dostępnym feedzie sezonu, pokazujemy faktyczną liczbę, nie dopisujemy brakujących meczów.
-- Pokrycie historyczne nie jest prognozą prawdopodobieństwa ani gwarancją wyniku.
+## Czy działa
 
-## Matchupy i absencje
+Każdy sezon prognozowany jest tylko z wcześniejszych sezonów (9 376 meczów od 2019 r.).
 
-Każda linia może otrzymać dodatkowy kontekst zawodnika: produkcję oddawaną przez rywala graczom z tej samej grupy pozycyjnej, historyczne bezpośrednie matchupy obrońca–atakujący z NBA Stats, prawdopodobnych obrońców oraz wpływ potwierdzonych absencji teammate'ów. Karta pokazuje również referencyjną średnią L10 po konserwatywnych korektach. Nie jest to skalibrowane prawdopodobieństwo i nie zmienia automatycznie rankingu ani rozliczania typów. Szczegóły metodologii: [docs/PLAYER_MATCHUPS.md](docs/PLAYER_MATCHUPS.md).
+| Zwycięzca meczu | Trafność od 2019 | Log loss | Trafność od 2024 | Log loss |
+|---|---|---|---|---|
+| Model | 67,1% | 0,6033 | 68,7% | 0,5878 |
+| Elo (prosty ranking) | 64,7% | 0,6298 | 66,3% | 0,6162 |
+| Kurs zamknięcia bukmacherów | 67,6% | 0,6014 | 68,3% | 0,5857 |
+| Model + rynek | 67,6% | 0,6001 | 68,6% | 0,5847 |
 
-## Bukmacherzy
+Log loss: mniej znaczy lepiej. Średni błąd przewagi: model 10,60 pkt, kurs zamknięcia 10,51 pkt.
 
-PropLine dokumentuje Superbet PL i STS jako źródła linii meczowych NBA, ale nie potwierdza dla nich NBA player props. Dlatego portal nie będzie przypisywał im kursów zawodników, których feed faktycznie nie dostarcza. Gdy te rynki zostaną udostępnione, parser dopuści ich rzeczywiste oferty. Obecnie widoczne są wyłącznie kursy operatorów dostarczających player props.
+| Statystyka | Błąd modelu | Błąd średniej z 10 meczów | Szanse różnią się od rzeczywistości o |
+|---|---|---|---|
+| Punkty | 6,04 | 6,45 | 0,5 pkt proc. |
+| Zbiórki | 2,51 | 2,67 | 0,4 pkt proc. |
+| Asysty | 1,82 | 1,93 | 0,5 pkt proc. |
+| Trójki | 1,26 | 1,32 | 0,4 pkt proc. |
+| Przechwyty | 0,94 | 0,98 | 0,3 pkt proc. |
+| Bloki | 0,75 | 0,78 | 0,6 pkt proc. |
+| Punkty + zbiórki + asysty | 7,65 | 8,31 | 0,4 pkt proc. |
 
-## Konfiguracja
+Na 2 211 liniach bukmacherów zapisanych przez poprzednią wersję (24.11–26.12.2026) model, który nie widział tego sezonu, miał log loss 0,6910, bukmacher 0,6900, a oba razem 0,6859. To jeden miesiąc i linie wybrane wcześniej przez filtr trendów, więc przewaga nie jest jeszcze pewna.
 
-W GitHub → Settings → Secrets and variables → Actions ustaw sekret `ODDS_API_KEY` z kluczem PropLine.
+Prawdziwy sprawdzian to zakładka **Historia**: każda prognoza jest zapisana przed meczem, a typ liczy się po cenie z chwili, gdy pierwszy raz się pojawił.
 
-GitHub Pages: Settings → Pages → Source: GitHub Actions.
+## Skąd dane
 
-Adres: https://xtydan.github.io/nba-value-finder/
+| Co | Źródło |
+|---|---|
+| Posiadania, statystyki, wyniki od 2016 r. | SportsDataverse (pliki na GitHubie) |
+| Terminarz, świeże wyniki, składy, kontuzje | ESPN |
+| Oficjalny raport o kontuzjach | NBA (PDF co 15 minut) |
+| Kursy | Polymarket |
 
-## Zasady jakości danych
+Żadne źródło nie wymaga klucza.
 
-- Nie generujemy fikcyjnych linii ani kursów.
-- Nie pokazujemy kursów z meczu, który już się rozpoczął.
-- Stare kursy są odrzucane.
-- Brak historii lub niejednoznaczne dopasowanie zawodnika oznacza brak tej linii w rankingu.
-- Analiza wpływu absencji teammate'ów jest opisowa; małe próby nie są przedstawiane jako dowód przyczynowości.
+## Co robi się samo
+
+- `pages.yml`: nowe dane, prognozy i publikacja strony. Od 9 godzin przed pierwszym meczem do ostatniego rozpoczęcia co 30 minut, w ostatnich 3 godzinach co 15. Poza tym kilka razy dziennie. Dwa razy dziennie zapisuje historię w `data/`.
+- `timer.yml`: budzik poprzedniego. GitHub uruchamia zadania z harmonogramu tylko kilka razy na dobę, więc każde odświeżenie samo zamawia następne.
+- `train.yml`: raz w miesiącu od listopada do kwietnia uczy modele od nowa. Jeśli nowe wypadają gorzej, zostają stare.
+- `tests.yml`: testy po każdej zmianie kodu.
+
+## Uruchomienie u siebie
+
+```bash
+pip install -r requirements.txt
+python -m nbaedge.build --out site      # pierwsze uruchomienie pobiera ok. 110 MB
+python -m http.server -d site 8000
+python -m nbaedge.learn                 # uczenie od nowa, ok. 25 minut
+python -m pytest
+```
+
+## Pliki
+
+- `nbaedge/`: model i zbieranie danych. Kolejność czytania: `history`, `book`, `ratings`, `forecast`, `shapes`, `live`, `market`, `journal`, `build`. Uczenie: `learn`.
+- `models/`: nauczone modele i raport z testów.
+- `data/journal.json`, `data/lines/`: zapis prognoz, typów i linii propsów z wynikami.
+- `web/`: strona. Zasady zakładów są w `rules.js` i test pilnuje, żeby były takie same jak w `market.py`.
