@@ -39,7 +39,7 @@ Log loss: mniej znaczy lepiej. Średni błąd przewagi: model 10,60 pkt, kurs za
 
 Na 2 211 liniach bukmacherów zapisanych przez poprzednią wersję (24.11–26.12.2026) model, który nie widział tego sezonu, miał log loss 0,6910, bukmacher 0,6900, a oba razem 0,6859. To jeden miesiąc i linie wybrane wcześniej przez filtr trendów, więc przewaga nie jest jeszcze pewna.
 
-Prawdziwy sprawdzian to zakładka **Historia**: każda prognoza jest zapisana przed meczem, a typ liczy się po cenie z chwili, gdy pierwszy raz się pojawił.
+Prawdziwy sprawdzian to zakładka **Historia**: każda prognoza jest zapisana przed meczem, a typ liczy się po cenie z chwili, gdy pierwszy raz się pojawił. Porównuje płaską stawkę 1 j. z ¼ Kelly i pokazuje CLV, czyli cenę typu wobec ostatniej ceny przed startem. Ceny śledzone są do faktycznego rozpoczęcia meczu, zwykle ok. 10 minut po godzinie z terminarza.
 
 ## Skąd dane
 

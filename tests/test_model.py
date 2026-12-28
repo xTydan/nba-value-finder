@@ -208,6 +208,27 @@ def test_next_refresh():
     assert B.next_refresh([], NOW) is None and B.next_refresh([game(20)], NOW) is None
     assert B.next_refresh([game(8), game(20)], NOW) == 27 and B.next_refresh([game(2), game(8)], NOW) == 12
     assert B.next_refresh([game(-1, "in"), game(20)], NOW) is None
+    assert B.next_refresh([game(5 / 60)], NOW) == 9                                    # prices again 7 minutes after the scheduled time
+    assert B.next_refresh([game(-8 / 60), game(0.5)], NOW) == 12 and B.next_refresh([game(-8 / 60)], NOW) is None
+
+
+def test_no_price_from_a_running_game(refresh, world, monkeypatch):
+    games, *_ = world
+    r, _, folders = refresh()
+    tip = min(g["tip"] for g in r["games"] if g["state"] == "pre")
+    now = datetime.fromisoformat(tip.replace("Z", "+00:00")) + timedelta(minutes=7)
+    fixtures = schedule_of(games, now)
+    mine = [f for f in fixtures if f["tip"] == tip]
+    for f in mine:
+        f["state"] = "pre"
+    begun = [f | dict(state="in") if f["gid"] == mine[0]["gid"] else f for f in fixtures]
+    from nbaedge import build
+    real, calls = build.load_history, []
+    monkeypatch.setattr(build, "load_history", lambda *a: (real(*a), calls.append(1), monkeypatch.setattr(espn, "schedule", lambda *b: begun))[0])
+    later, *_ = refresh(now=now, fixtures=fixtures)
+    j = read_json(folders["data"] / "journal.json")["games"]
+    assert calls and j[str(mine[0]["gid"])]["at"] == iso(NOW) and j[str(mine[1]["gid"])]["at"] == iso(now)
+    assert not [p for p in later["picks"] if p["tip"] == tip]
 
 
 def test_event_of_the_right_day():

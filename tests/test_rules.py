@@ -168,10 +168,21 @@ def test_record_keeps_the_first_price_and_the_last_forecast():
     journal.record(j, game(p=0.64), [m(bid=0.52, ask=0.54)], [], NOW + timedelta(hours=1), 0.35)
     assert len(j["picks"]) == 1
     x = j["picks"][0]
-    assert x["price"] == 0.47 and x["close"] == pytest.approx(0.53) and x["live"] is False and x["url"].startswith("https://polymarket.com/")
+    assert x["price"] == 0.47 and x["close"] == pytest.approx(0.54) and x["live"] is False and x["url"].startswith("https://polymarket.com/")
     assert j["games"]["1"]["p"] == 0.64
     journal.record(j, game(p=0.10), [m()], [pick(market="9")], NOW + timedelta(hours=5), 0.35)       # the game has started: frozen
     assert j["games"]["1"]["p"] == 0.64 and len(j["picks"]) == 1
+
+
+def test_closing_price_is_taken_until_the_ball_goes_up():
+    """Scheduled at 0:00, the game starts about 0:10: the price of 0:07 is the closing one, but nothing new is picked."""
+    j = dict(version=1, games={}, picks=[])
+    journal.record(j, game(), [m()], [pick()], NOW, 0.35)
+    tip = NOW + timedelta(hours=4)
+    journal.record(j, game(p=0.66), [m(bid=0.56, ask=0.58)], [pick(market="11", kind="prop", pid=7, stat="pts")], tip + timedelta(minutes=7), 0.35)
+    assert j["picks"][0]["close"] == pytest.approx(0.58) and j["games"]["1"]["p"] == 0.66 and len(j["picks"]) == 1
+    journal.record(j, game(p=0.10), [m(bid=0.90, ask=0.92)], [], tip + timedelta(minutes=25), 0.35)
+    assert j["picks"][0]["close"] == pytest.approx(0.58) and j["games"]["1"]["p"] == 0.66
 
 
 def test_one_pick_per_game_and_per_player():

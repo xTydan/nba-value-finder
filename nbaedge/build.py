@@ -27,6 +27,7 @@ AHEAD_HOURS = 54                    # how far ahead games are forecast
 PROFILE_COLUMNS = [f"r{h}_{c}" for h in (120, 500) for c in PROFILE_STATS] + ["um", "st30", "pos", "cg"]
 WEB = ROOT / "web"
 DETAILS = NOW / "details"           # forecasts of the games on the page
+HISTORY = ("gid", "kind", "stat", "pid", "player", "team", "line", "side", "cost", "ev", "units", "home", "away", "tip", "date", "at", "status", "actual", "score", "profit", "profit_units", "clv")
 KEPT = NOW / "record"               # the record between two commits, see journal.take_newer
 STAT_ORDER = ["pts", "reb", "ast", "fg3m", "stl", "blk", "tov", "pra", "pr", "pa", "ra", "bs"]
 
@@ -240,7 +241,7 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
     _, teams = replay_teams(game_rates(games, stints))
     nba_id = {int(p): int(n) for p, n in players.dropna(subset=["nid"]).drop_duplicates("pid", keep="last")[["pid", "nid"]].itertuples(index=False)}
     horizon = iso(now + timedelta(hours=AHEAD_HOURS))
-    coming = [g for g in fixtures if g["state"] == "pre" and parse_time(g["tip"]) > now - timedelta(minutes=5) and g["tip"] <= horizon]
+    coming = [g for g in fixtures if g["state"] == "pre" and parse_time(g["tip"]) > now - journal.LATE_START and g["tip"] <= horizon]
     first_day = day_number(coming[0]["date_et"]) if coming else day_number(now.date())
     model = LiveModel(models, book, fit, index, teams, newest_profiles(a, f, index), nba_id, first_day)
     # rosters, injuries, prices
@@ -272,6 +273,14 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
         LOG.warning("%s", exc)
         events = []
         src.add("Kursy Polymarket", False, "Polymarket nie odpowiada")
+    # NBA games start about 10 minutes after the scheduled time. Until ESPN shows that a game is on, its prices are still prices
+    # before the start; ask again now that they have been read, so that no price from the game itself is stored
+    if any(parse_time(g["tip"]) <= now for g in coming):
+        try:
+            waiting_ = {x["gid"] for x in espn.schedule(now, 1, 0) if x["state"] == "pre"}
+        except espn.ESPNError:
+            waiting_ = set()
+        coming = [g for g in coming if parse_time(g["tip"]) > now or g["gid"] in waiting_]
     # forecasts, day by day
     missed = games_missed(games, players, rosters)
     status = {(g["gid"], t): players_status(g, t, rosters[t], now, injuries, report, nightly, nba_id, nba_gid.get(g["gid"]), missed) for g in coming for t in (g["home"], g["away"])}
@@ -301,7 +310,7 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
         names = {name_key(p["name"]): p["pid"] for t in (g.game["home"], g.game["away"]) for p in rosters[t]}
         markets = market.attach(g, ev, blend, names)
         # before the injury reports are in, the market often knows more about the line-ups than the model: no picks yet
-        ready.append((g, ev, markets, market.picks(markets, g) if known[g.game["gid"]] else []))
+        ready.append((g, ev, markets, market.picks(markets, g) if known[g.game["gid"]] and parse_time(g.game["tip"]) > now else []))
     wanted = [(p["token"], market.limit_price(p)) for *_, ps in ready for p in ps if p["token"]]
     books = polymarket.depth(wanted) if wanted else {}
     for g, ev, _, ps in ready:
@@ -372,7 +381,7 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
                    min_liquidity=polymarket.MIN_LIQUIDITY, plays=market.PLAYS_NEEDED, void_days=journal.VOID_AFTER.days),
         teams={t: dict(name=team_name(t), city=v[2], nick=v[3], color=v[4], espn=v[0]) for t, v in TEAMS.items()},
         games=summaries, picks=all_picks, ratings=ratings_table(model, form, forecasts), record=journal.summary(j, lines_dir, blend["props"]),
-        history=dict(picks=history_picks[:400], games=sorted(({"gid": int(k), **{c: e.get(c) for c in ("tip", "date", "home", "away", "p", "margin", "total", "mid", "fair", "status", "hs", "as_", "correct")}}
+        history=dict(picks=[{k: p.get(k) for k in HISTORY} for p in history_picks], games=sorted(({"gid": int(k), **{c: e.get(c) for c in ("tip", "date", "home", "away", "p", "margin", "total", "mid", "fair", "status", "hs", "as_", "correct")}}
                                                                for k, e in j["games"].items() if e["status"] == "final"), key=lambda e: e["tip"], reverse=True)[:300]),
         report=report_)
     write_json(out / "data" / "index.json", payload)
@@ -385,10 +394,14 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
 def next_refresh(games: list[dict[str, Any]], now: datetime) -> int | None:
     """Minutes to wait before the next refresh, None when the few scheduled runs of the day are enough. The league renews its
     injury report every 15 minutes and the last changes of the line-ups come shortly before the start."""
-    first = min((parse_time(g["tip"]) - now for g in games if g["state"] == "pre"), default=None)
-    if first is None or first > timedelta(hours=9):
+    way = 3                                                           # minutes from one refresh to the prices of the next, without the wait
+    tips = [(parse_time(g["tip"]) - now).total_seconds() / 60 for g in games if g["state"] == "pre"]
+    # the closing price: a refresh 7 minutes after the scheduled time, shortly before the ball really goes up
+    closing = min((t + 7 for t in tips if t + 7 > way), default=None)
+    if closing is None or closing > 9 * 60:
         return None
-    return 12 if first <= timedelta(hours=3) else 27                 # the refresh itself takes about 3 minutes
+    wait = 12 if closing <= 3 * 60 + 7 else 27
+    return max(1, int(closing) - way) if closing <= wait + way + 5 else wait
 
 
 def main() -> int:
