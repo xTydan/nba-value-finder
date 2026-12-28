@@ -186,12 +186,12 @@ def token(m: dict[str, Any]) -> str | None:
 
 def market_rows(markets: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Markets of the game itself; the page works out fair chance and value by the same rules (web/rules.js)."""
-    return [{k: m.get(k) for k in ("kind", "team", "line", "bid", "ask", "model", "w", "fee", "liquidity")} | {"token": token(m)} for m in markets]
+    return [{k: m.get(k) for k in ("kind", "team", "line", "bid", "ask", "model", "w", "fee", "liquidity")} | {"token": token(m)} | ({"thin": m["thin"]} if "thin" in m else {}) for m in markets]
 
 
 def prop_rows(markets: list[dict[str, Any]]) -> list[list[Any]]:
-    """Player lines, short form: player, statistic, line, bid, ask, model, fee, liquidity, token."""
-    return [[m["pid"], m["stat"], m["line"], m["bid"], m["ask"], m["model"], m["fee"], m["liquidity"], token(m)] for m in markets if m["kind"] == "prop"]
+    """Player lines, short form: player, statistic, line, bid, ask, model, fee, liquidity, token and, when next to nothing is on offer, how many dollars."""
+    return [[m["pid"], m["stat"], m["line"], m["bid"], m["ask"], m["model"], m["fee"], m["liquidity"], token(m)] + ([m["thin"]] if "thin" in m else []) for m in markets if m["kind"] == "prop"]
 
 
 def pick_rows(picks: list[dict[str, Any]], g: GameForecast, url: str) -> list[dict[str, Any]]:
@@ -313,12 +313,14 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
         ready.append((g, ev, markets, market.picks(markets, g) if known[g.game["gid"]] and parse_time(g.game["tip"]) > now else []))
     wanted = [(p["token"], market.limit_price(p)) for *_, ps in ready for p in ps if p["token"]]
     books = polymarket.depth(wanted) if wanted else {}
-    for g, ev, _, ps in ready:
+    for g, ev, markets, ps in ready:
+        by_id = {m["id"]: m for m in markets}
         for p in ps:
             p["depth"] = books.get(p["token"])
             if p["depth"] is not None and p["depth"] < market.MIN_DEPTH:
-                LOG.info("Too little on offer for a pick: %s %s %s %s at %s, $%.2f up to %.3f", p.get("player") or p["kind"], p.get("stat") or "", p["side"], p["line"], p["price"], p["depth"], market.limit_price(p))
-        ps[:] = pick_rows([p for p in ps if p["depth"] is None or p["depth"] >= market.MIN_DEPTH], g, ev["url"] if ev else "")
+                by_id[p["market"]]["thin"] = p["depth"]       # the page must not call this value either
+                LOG.info("Too little on offer: %s %s %s %s at %s, $%.2f up to %.3f", p["player"] or p["kind"], p["stat"] or "", p["side"], p["line"], p["price"], p["depth"], market.limit_price(p))
+        ps[:] = pick_rows(market.choose([p for p in ps if p["depth"] is None or p["depth"] >= market.MIN_DEPTH]), g, ev["url"] if ev else "")
         all_picks += ps
     market.share_out(all_picks)
     for g, ev, markets, rows in ready:

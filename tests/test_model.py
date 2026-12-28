@@ -160,7 +160,7 @@ def refresh(world, tmp_path, monkeypatch):
         monkeypatch.setattr(history, "official_report", lambda *a, **k: {})
         reports = {} if "espn" in broken or "no_reports" in broken else {(g.date_et, t): dict(submitted=True, players={}) for g in games.itertuples() for t in (g.home, g.away)}
         monkeypatch.setattr(B, "league_report", lambda n: (reports, iso(now) if reports else None))
-        monkeypatch.setattr(polymarket, "depth", lambda wanted: {t: 500.0 for t, _ in wanted})
+        monkeypatch.setattr(polymarket, "depth", broken.get("depth", lambda wanted: {t: 500.0 for t, _ in wanted}))
 
         def fail(error):
             def f(*a, **k):
@@ -195,6 +195,17 @@ def test_refresh(refresh, world):
     assert r["picks"] and all(p["edge"] >= 0.03 and p["odds"] <= 4 and p["url"].startswith("https://polymarket.com/event/nba-") for p in r["picks"])
     j = read_json(folders["data"] / "journal.json")
     assert len(j["games"]) == len(coming) and all(x["status"] == "pending" and x["url"] for x in j["picks"])
+
+
+def test_a_line_with_nothing_on_offer_gives_way_to_the_next_one(refresh):
+    first, out, _ = refresh()
+    gone = {p["token"] for p in first["picks"] if p["kind"] == "prop"}
+    assert gone and all(len(row) == 9 for x in json.loads((out / "data" / "props.json").read_text())["games"] for row in x["lines"])
+    r, out, _ = refresh(depth=lambda wanted: {t: 1.5 if t in gone else 500.0 for t, _ in wanted})
+    assert not gone & {p["token"] for p in r["picks"]}
+    assert len({(p["gid"], p["pid"]) for p in r["picks"] if p["kind"] == "prop"}) == sum(p["kind"] == "prop" for p in r["picks"])      # still one line of a player
+    thin = [row for x in json.loads((out / "data" / "props.json").read_text())["games"] for row in x["lines"] if len(row) == 10]
+    assert len(thin) == len(gone) and all(row[9] == 1.5 for row in thin)              # and the page does not show them as value
 
 
 def test_no_picks_before_the_injury_reports(refresh):

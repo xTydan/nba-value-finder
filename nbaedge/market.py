@@ -141,17 +141,12 @@ def attach(g: GameForecast, event: dict[str, Any] | None, w: dict[str, float], r
 
 
 def picks(markets: list[dict[str, Any]], g: GameForecast) -> list[dict[str, Any]]:
-    """Value picks of one game: the best game market and the best line of each player (lines of one player win and lose together)."""
-    best: dict[Any, dict[str, Any]] = {}
+    """Every bet of one game that has value at its price. What can really be bought is checked next, then choose()."""
+    out = []
     for m in markets:
         p = g.players.get(m["pid"]) if m["kind"] == "prop" else None
         if not is_pick(m, p.plays if p else None):
             continue
-        key = m["pid"] if m["kind"] == "prop" else "game"
-        if key not in best or m["best"]["ev"] > best[key]["best"]["ev"]:
-            best[key] = m
-    out = []
-    for m in best.values():
         b = m["best"]
         # prices of the token that is bought: "no" at 1 - bid is an order against the bid for "yes"
         bid, ask = (m["bid"], m["ask"]) if b["side"] == "yes" else tuple(clean(1 - x) if x is not None else None for x in (m["ask"], m["bid"]))
@@ -159,6 +154,14 @@ def picks(markets: list[dict[str, Any]], g: GameForecast) -> list[dict[str, Any]
                         mid=clean(m["mid"] if b["side"] == "yes" else 1 - m["mid"]), bid=bid, ask=ask, units=stake(b["fair"], b["cost"]), liquidity=m["liquidity"], fee=m["fee"],
                         token=(m["tokens"] or [None, None])[0 if b["side"] == "yes" else 1]))
     return sorted(out, key=lambda x: -x["ev"])
+
+
+def choose(ps: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The best game market and the best line of each player (lines of one player win and lose together)."""
+    best: dict[Any, dict[str, Any]] = {}
+    for p in sorted(ps, key=lambda x: -x["ev"]):
+        best.setdefault(p["pid"] if p["kind"] == "prop" else "game", p)
+    return list(best.values())
 
 
 def limit_price(p: dict[str, Any]) -> float:
