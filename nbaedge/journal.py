@@ -4,7 +4,8 @@ data/journal.json    games (last forecast and market price before the start) and
 data/lines/*.csv     one line per player and statistic with a trustworthy price, to check and later re-fit the blend
 
 A pick counts from the moment it first appears, at the price of that moment, whatever happens later. That is what somebody
-following the list would have got. The last price before the start gives the closing line value.
+following the list would have got. The closing line value compares it with the last price of the same offer before the start:
+above zero, the market has moved towards the pick.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from .market import blend
 
 LINE_COLUMNS = ["date", "gid", "pid", "stat", "line", "model", "mid", "bid", "ask", "plays", "actual", "hit"]
 VOID_AFTER = timedelta(days=3)
+LATE_START = timedelta(minutes=20)      # so long after the scheduled time a game that has not begun still counts as coming
 COMMIT_EVERY = timedelta(hours=11, minutes=30)
 
 
@@ -54,10 +56,12 @@ def take_newer(kept: Path, data: Path, now: datetime) -> bool:
 
 # ---------------------------------------------------------------- before the start
 def record(j: dict[str, Any], g: GameForecast, markets: list[dict[str, Any]], picks: list[dict[str, Any]], now: datetime, weight: float) -> None:
-    """Store the present forecast of a game that has not started, and picks seen for the first time."""
+    """Store the present forecast of a game that has not started, and picks seen for the first time. The caller passes only
+    games that have not begun; the ball goes up about 10 minutes after the scheduled time, so prices are followed until then."""
     game = g.game
-    if parse_time(game["tip"]) <= now:
+    if parse_time(game["tip"]) + LATE_START <= now:
         return
+    late = parse_time(game["tip"]) <= now                        # only the closing price is still of interest
     ml = next((m for m in markets if m["kind"] == "ml"), None)
     mid = ml["mid"] if ml and ml["ok"] else None
     old = j["games"].get(str(game["gid"])) or {}
@@ -81,18 +85,19 @@ def record(j: dict[str, Any], g: GameForecast, markets: list[dict[str, Any]], pi
         if x["gid"] == game["gid"] and x["status"] == "pending":
             seen[x["pid"] if x["kind"] == "prop" else "game"] = x
             m = prices.get(x["market"])
-            if m and m["ok"]:
-                x["close"] = clean(m["mid"] if x["side"] == "yes" else 1 - m["mid"])
+            if m and m["ok"] and m["book"] in ("both", x["side"]):
+                x["close"] = clean(m["ask"] if x["side"] == "yes" else 1 - m["bid"])      # the same offer that was bought
                 x["close_at"] = iso(now)
     current = {(x["market"], x["side"]) for x in picks}
     for x in seen.values():
-        x["live"] = (x["market"], x["side"]) in current          # still a value pick at the present price
-    for x in picks:
+        if not late:
+            x["live"] = (x["market"], x["side"]) in current      # still a value pick at the present price
+    for x in [] if late else picks:
         key = x["pid"] if x["kind"] == "prop" else "game"
         if key not in seen:
             keep = ("gid", "market", "kind", "stat", "pid", "player", "team", "line", "side", "price", "cost", "odds", "fair", "model", "edge", "ev", "mid", "units", "url")
             j["picks"].append({k: x.get(k) for k in keep} | dict(home=game["home"], away=game["away"], tip=game["tip"], date=game["date_et"], at=iso(now),
-                                                                 status="pending", live=True, close=x["mid"], close_at=iso(now)))
+                                                                 status="pending", live=True, close=x["price"], close_at=iso(now)))
 
 
 # ---------------------------------------------------------------- after the game
@@ -141,7 +146,7 @@ def grade(j: dict[str, Any], finals: dict[int, dict[str, Any]], boxes: dict[int,
             gain = 1 / x["cost"] - 1
             x.update(status="won" if won else "lost", actual=actual if x["kind"] == "prop" else None, score=f"{e['as_']}-{e['hs']}",
                      profit=clean(gain if won else -1.0, 3), profit_units=clean(x["units"] * (gain if won else -1.0), 3),
-                     clv=clean(x["close"] / x["cost"] - 1) if x.get("close") else None)
+                     clv=clean(x["close"] / x["price"] - 1) if x.get("close") and x["close_at"] > x["at"] else None)
             x.pop("live", None)
     return done
 
