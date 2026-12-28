@@ -179,9 +179,8 @@ def team_form(games: pd.DataFrame, now: datetime) -> dict[str, dict[str, Any]]:
 
 
 def token(m: dict[str, Any]) -> str | None:
-    """Token of "yes" for the price refresh in the browser; left out where the book is far from being usable."""
-    usable = m["mid"] is not None and m["spread"] <= 0.25 and 0.04 < m["mid"] < 0.96
-    return m["tokens"][0] if m["tokens"] and usable else None
+    """Token of "yes" for the price refresh in the browser; left out where the book cannot be used."""
+    return m["tokens"][0] if m["tokens"] and m["ok"] and 0.04 < m["mid"] < 0.96 else None
 
 
 def market_rows(markets: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -368,7 +367,8 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
     payload = dict(
         version=MODEL_VERSION, generated_at=iso(now), trained_at=params.get("trained_at"), last_game=str(games[games.final].date_et.max()), player_games=int(players.played.sum()),
         games_known=int(games.final.sum()), possessions=int(stints.n.sum()), sources=src.rows, blend=blend,
-        rules=dict(min_edge=market.MIN_EDGE, max_odds=market.MAX_ODDS, min_odds=market.MIN_ODDS, kelly=market.KELLY, stake=list(market.STAKE), night=market.NIGHT, max_spread=polymarket.MAX_SPREAD,
+        rules=dict(min_edge=market.MIN_EDGE, max_odds=market.MAX_ODDS, min_odds=market.MIN_ODDS, kelly=market.KELLY, stake=list(market.STAKE), night=market.NIGHT,
+                   max_gap=polymarket.MAX_GAP, far=polymarket.FAR, margin=polymarket.MARGIN,
                    min_liquidity=polymarket.MIN_LIQUIDITY, plays=market.PLAYS_NEEDED, void_days=journal.VOID_AFTER.days),
         teams={t: dict(name=team_name(t), city=v[2], nick=v[3], color=v[4], espn=v[0]) for t, v in TEAMS.items()},
         games=summaries, picks=all_picks, ratings=ratings_table(model, form, forecasts), record=journal.summary(j, lines_dir, blend["props"]),
@@ -377,7 +377,8 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
         report=report_)
     write_json(out / "data" / "index.json", payload)
     write_json(out / "data" / "props.json", dict(generated_at=iso(now), games=props))
-    LOG.info("%s games, %s picks, %s prop markets", len(summaries), len(all_picks), sum(len(x["lines"]) for x in props))
+    LOG.info("%s games, %s picks, %s prop markets, %s of them with a price to trust", len(summaries), len(all_picks), sum(len(x["lines"]) for x in props),
+             sum(m["ok"] for _, _, markets, _ in ready for m in markets if m["kind"] == "prop"))
     return payload
 
 

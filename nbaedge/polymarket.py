@@ -2,12 +2,13 @@
 
 A share pays 1 dollar when its outcome happens, so a price is a probability. Only the order book counts: to back an outcome
 one pays the best ask, to back the other side 1 - best bid. Takers also pay a fee of rate x price x (1 - price) per share
-(sports: rate 0.05, i.e. 1.25 cents at 50 cents). A thin book often shows a "price" of 50 cents that nobody would trade at,
-so markets with a wide spread or little money are kept but marked as unreliable.
+(sports: rate 0.05, i.e. 1.25 cents at 50 cents). An empty book often shows a "price" of 50 cents that nobody would trade at,
+so `judge` looks only at real offers and marks markets without them as unreliable.
 """
 from __future__ import annotations
 
 import json
+import math
 import re
 import time
 from datetime import datetime, timedelta
@@ -20,7 +21,9 @@ from .common import LOG, USER_AGENT, clean, iso, parse_time, team_code
 GAMMA = "https://gamma-api.polymarket.com/events/keyset"
 CLOB = "https://clob.polymarket.com"
 GAME_SLUG = re.compile(r"^nba-[a-z0-9]+-[a-z0-9]+-(\d{4}-\d{2}-\d{2})$")
-MAX_SPREAD = 0.12
+MAX_GAP = 1.0                      # log-odds between bid and ask up to which both sides count (38 against 62 cents, 2 against 5)
+FAR = 0.10                         # an offer this close to 0 or 1 opposite a real one is only a placeholder
+MARGIN = 0.15                      # log-odds between a market maker's offer and his own estimate, see `judge`
 MIN_LIQUIDITY = 100.0
 DEFAULT_FEE = 0.05
 PROPS = {"points": "pts", "rebounds": "reb", "assists": "ast", "threes": "fg3m", "steals": "stl", "blocks": "blk", "turnovers": "tov",
@@ -111,14 +114,38 @@ def parse_market(m: dict[str, Any], home: str, away: str) -> dict[str, Any] | No
     return judge(out)
 
 
+def _logit(p: float) -> float:
+    return math.log(p / (1 - p))
+
+
+def _expit(z: float) -> float:
+    return 1 / (1 + math.exp(-z))
+
+
 def judge(m: dict[str, Any]) -> dict[str, Any]:
-    """Middle of the book and whether it can be trusted. Used again whenever prices are renewed."""
-    bid, ask = m.get("bid"), m.get("ask")
-    m["mid"] = m["spread"] = None
+    """What the market thinks (`mid`), which sides have a real offer (`book`: both, yes, no) and whether the book can be
+    trusted (`ok`). Used again whenever prices are renewed; web/rules.js does the same.
+
+    In a normal book the middle of both prices is the market's chance. On player lines market makers mostly sell "over"
+    alone and the other side holds a placeholder of 1 to 9 cents. Their offer still tells what they think: on 28 December
+    2026 the offers on 137 lines followed the model with a correlation of 0.9 and stood 0.15 log-odds (3 to 4 cents)
+    higher. So the chance is read that much below the offer, and only the side on offer can become a pick.
+    """
+    m["mid"] = m["book"] = None
     m["ok"] = False
-    if bid is not None and ask is not None and bid < ask:
-        m["mid"], m["spread"] = round((bid + ask) / 2, 4), round(ask - bid, 4)
-        m["ok"] = m["spread"] <= MAX_SPREAD and m["liquidity"] >= MIN_LIQUIDITY
+    bid = m["bid"] if m.get("bid") is not None and 0 < m["bid"] < 1 else None
+    ask = m["ask"] if m.get("ask") is not None and 0 < m["ask"] < 1 else None
+    if bid is not None and ask is not None and bid >= ask:
+        return m
+    if bid is not None and ask is not None and _logit(ask) - _logit(bid) <= MAX_GAP + 1e-9:
+        m["book"], mid = "both", _expit((_logit(ask) + _logit(bid)) / 2)
+    elif ask is not None and ask <= 1 - FAR + 1e-9:
+        m["book"], mid = "yes", _expit(_logit(ask) - MARGIN)
+    elif bid is not None and bid >= FAR - 1e-9:
+        m["book"], mid = "no", _expit(_logit(bid) + MARGIN)
+    else:
+        return m
+    m["mid"], m["ok"] = round(mid, 4), m["liquidity"] >= MIN_LIQUIDITY
     return m
 
 
@@ -190,4 +217,4 @@ def depth(wanted: list[tuple[str, float]]) -> dict[str, float]:
     return out
 
 
-__all__ = ["events", "parse_event", "parse_market", "judge", "depth", "fee", "PolymarketError", "MAX_SPREAD", "MIN_LIQUIDITY"]
+__all__ = ["events", "parse_event", "parse_market", "judge", "depth", "fee", "PolymarketError", "MAX_GAP", "FAR", "MARGIN", "MIN_LIQUIDITY"]

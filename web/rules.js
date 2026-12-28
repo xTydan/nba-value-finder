@@ -5,15 +5,22 @@
   const logit = p => { p = Math.min(.995, Math.max(.005, p)); return Math.log(p / (1 - p)); };
   const blend = (model, market, w) => 1 / (1 + Math.exp(-(w * logit(model) + (1 - w) * logit(market))));
   const cost = (price, rate) => price > 0 && price < 1 ? price + rate * price * (1 - price) : null;
-  /* middle of the book, fair chance and the better side of a market; prices are those of "yes" (home, over) */
+  const lo = p => Math.log(p / (1 - p)), ex = z => 1 / (1 + Math.exp(-z));
+  /* What the market thinks (mid), which sides have a real offer (book: both, yes, no), fair chance and the better side; prices are
+     those of "yes" (home, over). See polymarket.judge: when only one side is on offer, the chance is read a margin below that offer. */
   function judge(m, rules) {
-    m.mid = m.spread = m.fair = m.best = null; m.ok = false;
-    if (m.bid == null || m.ask == null || m.bid >= m.ask) return m;
-    m.mid = (m.bid + m.ask) / 2; m.spread = m.ask - m.bid;
-    m.ok = m.spread <= rules.max_spread + 1e-9 && m.liquidity >= rules.min_liquidity;
+    m.mid = m.fair = m.best = m.book = null; m.ok = false;
+    const bid = m.bid > 0 && m.bid < 1 ? m.bid : null, ask = m.ask > 0 && m.ask < 1 ? m.ask : null, e = 1e-9;
+    if (bid != null && ask != null && bid >= ask) return m;
+    if (bid != null && ask != null && lo(ask) - lo(bid) <= rules.max_gap + e) { m.book = 'both'; m.mid = ex((lo(ask) + lo(bid)) / 2); }
+    else if (ask != null && ask <= 1 - rules.far + e) { m.book = 'yes'; m.mid = ex(lo(ask) - rules.margin); }
+    else if (bid != null && bid >= rules.far - e) { m.book = 'no'; m.mid = ex(lo(bid) + rules.margin); }
+    else return m;
+    m.ok = m.liquidity >= rules.min_liquidity;
     if (!m.ok || m.model == null) return m;
     m.fair = blend(m.model, m.mid, m.w);
     for (const [side, p, q, price] of [['yes', m.fair, m.model, m.ask], ['no', 1 - m.fair, 1 - m.model, 1 - m.bid]]) {
+      if (m.book !== 'both' && m.book !== side) continue;
       const c = cost(price, m.fee);
       if (c && c < 1 && (!m.best || p - c > m.best.edge)) m.best = { side, price, cost: c, odds: 1 / c, fair: p, model: q, edge: p - c, ev: p / c - 1 };
     }

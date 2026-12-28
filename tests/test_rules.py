@@ -42,10 +42,33 @@ def test_value_of_both_sides_includes_the_fee():
 
 
 def test_no_value_without_a_trustworthy_price():
-    for x in (m(bid=0.10, ask=0.60), m(liquidity=10), m(bid=None), m(model=None), m(bid=0.5, ask=0.5)):
+    for x in (m(bid=0.08, ask=0.93), m(liquidity=10), m(bid=None, ask=None), m(model=None), m(bid=0.5, ask=0.5), m(bid=0.05, ask=None), m(bid=None, ask=0.97)):
         mk.value(x, 0.5)
         assert x["fair"] is None and x["best"] is None and not mk.is_pick(x)
 
+
+def test_only_the_side_on_offer_can_be_a_pick():
+    """Player lines as they stood on 28 December 2026: "over" for sale, a placeholder of 1 cent on the other side."""
+    x = m(kind="prop", stat="reb", pid=1, line=6.5, bid=0.01, ask=0.49, model=0.531, liquidity=865)
+    mk.value(x, 0.45)
+    assert x["book"] == "yes" and x["ok"] and 0.44 < x["mid"] < 0.46                 # read below the offer, not at 25 cents
+    assert x["best"]["side"] == "yes" and not mk.is_pick(x, 0.97)
+    cheap = m(kind="prop", stat="reb", pid=1, line=6.5, bid=None, ask=0.49, model=0.72, liquidity=865)
+    mk.value(cheap, 0.45)
+    assert cheap["best"]["side"] == "yes" and mk.is_pick(cheap, 0.97)
+    unlikely = m(kind="prop", stat="reb", pid=1, line=6.5, bid=0.01, ask=0.49, model=0.10, liquidity=865)
+    mk.value(unlikely, 0.45)
+    assert unlikely["best"]["side"] == "yes" and unlikely["best"]["edge"] < 0        # "under" would be right, but nobody sells it
+    mirror = m(bid=0.51, ask=0.99, model=0.30)
+    mk.value(mirror, 0.45)
+    assert mirror["book"] == "no" and mirror["best"]["side"] == "no" and mirror["mid"] == pytest.approx(1 - pm.judge(dict(bid=None, ask=0.49, liquidity=500))["mid"], abs=1e-3)
+
+
+def test_a_wide_book_asks_for_a_bigger_disagreement():
+    tight, wide = m(bid=0.48, ask=0.50, model=0.66), m(bid=0.40, ask=0.58, model=0.66)
+    for x in (tight, wide):
+        mk.value(x, 0.45)
+    assert tight["book"] == wide["book"] == "both" and mk.is_pick(tight) and not mk.is_pick(wide)
 
 def test_pick_limits():
     good = m(model=0.75)
@@ -94,27 +117,28 @@ def test_player_names():
 # ---------------------------------------------------------------- the browser judges like the server
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_rules_js(tmp_path):
-    rules = dict(min_edge=mk.MIN_EDGE, max_odds=mk.MAX_ODDS, min_odds=mk.MIN_ODDS, kelly=mk.KELLY, stake=list(mk.STAKE), max_spread=pm.MAX_SPREAD, min_liquidity=pm.MIN_LIQUIDITY, plays=mk.PLAYS_NEEDED)
+    rules = dict(min_edge=mk.MIN_EDGE, max_odds=mk.MAX_ODDS, min_odds=mk.MIN_ODDS, kelly=mk.KELLY, stake=list(mk.STAKE), max_gap=pm.MAX_GAP, far=pm.FAR, margin=pm.MARGIN, min_liquidity=pm.MIN_LIQUIDITY, plays=mk.PLAYS_NEEDED)
     cases = [dict(kind=kind, bid=b, ask=round(b + s, 3), model=q, liquidity=liq, fee=f, w=w, plays=pl)
-             for kind, w in (("ml", 0.35), ("prop", 0.45)) for b in (0.03, 0.22, 0.48, 0.81, 0.95) for s in (0.01, 0.05, 0.12, 0.13) for q in (0.04, 0.35, 0.62, 0.97)
+             for kind, w in (("ml", 0.35), ("prop", 0.45)) for b in (0.0, 0.01, 0.08, 0.22, 0.48, 0.81, 0.95) for s in (0.01, 0.05, 0.12, 0.3, 0.48, 0.9) for q in (0.04, 0.35, 0.62, 0.97)
              for liq in (50, 5000) for f in (0.0, 0.05) for pl in (0.5, 0.97) if b + s < 1]
     (tmp_path / "in.json").write_text(json.dumps(dict(rules=rules, cases=cases)))
     script = f"""const R=require({json.dumps(str(ROOT / 'web' / 'rules.js'))}),{{rules,cases}}=JSON.parse(require('fs').readFileSync({json.dumps(str(tmp_path / 'in.json'))}));
-    console.log(JSON.stringify(cases.map(c=>{{const m=R.judge({{...c}},rules);return [m.ok,m.fair,m.best&&m.best.side,m.best&&m.best.cost,m.best&&m.best.ev,R.isValue(m,rules,c.plays),m.best?R.stake(m.best.fair,m.best.cost,rules):null]}})))"""
+    console.log(JSON.stringify(cases.map(c=>{{const m=R.judge({{...c}},rules);return [m.ok,m.fair,m.best&&m.best.side,m.best&&m.best.cost,m.best&&m.best.edge,R.isValue(m,rules,c.plays),m.best?R.stake(m.best.fair,m.best.cost,rules):null,m.book]}})))"""
     got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=60).stdout)
     picks = 0
-    for c, (ok, fair, side, cost, ev, val, units) in zip(cases, got):
-        x = pm.judge(dict(c, open=True))
+    for c, (ok, fair, side, cost, edge, val, units, book) in zip(cases, got):
+        x = pm.judge(dict(c))
+        assert book == x["book"], c
         mk.value(x, c["w"])
         assert ok == x["ok"], c
         if not ok:
             assert fair is None and not val
             continue
-        assert fair == pytest.approx(x["fair"], abs=2e-4)
+        assert fair == pytest.approx(x["fair"], abs=4e-4)
         b = x["best"]
         assert (side is None) == (b is None)
         if b:
-            assert side == b["side"] and cost == pytest.approx(b["cost"], abs=1e-4) and ev == pytest.approx(b["ev"], abs=2e-3)
+            assert side == b["side"] and cost == pytest.approx(b["cost"], abs=1e-4) and edge == pytest.approx(b["edge"], abs=5e-4)     # the server rounds to 4 places
             assert units == pytest.approx(mk.stake(b["fair"], b["cost"]), abs=0.12)
             if abs(b["edge"] - mk.MIN_EDGE) > 1e-3 and abs(b["odds"] - mk.MAX_ODDS) > 1e-2 and abs(b["odds"] - mk.MIN_ODDS) > 1e-2:
                 assert val == mk.is_pick(x, c["plays"]), (c, b)

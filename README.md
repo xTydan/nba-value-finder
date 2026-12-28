@@ -11,6 +11,7 @@ Strona: https://xtydan.github.io/nba-value-finder/
 3. **Mecz.** Siła składów, dopasowanie drużyn, parkiet, zmęczenie i tempo dają przewagę i sumę punktów. Rozkład przewagi jest zmierzony na dawnych meczach, bo mecz nie może skończyć się remisem i zwykła krzywa myli się przy małych handicapach.
 4. **Propsy.** Minuty × tempo × statystyki poprawione o siłę rywali × to, na co pozwala dzisiejszy przeciwnik, a potem poprawka z uczenia maszynowego. Wynikiem jest szansa każdej liczby punktów, zbiórek, asyst itd., więc model odpowiada na dowolną linię.
 5. **Uczciwa szansa.** Model połączony z ceną rynku: 40% wagi modelu przy meczach, 45% przy propsach. Typ powstaje, gdy uczciwa szansa jest o co najmniej 3 punkty procentowe wyższa niż pełny koszt (cena i opłata Polymarket), kurs nie przekracza 4.00 i znany jest raport o kontuzjach obu drużyn (zwykle wieczorem dzień przed meczem).
+   Na propsach zwykle da się kupić tylko „powyżej” (po drugiej stronie stoi sztuczna oferta za 1–9 centów). Szansa rynku to wtedy cena pomniejszona o typowy narzut sprzedawcy, 3–4 centy, i typ może być tylko na „powyżej”.
 6. **Stawka.** Jedna czwarta Kelly'ego, najwyżej 3 jednostki na typ i ok. 20 na całą noc. Jednostka to 1% budżetu.
 
 ## Czy działa
