@@ -185,6 +185,20 @@ def test_closing_price_is_taken_until_the_ball_goes_up():
     assert j["picks"][0]["close"] == pytest.approx(0.58) and j["games"]["1"]["p"] == 0.66
 
 
+def test_always_on_the_favourite_of_the_model():
+    j = dict(version=1, games={}, picks=[])
+    journal.record(j, game(), [m(kind="ml", line=None)], [], NOW, 0.35)
+    e = j["games"]["1"]
+    assert e["cost_home"] > e["mid"] and e["cost_home"] + e["cost_away"] > 1                      # both sides cost more than the middle
+    f = journal.favourite(dict(p=0.7447, mid=0.655, correct=False))                              # recorded before costs were kept
+    assert f["about"] and f["cost"] == pytest.approx(0.6712, abs=1e-3) and (f["flat"], f["stake"], f["kelly"]) == (-1.0, 3.0, -3.0)
+    f = journal.favourite(dict(p=0.30, mid=0.4, cost_home=0.42, cost_away=0.64, correct=True))      # the away team is the favourite
+    assert not f["about"] and f["cost"] == 0.64 and f["flat"] == pytest.approx(0.5625, abs=1e-3) and f["stake"] == 3.0
+    f = journal.favourite(dict(p=0.60, mid=0.7, cost_home=0.72, cost_away=0.31, correct=True))
+    assert f["stake"] == 0 and f["kelly"] == 0 and f["flat"] > 0                                 # too dear: Kelly stays out, the flat bet does not
+    assert journal.favourite(dict(p=0.6, mid=None, correct=True)) == {} == journal.favourite(dict(p=0.6, mid=0.6, cost_home=None, cost_away=0.4, correct=True))
+
+
 def test_one_pick_per_game_and_per_player():
     j = dict(version=1, games={}, picks=[])
     journal.record(j, game(), [], [pick(), pick(market="11", kind="prop", pid=7, stat="pts", line=20.5), pick(market="12", kind="prop", pid=8, stat="ast", line=5.5)], NOW, 0.35)
