@@ -385,8 +385,8 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
                    min_liquidity=polymarket.MIN_LIQUIDITY, plays=market.PLAYS_NEEDED, void_days=journal.VOID_AFTER.days),
         teams={t: dict(name=team_name(t), city=v[2], nick=v[3], color=v[4], espn=v[0]) for t, v in TEAMS.items()},
         games=summaries, picks=all_picks, ratings=ratings_table(model, form, forecasts), record=journal.summary(j, lines_dir, blend["props"]),
-        history=dict(picks=[{k: p.get(k) for k in HISTORY} for p in history_picks], games=sorted(({"gid": int(k), **{c: e.get(c) for c in ("tip", "date", "home", "away", "p", "margin", "total", "mid", "fair", "status", "hs", "as_", "correct")}}
-                                                               for k, e in j["games"].items() if e["status"] == "final"), key=lambda e: e["tip"], reverse=True)[:300]),
+        history=dict(picks=[{k: p.get(k) for k in HISTORY} for p in history_picks], games=sorted(({"gid": int(k), **{c: e.get(c) for c in ("tip", "date", "home", "away", "p", "margin", "total", "mid", "fair", "status", "hs", "as_", "correct")}, **journal.favourite(e)}
+                                                               for k, e in j["games"].items() if e["status"] == "final"), key=lambda e: e["tip"], reverse=True)),
         report=report_)
     write_json(out / "data" / "index.json", payload)
     write_json(out / "data" / "props.json", dict(generated_at=iso(now), games=props))

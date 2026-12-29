@@ -18,7 +18,7 @@ from typing import Any
 
 from .common import clean, iso, parse_time, read_json, write_json
 from .live import GameForecast
-from .market import blend
+from .market import KELLY, STAKE, UNIT, blend, cost
 
 LINE_COLUMNS = ["date", "gid", "pid", "stat", "line", "model", "mid", "bid", "ask", "plays", "actual", "hit"]
 VOID_AFTER = timedelta(days=3)
@@ -65,6 +65,9 @@ def record(j: dict[str, Any], g: GameForecast, markets: list[dict[str, Any]], pi
     ml = next((m for m in markets if m["kind"] == "ml"), None)
     mid = ml["mid"] if ml and ml["ok"] else None
     old = j["games"].get(str(game["gid"])) or {}
+    # what a bet on either team costs, fee included; kept from the last refresh that had a price
+    home = cost(ml["ask"], ml["fee"]) if mid is not None and ml["book"] in ("both", "yes") else None
+    away = cost(1 - ml["bid"], ml["fee"]) if mid is not None and ml["book"] in ("both", "no") else None
     p = g.home_wins()
     lines = []
     by: dict[tuple[int, str], dict[str, Any]] = {}
@@ -78,6 +81,7 @@ def record(j: dict[str, Any], g: GameForecast, markets: list[dict[str, Any]], pi
     j["games"][str(game["gid"])] = dict(
         tip=game["tip"], date=game["date_et"], home=game["home"], away=game["away"], p=clean(p), margin=clean(g.margin, 2), total=clean(g.total, 1),
         mid=mid if mid is not None else old.get("mid"), fair=clean(blend(p, mid, weight)) if mid is not None else old.get("fair"),
+        cost_home=clean(home) if mid is not None else old.get("cost_home"), cost_away=clean(away) if mid is not None else old.get("cost_away"),
         at=iso(now), status="pending", lines=lines or old.get("lines") or [])
     prices = {m["id"]: m for m in markets}
     seen = {}
@@ -161,6 +165,24 @@ def _append(path: Path, rows: list[list[Any]]) -> None:
         if new:
             w.writerow(LINE_COLUMNS)
         w.writerows(rows)
+
+
+# ---------------------------------------------------------------- always on the model's favourite
+HALF_SPREAD, FEE = 0.005, 0.05          # for games recorded before both costs were kept: a typical book of a game
+
+
+def favourite(e: dict[str, Any]) -> dict[str, Any]:
+    """What a bet on the team the model favours would have brought, whatever the price: 1 unit flat, and a quarter Kelly on the
+    model's own chance (nothing when the price is worse than that chance). Empty when the game had no price."""
+    home = e["p"] >= 0.5
+    c, about = e.get("cost_home" if home else "cost_away"), False
+    if c is None and "cost_home" not in e and e.get("mid") is not None:
+        c, about = cost((e["mid"] if home else 1 - e["mid"]) + HALF_SPREAD, FEE), True
+    if c is None or not 0 < c < 1:
+        return {}
+    p, gain = max(e["p"], 1 - e["p"]), 1 / c - 1 if e["correct"] else -1.0
+    units = round(min(STAKE[1], max(0.0, KELLY * (p - c) / (1 - c) / UNIT)), 1)
+    return dict(cost=clean(c), about=about, stake=units, flat=clean(gain, 3), kelly=clean(units * gain, 3))
 
 
 # ---------------------------------------------------------------- summary
