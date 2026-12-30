@@ -81,6 +81,7 @@ KEPT = NOW / "record"
 SITE = "https://xtydan.github.io/nba-value-finder/"
 # Microsoft's viewer shows a public workbook in the browser, nothing is downloaded
 SHEET = "https://view.officeapps.live.com/op/view.aspx?src=" + quote(SITE + FILE, safe="")
+ROI = {"Wszystkie": "ROI"}          # results of balance() shown above the table
 NOTES = ("Kurs, stawka i szansa pochodzą z chwili, gdy typ pierwszy raz się pojawił.", "Kurs zawiera opłatę Polymarket.")
 STAT = {"pts": "pkt", "reb": "zb.", "ast": "as.", "fg3m": "trójek", "stl": "przechw.", "blk": "bl.", "tov": "strat", "pra": "pkt+zb+as", "pr": "pkt+zb", "pa": "pkt+as", "ra": "zb+as", "bs": "bl+przechw."}
 KIND = {"prop": "Zawodnik", "ml": "Zwycięzca", "spread": "Handicap", "total": "Suma punktów", "team_total": "Punkty drużyny"}
@@ -157,6 +158,19 @@ def tally(bets: list[tuple[float, float]]) -> dict[str, Any]:
     return dict(n=n, won=sum(g > 0 for g, _ in bets), flat=flat, staked=staked, kelly=kelly, roi=flat / n if n else None, kroi=kelly / staked if staked else None)
 
 
+def roi_line(name: str, t: dict[str, Any]) -> str:
+    if not t["n"]:
+        return f"{name}: brak rozliczonych typów"
+    return f"{name}: {signed(100 * t['roi'])}% (1 j.), {signed(100 * t['kroi'])}% (¼ Kelly)"
+
+
+def summary(picks: list[dict[str, Any]]) -> list[str]:
+    """The lines above the table: visible as soon as the file is opened."""
+    results = balance(picks)
+    t, waiting = next(iter(results.values())), sum(x["status"] == "pending" for x in picks)
+    return [roi_line(name, results[key]) for key, name in ROI.items()] + [f"Trafione {t['won']} z {t['n']}, czekają na wynik: {waiting}"]
+
+
 def workbook(picks: list[dict[str, Any]], now: datetime) -> bytes:
     """All picks, the newest first, and the balance. Plain values, so every phone shows them."""
     out = io.BytesIO()
@@ -168,13 +182,16 @@ def workbook(picks: list[dict[str, Any]], now: datetime) -> bytes:
             "gain": wb.add_format(base | dict(num_format="+0.00;-0.00;0.00")), "int": wb.add_format(base | dict(num_format="0"))}
     good, bad = wb.add_format(dict(font_color="#0B6B3A", bg_color="#DDF3E6")), wb.add_format(dict(font_color="#A4262C", bg_color="#FBE3E4"))
     title, small = wb.add_format(base | dict(bold=True, font_size=16)), wb.add_format(base | dict(font_color="#5B6B7F"))
-    ws, total = wb.add_worksheet("Typy"), wb.add_worksheet("Bilans")
+    ws, total = wb.add_worksheet("Typy"), wb.add_worksheet("ROI i bilans")
     rows = sorted(picks, key=lambda x: (x["at"], x.get("tip") or ""), reverse=True)
-    ws.set_row(0, 32)
+    lines = summary(picks)
+    ws.set_row(0, 19 * len(lines) + 4)
+    ws.merge_range(0, 0, 0, 2, "\n".join(lines), wb.add_format(base | dict(bold=True, font_size=12, text_wrap=True, bg_color="#EAF1FB")))
+    ws.set_row(1, 32)
     for c, (name, width, kind, value) in enumerate(COLUMNS):
         ws.set_column(c, c, width)
-        ws.write_string(0, c, name, head)
-        for r, x in enumerate(rows, 1):
+        ws.write_string(1, c, name, head)
+        for r, x in enumerate(rows, 2):
             v = value(x)
             if v is None:
                 ws.write_blank(r, c, None, form[kind])
@@ -185,28 +202,28 @@ def workbook(picks: list[dict[str, Any]], now: datetime) -> bytes:
             else:
                 ws.write_number(r, c, v, form[kind])
     if rows:
-        ws.autofilter(0, 0, len(rows), len(COLUMNS) - 1)
+        ws.autofilter(1, 0, len(rows) + 1, len(COLUMNS) - 1)
         for c, (name, _, kind, _) in enumerate(COLUMNS):
             if kind == "gain":
-                ws.conditional_format(1, c, len(rows), c, dict(type="cell", criteria=">", value=0, format=good))
-                ws.conditional_format(1, c, len(rows), c, dict(type="cell", criteria="<", value=0, format=bad))
+                ws.conditional_format(2, c, len(rows) + 1, c, dict(type="cell", criteria=">", value=0, format=good))
+                ws.conditional_format(2, c, len(rows) + 1, c, dict(type="cell", criteria="<", value=0, format=bad))
             if name == "Status":
-                ws.conditional_format(1, c, len(rows), c, dict(type="cell", criteria="==", value='"trafiony"', format=good))
-                ws.conditional_format(1, c, len(rows), c, dict(type="cell", criteria="==", value='"nietrafiony"', format=bad))
-    ws.freeze_panes(1, 0)                                      # on a phone frozen columns would fill the screen
+                ws.conditional_format(2, c, len(rows) + 1, c, dict(type="cell", criteria="==", value='"trafiony"', format=good))
+                ws.conditional_format(2, c, len(rows) + 1, c, dict(type="cell", criteria="==", value='"nietrafiony"', format=bad))
+    ws.freeze_panes(2, 0)                                      # on a phone frozen columns would fill the screen
     ws.set_landscape()
     ws.fit_to_pages(1, 0)
-    ws.repeat_rows(0)
+    ws.repeat_rows(1)
     total.set_column(0, 0, 32)
     total.set_column(1, 4, 16)
-    total.write_string(0, 0, f"{TITLE}: bilans typów", title)
+    total.write_string(0, 0, f"{TITLE}: ROI i bilans typów", title)
     total.write_string(1, 0, f"Stan z {local(iso(now)):%d.%m.%Y, %H:%M}. Jednostka to 1% budżetu.", small)
     results = balance(picks)
     for c, name in enumerate(["", *results]):
         total.write_string(3, c, name, head)
     waiting = sum(x["status"] == "pending" for x in picks)
-    lines = [("Rozliczone typy", "int", "n"), ("Trafione", "int", "won"), ("Skuteczność", "pct", None), ("Zysk, stawka 1 j. (j.)", "gain", "flat"), ("Zwrot, stawka 1 j.", "spct", "roi"),
-             ("Postawione, ¼ Kelly (j.)", "stake", "staked"), ("Zysk, ¼ Kelly (j.)", "gain", "kelly"), ("Zwrot, ¼ Kelly", "spct", "kroi")]
+    lines = [("Rozliczone typy", "int", "n"), ("Trafione", "int", "won"), ("Skuteczność", "pct", None), ("Zysk, stawka 1 j. (j.)", "gain", "flat"), ("ROI, stawka 1 j.", "spct", "roi"),
+             ("Postawione, ¼ Kelly (j.)", "stake", "staked"), ("Zysk, ¼ Kelly (j.)", "gain", "kelly"), ("ROI, ¼ Kelly", "spct", "kroi")]
     for r, (name, kind, key) in enumerate(lines, 4):
         total.write_string(r, 0, name, form["text"])
         for c, t in enumerate(results.values(), 1):
