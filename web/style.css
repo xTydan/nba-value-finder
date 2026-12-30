@@ -73,7 +73,7 @@ a.game:hover { border-color: var(--blue-line); box-shadow: 0 2px 4px rgba(15, 34
 
 /* ---------------------------------------------------------------- chips and values */
 .odds { display: inline-block; min-width: 50px; text-align: center; padding: 3px 7px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 700; font-size: 14.500px; font-variant-numeric: tabular-nums; }
-.odds.val { background: var(--green-soft); border-color: var(--green-line); color: var(--green); } .odds.none { color: var(--faint); font-weight: 500; }
+.odds.val { background: var(--green-soft); border-color: var(--green-line); color: var(--green); } .odds.best { border-color: var(--blue); color: var(--blue); } .sd { display: block; font-size: 12px; font-weight: 500; line-height: 1.2; } .odds.none { color: var(--faint); font-weight: 500; }
 .tag { display: inline-block; padding: 2px 8px; border-radius: 7px; font-weight: 700; font-size: 12.500px; line-height: 19px; background: var(--head); color: var(--ink2); border: 1px solid var(--line); white-space: nowrap; }
 .tag.val, .tag.won { background: var(--green-soft); color: var(--green); border-color: var(--green-line); } .tag.lost { background: var(--red-soft); color: var(--red); border-color: #f6cdc9; } .tag.live, .tag.doubt { background: var(--orange-soft); color: var(--orange); border-color: var(--orange-line); }
 .pos { color: var(--green); font-weight: 700; } .neg { color: var(--red); font-weight: 700; } .dim { color: var(--muted); }
