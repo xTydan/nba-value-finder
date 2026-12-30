@@ -15,7 +15,7 @@ from typing import Any
 
 import pandas as pd
 
-from . import MODEL_VERSION, espn, forecast as fc, history, journal, market, polymarket
+from . import MODEL_VERSION, espn, discord, forecast as fc, history, journal, market, polymarket
 from .availability import UNCERTAIN, league_report, line_ups_known, players_status
 from .book import replay
 from .common import (CODES, DATA, LOG, MODELS, NOW, ROOT, TEAMS, WARSAW, clean, day_number, iso, name_key, parse_time, read_json, season_of,
@@ -420,6 +420,7 @@ def main() -> int:
     shutil.copytree(WEB, args.out, dirs_exist_ok=True)
     due = journal.take_newer(KEPT, args.data, now)
     page = build(now, args.out, data=args.data)
+    (args.out / discord.FILE).write_bytes(discord.workbook(journal.load(args.data / "journal.json")["picks"], now))
     journal.copy(args.data, KEPT)
     if os.getenv("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:

@@ -1,4 +1,6 @@
-"""Messages about new picks on a private Discord channel, each with a fresh workbook of all picks.
+"""Messages about new picks on a private Discord channel, and the workbook of all picks.
+
+The workbook is published with the page after every refresh, always at the same address (see SHEET), and opens in the browser.
 
     python -m nbaedge.discord        after a refresh; needs the address of the channel's webhook in DISCORD_WEBHOOK
 
@@ -20,6 +22,7 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import requests
 import xlsxwriter
@@ -72,9 +75,12 @@ def lowest(odds: float) -> str:
 
 
 # ---------------------------------------------------------------- what a pick of this site looks like
-TITLE, ICON, FILE, FROZEN = "NBAEDGE", "🏀", "nbaedge-typy.xlsx", 2
+TITLE, ICON, FILE = "NBAEDGE", "🏀", "nbaedge-typy.xlsx"
 PAGE = "https://xtydan.github.io/nba-value-finder/#/mecz/"
 KEPT = NOW / "record"
+SITE = "https://xtydan.github.io/nba-value-finder/"
+# Microsoft's viewer shows a public workbook in the browser, nothing is downloaded
+SHEET = "https://view.officeapps.live.com/op/view.aspx?src=" + quote(SITE + FILE, safe="")
 NOTES = ("Kurs, stawka i szansa pochodzą z chwili, gdy typ pierwszy raz się pojawił.", "Kurs zawiera opłatę Polymarket.")
 STAT = {"pts": "pkt", "reb": "zb.", "ast": "as.", "fg3m": "trójek", "stl": "przechw.", "blk": "bl.", "tov": "strat", "pra": "pkt+zb+as", "pr": "pkt+zb", "pa": "pkt+as", "ra": "zb+as", "bs": "bl+przechw."}
 KIND = {"prop": "Zawodnik", "ml": "Zwycięzca", "spread": "Handicap", "total": "Suma punktów", "team_total": "Punkty drużyny"}
@@ -187,7 +193,7 @@ def workbook(picks: list[dict[str, Any]], now: datetime) -> bytes:
             if name == "Status":
                 ws.conditional_format(1, c, len(rows), c, dict(type="cell", criteria="==", value='"trafiony"', format=good))
                 ws.conditional_format(1, c, len(rows), c, dict(type="cell", criteria="==", value='"nietrafiony"', format=bad))
-    ws.freeze_panes(1, FROZEN)
+    ws.freeze_panes(1, 0)                                      # on a phone frozen columns would fill the screen
     ws.set_landscape()
     ws.fit_to_pages(1, 0)
     ws.repeat_rows(0)
@@ -215,13 +221,14 @@ def workbook(picks: list[dict[str, Any]], now: datetime) -> bytes:
 
 
 # ---------------------------------------------------------------- sending
-def send(url: str, content: str, embeds: list[dict[str, Any]], file: tuple[str, bytes] | None = None, post: Callable[..., Any] = requests.post, sleep: Callable[[float], None] = time.sleep) -> None:
+LINK = f"📊 [Excel: wszystkie typy i bilans](<{SHEET}>)"
+
+
+def send(url: str, content: str, embeds: list[dict[str, Any]], post: Callable[..., Any] = requests.post, sleep: Callable[[float], None] = time.sleep) -> None:
     body = dict(username=TITLE, content=content[:2000], embeds=embeds, allowed_mentions=dict(parse=[]))
     why = ""
     for attempt in range(TRIES):
         files = {"payload_json": (None, json.dumps(body, ensure_ascii=False), "application/json")}
-        if file:
-            files["files[0]"] = (file[0], file[1], "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
         try:
             r = post(url, params={"wait": "true"}, files=files, timeout=30)
         except requests.RequestException as exc:
@@ -250,11 +257,10 @@ def announce(j: dict[str, Any], url: str, now: datetime, post: Callable[..., Any
     if not fresh:
         return 0
     first = len(fresh) == len(j["picks"]) and any(x["at"] < j["at"] for x in fresh)
-    # picks made before the channel was connected, and matches that began before the message could be sent, are only in the workbook
+    # picks made before the channel was connected, and matches that began before the message could be sent, are not announced
     news = [x for x in fresh if x["status"] == "pending" and (not x.get("tip") or parse_time(x["tip"]) > now) and not (first and x["at"] < j["at"])]
-    file = (FILE, workbook(j["picks"], now))
     if first:
-        send(url, f"{ICON} **{TITLE}**: powiadomienia działają. Każdy nowy typ pojawi się tutaj z aktualnym plikiem Excel. W załączniku wszystkie dotychczasowe typy ({len(j['picks'])}).", [], file, post, sleep)
+        send(url, f"{ICON} **{TITLE}**: powiadomienia działają. Każdy nowy typ pojawi się tutaj.\n{LINK}", [], post, sleep)
     for x in fresh:
         if x not in news:
             x["told"] = iso(now)
@@ -263,8 +269,8 @@ def announce(j: dict[str, Any], url: str, now: datetime, post: Callable[..., Any
     parts = [news[i:i + PER_MESSAGE] for i in range(0, len(news), PER_MESSAGE)]
     for i, part in enumerate(parts):
         n = len(part)
-        text = f"{ICON} {'Nowy typ' if n == 1 else f'{n} ' + plural(n, 'nowy typ', 'nowe typy', 'nowych typów')}: " + "; ".join(short(x) for x in part)
-        send(url, text, [embed(x) for x in part], file if i == len(parts) - 1 else None, post, sleep)
+        text = f"{ICON} {'Nowy typ' if n == 1 else f'{n} ' + plural(n, 'nowy typ', 'nowe typy', 'nowych typów')}: " + "; ".join(short(x) for x in part) + (f"\n{LINK}" if i == len(parts) - 1 else "")
+        send(url, text, [embed(x) for x in part], post, sleep)
         for x in part:
             x["told"] = iso(now)
         saved()

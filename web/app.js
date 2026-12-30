@@ -387,7 +387,7 @@
   }
   function pageHistory() {
     view.innerHTML = head('Każda prognoza zapisana przed meczem', 'Historia', ui.hist === 'value' ? 'Czy granie typów z listy się opłaca, przy dwóch sposobach stawkowania.' : 'Jak często model trafia zwycięzców i linie, także bez typów.') +
-      `<div class="pills" style="margin-bottom:14px" role="group" aria-label="Część historii">${HTABS.map(([k, n]) => `<button class="pill${ui.hist === k ? ' on' : ''}" aria-pressed="${ui.hist === k}" data-hist="${k}">${n}</button>`).join('')}</div>` + (ui.hist === 'value' ? historyValue() : historyModel());
+      `<div class="pills" style="margin-bottom:14px" role="group" aria-label="Część historii">${HTABS.map(([k, n]) => `<button class="pill${ui.hist === k ? ' on' : ''}" aria-pressed="${ui.hist === k}" data-hist="${k}">${n}</button>`).join('')}</div>` + (ui.hist === 'value' ? `<p style="margin:0 0 14px"><a class="btn" target="_blank" rel="noopener" href="https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent('https://xtydan.github.io/nba-value-finder/nbaedge-typy.xlsx')}">Otwórz w Excelu</a></p>` + historyValue() : historyModel());
   }
   function pointCurve(box, clientX) {
     const pts = JSON.parse(box.dataset.curve), r = box.getBoundingClientRect(), at = (clientX - r.left) / r.width * 100, p = pts.reduce((a, b) => Math.abs(b[0] - at) < Math.abs(a[0] - at) ? b : a), mark = $('u', box), tip = $('.tip', box);
