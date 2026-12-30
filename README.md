@@ -55,7 +55,7 @@ Prawdziwy sprawdzian to zakładka **Historia**: każda prognoza jest zapisana pr
 ## Co robi się samo
 
 - `pages.yml`: nowe dane, prognozy i publikacja strony. Od 9 godzin przed pierwszym meczem do ostatniego rozpoczęcia co 30 minut, w ostatnich 3 godzinach co 15. Poza tym kilka razy dziennie. Dwa razy dziennie zapisuje historię w `data/`.
-- Discord: po każdym odświeżeniu `nbaedge/discord.py` wysyła nowe typy na prywatny kanał, razem z plikiem Excel ze wszystkimi typami i bilansem. Adres webhooka kanału jest w sekrecie repozytorium `DISCORD_WEBHOOK`. Bez niego nic nie jest wysyłane.
+- Discord: po każdym odświeżeniu `nbaedge/discord.py` wysyła nowe typy na prywatny kanał z linkiem do pliku Excel ze wszystkimi typami i bilansem. Plik (`nbaedge-typy.xlsx`) powstaje przy każdym odświeżeniu, leży obok strony zawsze pod tym samym adresem i otwiera się w przeglądarce. Adres webhooka kanału jest w sekrecie repozytorium `DISCORD_WEBHOOK`. Bez niego nic nie jest wysyłane.
 - `timer.yml`: budzik poprzedniego. GitHub uruchamia zadania z harmonogramu tylko kilka razy na dobę, więc każde odświeżenie samo zamawia następne.
 - `train.yml`: raz w miesiącu od listopada do kwietnia uczy modele od nowa. Jeśli nowe wypadają gorzej, zostają stare.
 - `tests.yml`: testy po każdej zmianie kodu.

@@ -2,6 +2,7 @@
 import io
 import json
 import zipfile
+from pathlib import Path
 
 import pytest
 import requests
@@ -34,7 +35,7 @@ class Channel:
         if isinstance(a, Exception):
             raise a
         if a.status_code < 300:
-            self.got.append((json.loads(files["payload_json"][1]), files.get("files[0]")))
+            self.got.append((json.loads(files["payload_json"][1]), set(files)))
         return a
 
 
@@ -53,7 +54,7 @@ def tell(j, channel, **kw):
 OLD = dict(at="2026-12-29T10:00:00Z")
 
 
-def test_first_time_old_picks_are_only_in_the_file():
+def test_first_time_old_picks_are_not_announced():
     c, j = Channel(), book(pick(**OLD), pick())
     assert tell(j, c) == 1
     assert len(c.got) == 2 and "powiadomienia działają" in c.got[0][0]["content"] and not c.got[0][0]["embeds"]
@@ -62,19 +63,25 @@ def test_first_time_old_picks_are_only_in_the_file():
     assert tell(j, c) == 0 and len(c.got) == 2
 
 
-def test_new_pick_comes_with_the_workbook_of_all():
+def test_new_pick_comes_with_the_link_to_all():
     c, j = Channel(), book(pick(told="x", **OLD), pick())
     assert tell(j, c) == 1
-    body, file = c.got[0]
-    assert file[0] == discord.FILE and body["allowed_mentions"] == {"parse": []}
-    sheet = zipfile.ZipFile(io.BytesIO(file[1])).read("xl/worksheets/sheet1.xml").decode()
+    body, files = c.got[0]
+    assert files == {"payload_json"} and discord.SHEET in body["content"] and body["allowed_mentions"] == {"parse": []}
+
+
+def test_workbook_and_its_address():
+    sheet = zipfile.ZipFile(io.BytesIO(discord.workbook([pick(), pick(**LOST)], NOW))).read("xl/worksheets/sheet1.xml").decode()
     assert sheet.count("<row ") == 3
+    page = (Path(discord.__file__).parent.parent / "web" / "app.js").read_text(encoding="utf-8")
+    assert discord.SITE + discord.FILE in page                  # the button on the page opens the same file
+    assert discord.workbook([], NOW)
 
 
 def test_many_picks_are_split():
     c, j = Channel(), book(pick(told="x", **OLD), *[pick() for _ in range(12)])
     assert tell(j, c) == 12
-    assert [len(b["embeds"]) for b, _ in c.got] == [10, 2] and [bool(f) for _, f in c.got] == [False, True]
+    assert [len(b["embeds"]) for b, _ in c.got] == [10, 2] and [discord.SHEET in b["content"] for b, _ in c.got] == [False, True]
 
 
 def test_started_or_graded_match_is_not_announced():
