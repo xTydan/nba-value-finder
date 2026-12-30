@@ -72,7 +72,7 @@ def test_new_pick_comes_with_the_link_to_all():
 
 def test_workbook_and_its_address():
     sheet = zipfile.ZipFile(io.BytesIO(discord.workbook([pick(), pick(**LOST)], NOW))).read("xl/worksheets/sheet1.xml").decode()
-    assert sheet.count("<row ") == 3
+    assert sheet.count("<row ") == 4                            # summary, names of the columns, two picks
     page = (Path(discord.__file__).parent.parent / "web" / "app.js").read_text(encoding="utf-8")
     assert discord.SITE + discord.FILE in page                  # the button on the page opens the same file
     assert discord.workbook([], NOW)
@@ -144,3 +144,9 @@ def test_statistics_have_words():
 def test_balance():
     b = discord.balance([pick(status="won", profit=0.951, profit_units=1.5216), pick(**LOST), pick()])
     assert b["Propsy"]["n"] == 2 and b["Mecze"]["n"] == 0 and b["Wszystkie"]["kelly"] == pytest.approx(-0.0784)
+
+
+def test_roi_above_the_table():
+    assert discord.summary([])[0].endswith("brak rozliczonych typów")
+    lines = discord.summary([pick(status="won", profit=0.951, profit_units=1.9, units=2.0), pick(**LOST), pick()])
+    assert lines[0] == "ROI: −2,5% (1 j.), +8,4% (¼ Kelly)" and lines[-1] == "Trafione 1 z 2, czekają na wynik: 1"
