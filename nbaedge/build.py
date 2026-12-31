@@ -15,8 +15,8 @@ from typing import Any
 
 import pandas as pd
 
-from . import MODEL_VERSION, espn, discord, forecast as fc, history, journal, market, polymarket
-from .availability import UNCERTAIN, league_report, line_ups_known, players_status
+from . import MODEL_VERSION, bookmaker, espn, discord, forecast as fc, history, journal, market, polymarket
+from .availability import UNCERTAIN, league_report, line_ups_known, players_status, rest_risk
 from .book import replay
 from .common import (CODES, DATA, LOG, MODELS, NOW, ROOT, TEAMS, WARSAW, clean, day_number, iso, name_key, parse_time, read_json, season_of,
                      team_name, utcnow, write_json)
@@ -27,7 +27,7 @@ AHEAD_HOURS = 54                    # how far ahead games are forecast
 PROFILE_COLUMNS = [f"r{h}_{c}" for h in (120, 500) for c in PROFILE_STATS] + ["um", "st30", "pos", "cg"]
 WEB = ROOT / "web"
 DETAILS = NOW / "details"           # forecasts of the games on the page
-HISTORY = ("gid", "kind", "stat", "pid", "player", "team", "line", "side", "cost", "ev", "units", "home", "away", "tip", "date", "at", "status", "actual", "score", "profit", "profit_units", "clv")
+HISTORY = ("gid", "kind", "stat", "pid", "player", "team", "line", "side", "cost", "ev", "units", "home", "away", "tip", "date", "at", "status", "actual", "score", "profit", "profit_units", "clv", "dnp")
 KEPT = NOW / "record"               # the record between two commits, see journal.take_newer
 STAT_ORDER = ["pts", "reb", "ast", "fg3m", "stl", "blk", "tov", "pra", "pr", "pa", "ra", "bs"]
 
@@ -186,12 +186,24 @@ def token(m: dict[str, Any]) -> str | None:
 
 def market_rows(markets: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Markets of the game itself; the page works out fair chance and value by the same rules (web/rules.js)."""
-    return [{k: m.get(k) for k in ("kind", "team", "line", "bid", "ask", "model", "w", "fee", "liquidity")} | {"token": token(m)} | ({"thin": m["thin"]} if "thin" in m else {}) for m in markets]
+    return [{k: m.get(k) for k in ("kind", "team", "line", "bid", "ask", "model", "w", "fee", "liquidity", "ref")} | {"token": token(m)} | ({"thin": m["thin"]} if "thin" in m else {}) for m in markets]
+
+
+def closest(offers: list[tuple[GameForecast, dict[str, Any]]]) -> None:
+    """For the log: how many prices could be compared with a bookmaker and which came closest to being a pick."""
+    seen = [(g, m, m["best"]) for g, m in offers if m.get("best") and m.get("ref") is not None]
+    good = [x for x in seen if x[2]["edge"] >= market.MIN_EDGE]
+    LOG.info("%s offers to compare with the bookmaker, %s with an edge of %.0f points, %s of them confirmed by him", len(seen), len(good), 100 * market.MIN_EDGE, sum(market.is_pick(m, 1.0) for _, m, _ in good))
+    for g, m, b in sorted(seen, key=lambda x: -x[2]["edge"])[:12]:
+        side = lambda p: 100 * (p if b["side"] == "yes" else 1 - p)  # noqa: E731,B023
+        LOG.info("  %s %s %s %s: cost %.1f, model %.1f, bookmaker %.1f, edge %.1f, $%.0f", m.get("player") or f"{g.game['away']}-{g.game['home']} {m['kind']} {m.get('team') or ''}", b["side"], m["line"], m["stat"] or "",
+                 100 * b["cost"], side(m["model"]), side(m["ref"]), 100 * b["edge"], m["liquidity"] or 0)
 
 
 def prop_rows(markets: list[dict[str, Any]]) -> list[list[Any]]:
-    """Player lines, short form: player, statistic, line, bid, ask, model, fee, liquidity, token and, when next to nothing is on offer, how many dollars."""
-    return [[m["pid"], m["stat"], m["line"], m["bid"], m["ask"], m["model"], m["fee"], m["liquidity"], token(m)] + ([m["thin"]] if "thin" in m else []) for m in markets if m["kind"] == "prop"]
+    """Player lines, short form: player, statistic, line, bid, ask, model, fee, liquidity, token, the bookmaker's chance and, when
+    next to nothing is on offer, how many dollars."""
+    return [[m["pid"], m["stat"], m["line"], m["bid"], m["ask"], m["model"], m["fee"], m["liquidity"], token(m), m["ref"]] + ([m["thin"]] if "thin" in m else []) for m in markets if m["kind"] == "prop"]
 
 
 def pick_rows(picks: list[dict[str, Any]], g: GameForecast, url: str) -> list[dict[str, Any]]:
@@ -273,6 +285,9 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
         LOG.warning("%s", exc)
         events = []
         src.add("Kursy Polymarket", False, "Polymarket nie odpowiada")
+    dk = bookmaker.all_lines([g["gid"] for g in coming])
+    offered = sum(bool(x["props"]) for x in dk.values())
+    src.add("Linie DraftKings", not any(x.get("failed") for x in dk.values()), f"{sum(bool(x['game']) for x in dk.values())} meczów, propsy w {offered} ({sum(len(x['props']) for x in dk.values())} linii)")
     # NBA games start about 10 minutes after the scheduled time. Until ESPN shows that a game is on, its prices are still prices
     # before the start; ask again now that they have been read, so that no price from the game itself is stored
     if any(parse_time(g["tip"]) <= now for g in coming):
@@ -283,7 +298,11 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
         coming = [g for g in coming if parse_time(g["tip"]) > now or g["gid"] in waiting_]
     # forecasts, day by day
     missed = games_missed(games, players, rosters)
-    status = {(g["gid"], t): players_status(g, t, rosters[t], now, injuries, report, nightly, nba_id, nba_gid.get(g["gid"]), missed) for g in coming for t in (g["home"], g["away"])}
+    nights = {(x["date_et"], t) for x in fixtures for t in (x["home"], x["away"])}
+    before = lambda g: (datetime.fromisoformat(g["date_et"]) - timedelta(days=1)).strftime("%Y-%m-%d")  # noqa: E731
+    rest = rest_risk(games, players, season_of(now.date())) if coming else {}
+    status = {(g["gid"], t): players_status(g, t, rosters[t], now, injuries, report, nightly, nba_id, nba_gid.get(g["gid"]), missed, rest if (before(g), t) in nights else None)
+              for g in coming for t in (g["home"], g["away"])}
     known = {g["gid"]: line_ups_known(g, report, now) for g in coming}
     forecasts: list[GameForecast] = []
     for date in sorted({g["date_et"] for g in coming}):
@@ -295,6 +314,7 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
         forecasts += model.day([g for g in coming if g["date_et"] == date], rosters, status, waiting)
     blend = models.params["blend"]
     j = journal.load(book_file)
+    top = market.top_stake(sum(x["status"] in ("won", "lost") for x in j["picks"]))
     form = team_form(games, now)
     recent = recent_games(players, {p for g in forecasts for p in g.players})
     summaries, all_picks, props = [], [], []
@@ -308,9 +328,9 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
             LOG.warning("Polymarket lists %s-%s the other way round; its game markets are skipped", g.game["away"], g.game["home"])
             ev = {**ev, "markets": [m for m in ev["markets"] if m["kind"] == "prop"]}
         names = {name_key(p["name"]): p["pid"] for t in (g.game["home"], g.game["away"]) for p in rosters[t]}
-        markets = market.attach(g, ev, blend, names)
+        markets = market.attach(g, ev, blend, names, bookmaker.anchor(g, dk.get(g.game["gid"])))
         # before the injury reports are in, the market often knows more about the line-ups than the model: no picks yet
-        ready.append((g, ev, markets, market.picks(markets, g) if known[g.game["gid"]] and parse_time(g.game["tip"]) > now else []))
+        ready.append((g, ev, markets, market.picks(markets, g, top) if known[g.game["gid"]] and parse_time(g.game["tip"]) > now else []))
     wanted = [(p["token"], market.limit_price(p)) for *_, ps in ready for p in ps if p["token"]]
     books = polymarket.depth(wanted) if wanted else {}
     for g, ev, markets, ps in ready:
@@ -323,6 +343,7 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
         ps[:] = pick_rows(market.choose([p for p in ps if p["depth"] is None or p["depth"] >= market.MIN_DEPTH]), g, ev["url"] if ev else "")
         all_picks += ps
     market.share_out(all_picks)
+    closest([(g, m) for g, _, markets, _ in ready for m in markets])
     for g, ev, markets, rows in ready:
         journal.record(j, g, markets, rows, now, blend["game"])
         gm = g.game
@@ -380,7 +401,7 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
     payload = dict(
         version=MODEL_VERSION, generated_at=iso(now), trained_at=params.get("trained_at"), last_game=str(games[games.final].date_et.max()), player_games=int(players.played.sum()),
         games_known=int(games.final.sum()), possessions=int(stints.n.sum()), sources=src.rows, blend=blend,
-        rules=dict(min_edge=market.MIN_EDGE, max_odds=market.MAX_ODDS, min_odds=market.MIN_ODDS, kelly=market.KELLY, stake=list(market.STAKE), night=market.NIGHT,
+        rules=dict(min_edge=market.MIN_EDGE, max_odds=market.MAX_ODDS, min_odds=market.MIN_ODDS, kelly=market.KELLY, stake=[market.STAKE[0], top], trial=list(market.TRIAL), night=market.NIGHT,
                    max_gap=polymarket.MAX_GAP, far=polymarket.FAR, margin=polymarket.MARGIN,
                    min_liquidity=polymarket.MIN_LIQUIDITY, plays=market.PLAYS_NEEDED, void_days=journal.VOID_AFTER.days),
         teams={t: dict(name=team_name(t), city=v[2], nick=v[3], color=v[4], espn=v[0]) for t, v in TEAMS.items()},

@@ -29,7 +29,7 @@ import xlsxwriter
 
 from . import journal
 from .common import DATA, LOG, NOW, TEAMS, WARSAW, iso, parse_time, utcnow, write_json
-from .market import MIN_EDGE
+from .market import top_cost
 
 WEBHOOK = re.compile(r"https://(?:\w+\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/[\w-]+")
 PER_MESSAGE = 10                    # embeds Discord takes in one message
@@ -82,7 +82,8 @@ SITE = "https://xtydan.github.io/nba-value-finder/"
 # Microsoft's viewer shows a public workbook in the browser, nothing is downloaded
 SHEET = "https://view.officeapps.live.com/op/view.aspx?src=" + quote(SITE + FILE, safe="")
 ROI = {"Wszystkie": "ROI"}          # results of balance() shown above the table
-NOTES = ("Kurs, stawka i szansa pochodzą z chwili, gdy typ pierwszy raz się pojawił.", "Kurs zawiera opłatę Polymarket.")
+NOTES = ("Kurs, stawka i szansa pochodzą z chwili, gdy typ pierwszy raz się pojawił.", "Kurs zawiera opłatę Polymarket.",
+         "Zawodnik nie zagrał: typ liczy się jako zwrot, jak u większości bukmacherów. Na Polymarket „powyżej” wtedy przegrywa, a „poniżej” wygrywa.")
 STAT = {"pts": "pkt", "reb": "zb.", "ast": "as.", "fg3m": "trójek", "stl": "przechw.", "blk": "bl.", "tov": "strat", "pra": "pkt+zb+as", "pr": "pkt+zb", "pa": "pkt+as", "ra": "zb+as", "bs": "bl+przechw."}
 KIND = {"prop": "Zawodnik", "ml": "Zwycięzca", "spread": "Handicap", "total": "Suma punktów", "team_total": "Punkty drużyny"}
 
@@ -118,8 +119,8 @@ def short(x: dict[str, Any]) -> str:
 
 def embed(x: dict[str, Any]) -> dict[str, Any]:
     at = parse_time(x["tip"])
-    market = x["mid"] if x["side"] == "yes" else 1 - x["mid"]
-    fields = [("Kurs", f"**{x['odds']:.2f}** Polymarket"), ("Stawka", f"{num(x['units'])} j."), ("Graj do kursu", lowest(1 / (x["fair"] - MIN_EDGE))),
+    market = x["ref"] if x.get("ref") is not None else x["mid"]                # both are chances of the side that is bet on
+    fields = [("Kurs", f"**{x['odds']:.2f}** Polymarket"), ("Stawka", f"{num(x['units'])} j."), ("Graj do kursu", lowest(1 / top_cost(x))),
               ("Uczciwa szansa", pct(x["fair"])), ("Model / rynek", f"{pct(x['model'])} / {pct(market)}"), ("Oczekiwany zysk", f"{signed(100 * x['ev'])}%")]
     link = f"\n[Otwórz na Polymarket]({x['url']})" if str(x.get("url") or "").startswith("https://polymarket.com/") else ""
     return dict(title=plain(bet(x))[:256], url=f"{PAGE}{x['gid']}", color=COLOR, description=f"{match(x)}, <t:{int(at.timestamp())}:f>{link}", fields=[dict(name=k, value=v, inline=True) for k, v in fields])
@@ -135,7 +136,7 @@ COLUMNS: list[tuple[str, int, str, Callable[[dict[str, Any]], Any]]] = [
     ("Uczciwa szansa", 10, "pct", lambda x: x["fair"]),
     ("Oczekiwany zysk", 12, "spct", lambda x: x["ev"]),
     ("Stawka (j.)", 9, "stake", lambda x: x["units"]),
-    ("Status", 12, "text", lambda x: STATUS[x["status"]]),
+    ("Status", 14, "text", lambda x: "nie zagrał" if x.get("dnp") else STATUS[x["status"]]),
     ("Wynik zawodnika", 11, "int", lambda x: x.get("actual")),
     ("Wynik meczu", 12, "text", lambda x: x.get("score")),
     ("Zysk przy 1 j.", 13, "gain", lambda x: x.get("profit")),

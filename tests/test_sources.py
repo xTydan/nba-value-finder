@@ -1,9 +1,11 @@
 """Parsers of ESPN, the league's injury report and Polymarket, on answers shaped like the real ones."""
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
+import pandas as pd
 import pytest
 
-from nbaedge import availability as av, espn, polymarket as pm
+from nbaedge import availability as av, bookmaker as bk, espn, polymarket as pm
 from nbaedge.common import name_key, team_code
 
 NOW = datetime(2026, 12, 27, 20, 0, tzinfo=timezone.utc)
@@ -143,7 +145,80 @@ def test_picks_wait_for_both_reports():
     game = dict(date_et="2026-12-27", tip="2026-12-28T07:00:00Z", home="DEN", away="IND")
     league = av.parse_report(REPORT)
     assert av.line_ups_known(game, league, NOW) and not av.line_ups_known(game | dict(home="LAC", away="PHI"), league, NOW)
-    assert not av.line_ups_known(game, {}, NOW) and av.line_ups_known(game, {}, NOW + timedelta(hours=4))
+    late = dict(home="LAC", away="PHI")                                             # not submitted: Embiid on the second of two nights
+    assert not av.line_ups_known(game | late, league, NOW + timedelta(hours=9.5)) and av.line_ups_known(game | late, league, NOW + timedelta(hours=10.2))
+    assert not av.line_ups_known(game, {}, NOW + timedelta(hours=7.5)) and av.line_ups_known(game, {}, NOW + timedelta(hours=8.1))
+
+
+def test_second_night_without_a_report():
+    """Nobody has said yet who rests: a star who always does must not be counted as playing."""
+    waiting = {("2026-12-27", "DEN"): dict(submitted=False, players={})}
+    ask = lambda league, rest: av.players_status(GAME, "DEN", ROSTER, NOW, {}, league, {}, {1: 101, 2: 102, 3: 103}, "0022600450", None, rest)  # noqa: E731
+    rest = {1: 0.58, 3: 0.03}
+    s = ask(waiting, rest)
+    assert s[1]["p"] == pytest.approx(0.42) and s[1]["status"] == "Unconfirmed" and s[2]["p"] > 0.9
+    assert s[3]["p"] <= 0.97 and ask(waiting, None)[1]["p"] > 0.9
+    assert ask(av.parse_report(REPORT), rest)[3]["status"] == "None" and ask(av.parse_report(REPORT), rest)[1]["status"] == "Probable"       # the report is in
+
+
+def test_rest_risk_learns_from_earlier_second_nights():
+    day = lambda n: 7300 + n  # noqa: E731
+    games, players, gid = [], [], 0
+    for k in range(12):
+        for shift in (0, 1):                                                       # pairs of nights, four days apart
+            gid += 1
+            games.append(dict(gid=gid, day=day(4 * k + shift), season=2027, home="DEN", away="IND", final=True))
+            for pid, rests in ((1, True), (2, False), (3, False)):
+                players.append(dict(gid=gid, pid=pid, team="DEN", season=2027, mm=30.0 if pid < 3 else 8.0, played=not (rests and shift)))
+    r = av.rest_risk(pd.DataFrame(games), pd.DataFrame(players), 2027)
+    assert set(r) == {1, 2} and r[1] == pytest.approx((12 + 0.86) / (12 + 6.55)) and r[2] == pytest.approx(0.86 / 18.55)
+
+
+# ---------------------------------------------------------------- the bookmaker's lines
+def prop_bet(pid, kind, line, american):
+    return {"athlete": {"$ref": f"http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2027/athletes/{pid}?lang=en"}, "type": {"name": kind},
+            "odds": {"american": {"value": american}}, "current": {"target": {"value": line, "displayValue": str(line)}}}
+
+
+def test_bookmaker_without_his_margin():
+    assert bk.price("-110") == pytest.approx(0.5238, abs=1e-4) and bk.price("+150") == 0.4 and bk.price("EVEN") == 0.5 and bk.price(None) is None and bk.price("") is None
+    assert bk.fair("-110", "-110") == pytest.approx(0.5) and bk.fair(-200, 165) == pytest.approx(0.645, abs=0.002)
+    assert bk.fair("-110", None) is None and bk.fair("-500", "-500") is None and bk.fair("+300", "+300") is None
+
+
+def test_bookmaker_game_lines():
+    item = dict(spread=-3.5, overUnder=226.5, overOdds=-105.0, underOdds=-115.0, homeTeamOdds=dict(moneyLine=-160, spreadOdds=-110.0), awayTeamOdds=dict(moneyLine=135, spreadOdds=-110.0))
+    g = bk.parse_game(item)
+    assert g["spread"] == (3.5, pytest.approx(0.5)) and g["total"][0] == 226.5 and g["total"][1] < 0.5 and 0.57 < g["ml"][1] < 0.62
+    assert bk.parse_game({}) == {} and bk.parse_game(item | dict(spread=None)).keys() == {"ml", "total"}
+    assert bk.price(dict(american=dict(value="-110"))) == bk.price("-110") and bk.price(dict(decimal=dict(value="2.5"))) == 0.4 and bk.price({}) is None
+
+
+def test_bookmaker_player_lines():
+    items = [prop_bet(7, "Total Points", 24.5, "-120"), prop_bet(7, "Total Points", 24.5, "-110"), prop_bet(7, "Points Milestones", 25, "-120"), prop_bet(7, "Points Milestones", 30, "+240"),
+             prop_bet(7, "Total Rebounds", 6.5, "+105"), prop_bet(7, "Total Rebounds", 6.5, "-135"),
+             prop_bet(9, "Total Points", 9.5, "+105"), prop_bet(9, "Total Points", 9.5, "-135"), prop_bet(9, "Points Milestones", 10, "-135"),       # contradicts the order: left out
+             prop_bet(8, "Total Assists", 4.5, "-110"), prop_bet(8, "First Basket", 0.5, "+600"), {"type": {}, "athlete": None}]
+    p = bk.parse_props(items)
+    assert set(p) == {(7, "pts"), (7, "reb")}                                          # one side alone says nothing
+    assert p[(7, "pts")] == (24.5, pytest.approx(0.511, abs=0.002)) and p[(7, "reb")][1] < 0.5
+    turned = [prop_bet(k, *x) for k in (1, 2) for x in (("Total Points", 9.5, "+105"), ("Total Points", 9.5, "-135"), ("Points Milestones", 10, "-135"))]
+    assert all(x[1] > 0.5 for x in bk.parse_props(turned).values()) and len(bk.parse_props(turned)) == 2
+
+
+def test_bookmaker_on_another_line():
+    """His 24.5 tells about our 21.5: the model is moved until it agrees with him on his line."""
+    curve = lambda stat, k: {25: 0.44, 22: 0.60}[k]  # noqa: E731
+    g = SimpleNamespace(players={7: SimpleNamespace(plays=0.9, at_least=curve)}, home_covers=lambda x: 0.5 - 0.03 * (x - 3.5), over=lambda x: 0.5 - 0.02 * (x - 226.5))
+    ref = bk.anchor(g, dict(game=dict(ml=(None, 0.58), spread=(3.5, 0.55), total=(226.5, 0.48)), props={(7, "pts"): (24.5, 0.50)}))
+    same, lower = (ref(dict(kind="prop", pid=7, stat="pts", line=x)) for x in (24.5, 21.5))
+    assert same == pytest.approx(0.45, abs=1e-3) and lower == pytest.approx(0.9 * bk.expit(bk.logit(0.60) - bk.logit(0.44)), abs=1e-3)
+    assert ref(dict(kind="prop", pid=7, stat="reb", line=5.5)) is None and ref(dict(kind="prop", pid=None, stat="pts", line=5.5)) is None
+    assert ref(dict(kind="ml", line=None)) == 0.58 and ref(dict(kind="spread", line=3.5)) == pytest.approx(0.55) and ref(dict(kind="spread", line=5.5)) < 0.55
+    assert ref(dict(kind="total", line=226.5)) == pytest.approx(0.48) and ref(dict(kind="team_total", line=110.5, team="DEN")) is None
+    assert bk.anchor(g, None)(dict(kind="ml", line=None)) is None
+    margins = {x: 1 - x / 10 for x in (3.5, 2.5)}                                       # 65% above 3, 10% exactly 3, 25% below
+    assert bk.decided(margins.get, 3) == pytest.approx(0.65 / 0.90)
 
 
 def test_chance_grows_with_status():

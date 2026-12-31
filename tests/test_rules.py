@@ -19,7 +19,8 @@ W = dict(game=0.35, total=0.35, props=0.45)
 
 def m(kind="total", line=220.5, bid=0.45, ask=0.47, model=0.55, liquidity=5000, **k):
     x = dict(id=k.pop("id", "7"), kind=kind, stat=None, player=None, team=None, line=line, bid=bid, ask=ask, liquidity=liquidity, fee=0.05, tokens=["1", "2"], model=model)
-    return pm.judge(x | k)
+    x = pm.judge(x | k)
+    return x | dict(ref=k.get("ref", x["mid"]))                  # unless said otherwise the bookmaker says the same as Polymarket
 
 
 def test_blend_lies_between_model_and_market():
@@ -53,7 +54,7 @@ def test_only_the_side_on_offer_can_be_a_pick():
     mk.value(x, 0.45)
     assert x["book"] == "yes" and x["ok"] and 0.44 < x["mid"] < 0.46                 # read below the offer, not at 25 cents
     assert x["best"]["side"] == "yes" and not mk.is_pick(x, 0.97)
-    cheap = m(kind="prop", stat="reb", pid=1, line=6.5, bid=None, ask=0.49, model=0.72, liquidity=865)
+    cheap = m(kind="prop", stat="reb", pid=1, line=6.5, bid=None, ask=0.49, model=0.72, liquidity=865, ref=0.54)
     mk.value(cheap, 0.45)
     assert cheap["best"]["side"] == "yes" and mk.is_pick(cheap, 0.97)
     unlikely = m(kind="prop", stat="reb", pid=1, line=6.5, bid=0.01, ask=0.49, model=0.10, liquidity=865)
@@ -65,24 +66,48 @@ def test_only_the_side_on_offer_can_be_a_pick():
 
 
 def test_a_wide_book_asks_for_a_bigger_disagreement():
-    tight, wide = m(bid=0.48, ask=0.50, model=0.66), m(bid=0.40, ask=0.58, model=0.66)
+    tight, wide = m(bid=0.48, ask=0.50, model=0.66, ref=0.52), m(bid=0.40, ask=0.58, model=0.66, ref=0.61)
     for x in (tight, wide):
         mk.value(x, 0.45)
     assert tight["book"] == wide["book"] == "both" and mk.is_pick(tight) and not mk.is_pick(wide)
 
 def test_pick_limits():
-    good = m(model=0.75)
+    good = m(model=0.75, ref=0.50)
     mk.value(good, 0.45)
     assert mk.is_pick(good)
     small = m(model=0.50)
     mk.value(small, 0.45)
-    assert not mk.is_pick(small)                                   # edge under 3 points
-    long = m(bid=0.10, ask=0.12, model=0.60)
+    assert not mk.is_pick(small)                                   # edge under 2 points
+    long = m(bid=0.10, ask=0.12, model=0.60, ref=0.14)
     mk.value(long, 0.45)
     assert long["best"]["edge"] > 0.03 and long["best"]["odds"] > 4 and not mk.is_pick(long)
-    prop = m(kind="prop", model=0.75, stat="pts", pid=1)
+    prop = m(kind="prop", model=0.75, stat="pts", pid=1, ref=0.50)
     mk.value(prop, 0.45)
     assert mk.is_pick(prop, 0.95) and not mk.is_pick(prop, 0.55)   # nothing on a player who may not play
+
+
+def test_a_pick_needs_the_bookmaker():
+    """Polymarket's player lines are often far off. Without a bookmaker's line, or when his chance does not pay for the price, no pick."""
+    for ref, good in ((None, False), (0.47, False), (0.485, True), (0.60, True)):
+        x = m(kind="prop", stat="pts", pid=1, model=0.75, ref=ref)                 # costs 0.482
+        mk.value(x, 0.35)
+        assert mk.is_pick(x, 0.97) is good, ref
+    x = m(kind="prop", stat="pts", pid=1, bid=0.52, ask=0.54, model=0.30, ref=0.50)
+    mk.value(x, 0.35)
+    assert x["best"]["side"] == "no" and mk.is_pick(x, 0.97)                       # the other side: 0.50 against a cost of 0.49
+    assert not mk.is_pick(x | dict(ref=0.52), 0.97)
+
+
+def test_the_market_is_the_bookmaker():
+    prop = m(kind="prop", stat="pts", pid=1, bid=None, ask=0.60, ref=0.45)
+    assert mk.opinion(prop) == 0.45 and mk.opinion(prop | dict(ref=None)) == prop["mid"]
+    game_ = m(bid=0.55, ask=0.57, ref=0.50)
+    assert mk.opinion(game_) == pytest.approx(0.53, abs=2e-3)                      # a two-sided book of a game counts half
+
+
+def test_stakes_are_small_until_100_picks_are_graded():
+    assert mk.top_stake(0) == mk.top_stake(99) == 1.0 and mk.top_stake(100) == 3.0
+    assert mk.stake(0.90, 0.50, mk.top_stake(18)) == 1.0 and mk.stake(0.505, 0.50, 1.0) == 0.5
 
 
 def test_stake_is_a_quarter_of_kelly():
@@ -104,6 +129,7 @@ def test_limit_price_keeps_the_edge():
     limit = mk.limit_price(dict(fee=0.05, fair=x["best"]["fair"]))
     assert x["best"]["price"] < limit < x["best"]["fair"] - mk.MIN_EDGE
     assert x["best"]["fair"] - (limit + pm.fee(limit, 0.05)) >= mk.MIN_EDGE - 1e-9
+    assert mk.limit_price(dict(fee=0.0, fair=0.60, ref=0.52)) == pytest.approx(0.52, abs=2e-3)       # not above what the bookmaker thinks
 
 
 def test_player_names():
@@ -118,9 +144,9 @@ def test_player_names():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_rules_js(tmp_path):
     rules = dict(min_edge=mk.MIN_EDGE, max_odds=mk.MAX_ODDS, min_odds=mk.MIN_ODDS, kelly=mk.KELLY, stake=list(mk.STAKE), max_gap=pm.MAX_GAP, far=pm.FAR, margin=pm.MARGIN, min_liquidity=pm.MIN_LIQUIDITY, plays=mk.PLAYS_NEEDED)
-    cases = [dict(kind=kind, bid=b, ask=round(b + s, 3), model=q, liquidity=liq, fee=f, w=w, plays=pl)
+    cases = [dict(kind=kind, bid=b, ask=round(b + s, 3), model=q, liquidity=liq, fee=f, w=w, plays=pl, ref=ref)
              for kind, w in (("ml", 0.35), ("prop", 0.45)) for b in (0.0, 0.01, 0.08, 0.22, 0.48, 0.81, 0.95) for s in (0.01, 0.05, 0.12, 0.3, 0.48, 0.9) for q in (0.04, 0.35, 0.62, 0.97)
-             for liq in (50, 5000) for f in (0.0, 0.05) for pl in (0.5, 0.97) if b + s < 1]
+             for liq in (50, 5000) for f in (0.0, 0.05) for pl in (0.5, 0.97) for ref in (None, 0.15, 0.55, 0.9) if b + s < 1]
     (tmp_path / "in.json").write_text(json.dumps(dict(rules=rules, cases=cases)))
     script = f"""const R=require({json.dumps(str(ROOT / 'web' / 'rules.js'))}),{{rules,cases}}=JSON.parse(require('fs').readFileSync({json.dumps(str(tmp_path / 'in.json'))}));
     console.log(JSON.stringify(cases.map(c=>{{const m=R.judge({{...c}},rules);return [m.ok,m.fair,m.best&&m.best.side,m.best&&m.best.cost,m.best&&m.best.edge,R.isValue(m,rules,c.plays),m.best?R.stake(m.best.fair,m.best.cost,rules):null,m.book]}})))"""
@@ -141,6 +167,8 @@ def test_rules_js(tmp_path):
             assert side == b["side"] and cost == pytest.approx(b["cost"], abs=1e-4) and edge == pytest.approx(b["edge"], abs=5e-4)     # the server rounds to 4 places
             assert units == pytest.approx(mk.stake(b["fair"], b["cost"]), abs=0.12)
             if abs(b["edge"] - mk.MIN_EDGE) > 1e-3 and abs(b["odds"] - mk.MAX_ODDS) > 1e-2 and abs(b["odds"] - mk.MIN_ODDS) > 1e-2:
+                if c["ref"] is not None and abs((c["ref"] if side == "yes" else 1 - c["ref"]) - cost) < 1e-3:
+                    continue
                 assert val == mk.is_pick(x, c["plays"]), (c, b)
                 picks += val
     assert picks > 20
@@ -216,14 +244,15 @@ def test_grading(tmp_path):
     total, points, assists = j["picks"]
     assert total["status"] == "won" and total["profit"] == pytest.approx(1 / total["cost"] - 1, abs=1e-3) and total["profit_units"] == pytest.approx(1.5 * total["profit"], abs=2e-3)
     assert points["status"] == "lost" and points["actual"] == 25 and points["profit"] == -1
-    assert assists["status"] == "lost" and assists["actual"] is None                                 # he did not play: "over" loses
+    assert assists["status"] == "void" and assists["profit"] == 0 == assists["profit_units"]         # he did not play: given back
+    assert assists["dnp"]["status"] == "lost" and assists["dnp"]["profit"] == -1                      # but on Polymarket "over" loses
     e = j["games"]["1"]
     assert e["correct"] and e["hs"] == 118 and "lines" not in e
     rows = list(csv.DictReader((tmp_path / "2026-12.csv").open()))
     assert len(rows) == 1 and rows[0]["hit"] == "1" and rows[0]["actual"] == "25"
     assert journal.grade(j, {1: dict(hs=118, as_=106)}, {1: {7: dict(pts=25.0)}}, later, tmp_path) == 0      # graded once
     s = journal.summary(j, tmp_path)
-    assert s["games"] == 1 and s["picks"]["all"]["bets"] == 3 and s["picks"]["all"]["won"] == 1 and s["lines"]["lines"] == 1
+    assert s["games"] == 1 and s["picks"]["all"]["bets"] == 2 and s["picks"]["all"]["won"] == 1 and s["lines"]["lines"] == 1
     json.dumps(j, allow_nan=False)
 
 
@@ -251,6 +280,29 @@ def test_newer_copy_of_the_record_wins(tmp_path):
 def test_no_side_wins_when_the_player_sits():
     x = dict(kind="prop", line=5.5)
     assert journal.yes_won(x, "ORL", 100, 90, None) is False
+
+
+def test_old_picks_on_absent_players_are_given_back(tmp_path):
+    """Embiid and LeBron on 29 December 2026: graded as lost before the rule changed."""
+    old = pick(kind="prop", pid=7, stat="pts") | dict(at="2026-12-29T16:00:00Z", status="lost", actual=None, profit=-1.0, profit_units=-3.0, clv=0.02)
+    under = pick(gid=2, kind="prop", pid=8, stat="ast", side="no") | dict(at="2026-12-29T16:00:00Z", status="won", actual=None, profit=1.0, profit_units=1.5, clv=None)
+    played = pick(gid=3, kind="prop", pid=9, stat="reb") | dict(at="2026-12-29T16:00:00Z", status="lost", actual=0, profit=-1.0, profit_units=-1.0, clv=None)
+    j = dict(version=1, games={}, picks=[old, under, played])
+    journal.grade(j, {}, {}, NOW, tmp_path)
+    journal.grade(j, {}, {}, NOW, tmp_path)
+    assert [x["status"] for x in j["picks"]] == ["void", "void", "lost"]
+    assert old["dnp"] == dict(status="lost", profit=-1.0, profit_units=-3.0) and under["dnp"]["profit"] == 1.0 and "dnp" not in played
+
+
+def test_lines_written_before_a_column_was_added(tmp_path):
+    path = tmp_path / "2026-12.csv"
+    path.write_text("date,gid,pid,stat,line,model,mid,bid,ask,plays,actual,hit\n2026-12-28,1,7,pts,20.5,0.6,0.5,,0.52,0.97,25,1\n")
+    j = dict(version=1, games={}, picks=[])
+    journal.record(j, game(), [m(kind="prop", id="11", stat="pts", pid=7, line=20.5, model=0.6, bid=0.5, ask=0.52, ref=0.55)], [], NOW, 0.35)
+    journal.grade(j, {1: dict(hs=118, as_=106)}, {1: {7: dict(pts=25.0)}}, NOW + timedelta(hours=9), tmp_path)
+    rows = list(csv.DictReader(path.open()))
+    assert [r["ref"] for r in rows] == ["", "0.55"] and rows[0]["hit"] == "1" and all(None not in r for r in rows)
+    assert journal.summary(j, tmp_path)["lines"]["lines"] == 2
 
 
 def test_postponed_game_is_void(tmp_path):

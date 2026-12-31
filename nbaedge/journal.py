@@ -6,6 +6,9 @@ data/lines/*.csv     one line per player and statistic with a trustworthy price,
 A pick counts from the moment it first appears, at the price of that moment, whatever happens later. That is what somebody
 following the list would have got. The closing line value compares it with the last price of the same offer before the start:
 above zero, the market has moved towards the pick.
+
+A pick on a player who did not take the court is given back, as most bookmakers do. Polymarket does not: there "under" wins
+and "over" loses. So the pick keeps what it would have brought there (`dnp`), and the page tells the difference.
 """
 from __future__ import annotations
 
@@ -20,7 +23,7 @@ from .common import clean, iso, parse_time, read_json, write_json
 from .live import GameForecast
 from .market import KELLY, STAKE, UNIT, blend, cost
 
-LINE_COLUMNS = ["date", "gid", "pid", "stat", "line", "model", "mid", "bid", "ask", "plays", "actual", "hit"]
+LINE_COLUMNS = ["date", "gid", "pid", "stat", "line", "model", "mid", "bid", "ask", "plays", "actual", "hit", "ref"]
 VOID_AFTER = timedelta(days=3)
 LATE_START = timedelta(minutes=20)      # so long after the scheduled time a game that has not begun still counts as coming
 COMMIT_EVERY = timedelta(hours=11, minutes=30)
@@ -77,7 +80,7 @@ def record(j: dict[str, Any], g: GameForecast, markets: list[dict[str, Any]], pi
             if k not in by or abs(m["mid"] - 0.5) < abs(by[k]["mid"] - 0.5):
                 by[k] = m
     for (pid, stat), m in sorted(by.items()):
-        lines.append([pid, stat, m["line"], m["model"], m["mid"], m["bid"], m["ask"], clean(g.players[pid].plays, 3)])
+        lines.append([pid, stat, m["line"], m["model"], m["mid"], m["bid"], m["ask"], clean(g.players[pid].plays, 3), m.get("ref")])
     j["games"][str(game["gid"])] = dict(
         tip=game["tip"], date=game["date_et"], home=game["home"], away=game["away"], p=clean(p), margin=clean(g.margin, 2), total=clean(g.total, 1),
         mid=mid if mid is not None else old.get("mid"), fair=clean(blend(p, mid, weight)) if mid is not None else old.get("fair"),
@@ -99,7 +102,7 @@ def record(j: dict[str, Any], g: GameForecast, markets: list[dict[str, Any]], pi
     for x in [] if late else picks:
         key = x["pid"] if x["kind"] == "prop" else "game"
         if key not in seen:
-            keep = ("gid", "market", "kind", "stat", "pid", "player", "team", "line", "side", "price", "cost", "odds", "fair", "model", "edge", "ev", "mid", "units", "url")
+            keep = ("gid", "market", "kind", "stat", "pid", "player", "team", "line", "side", "price", "cost", "odds", "fair", "model", "edge", "ev", "mid", "ref", "units", "url")
             j["picks"].append({k: x.get(k) for k in keep} | dict(home=game["home"], away=game["away"], tip=game["tip"], date=game["date_et"], at=iso(now),
                                                                  status="pending", live=True, close=x["price"], close_at=iso(now)))
 
@@ -133,9 +136,9 @@ def grade(j: dict[str, Any], finals: dict[int, dict[str, Any]], boxes: dict[int,
         y = 1 if hs > as_ else 0
         e.update(status="final", hs=hs, as_=as_, correct=(e["p"] >= 0.5) == bool(y), brier=clean((e["p"] - y) ** 2))
         rows = []
-        for pid, stat, line, model, mid, bid, ask, plays in e.pop("lines", []):
+        for pid, stat, line, model, mid, bid, ask, plays, *ref in e.pop("lines", []):
             v = (box.get(pid) or {}).get(stat)
-            rows.append([e["date"], gid, pid, stat, line, model, mid, bid, ask, plays, "" if v is None else int(v), int(v is not None and v > line)])
+            rows.append([e["date"], gid, pid, stat, line, model, mid, bid, ask, plays, "" if v is None else int(v), int(v is not None and v > line), *(ref or [None])])
         _append(lines_dir / f"{e['date'][:7]}.csv", rows)
         done += 1
     for x in j["picks"]:
@@ -152,7 +155,16 @@ def grade(j: dict[str, Any], finals: dict[int, dict[str, Any]], boxes: dict[int,
                      profit=clean(gain if won else -1.0, 3), profit_units=clean(x["units"] * (gain if won else -1.0), 3),
                      clv=clean(x["close"] / x["price"] - 1) if x.get("close") and x["close_at"] > x["at"] else None)
             x.pop("live", None)
+    give_back(j)
     return done
+
+
+def give_back(j: dict[str, Any]) -> None:
+    """Picks on players who did not take the court count as returned, also those graded before this rule."""
+    for x in j["picks"]:
+        if x["kind"] == "prop" and x["status"] in ("won", "lost") and x.get("actual") is None:
+            x["dnp"] = dict(status=x["status"], profit=x["profit"], profit_units=x["profit_units"])
+            x.update(status="void", profit=0.0, profit_units=0.0, clv=None)
 
 
 def _append(path: Path, rows: list[list[Any]]) -> None:
@@ -160,6 +172,12 @@ def _append(path: Path, rows: list[list[Any]]) -> None:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     new = not path.exists()
+    if not new:
+        with path.open(encoding="utf-8", newline="") as fh:
+            head, *old = list(csv.reader(fh)) or [[]]
+        if head != LINE_COLUMNS:                                # written before a column was added
+            with path.open("w", newline="", encoding="utf-8") as fh:
+                csv.writer(fh, lineterminator="\n").writerows([LINE_COLUMNS] + [r + [""] * (len(LINE_COLUMNS) - len(r)) for r in old])
     with path.open("a", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh, lineterminator="\n")
         if new:
@@ -216,7 +234,7 @@ def summary(j: dict[str, Any], lines_dir: Path, weight: float = 0.45) -> dict[st
     for path in sorted(lines_dir.glob("*.csv")):
         with path.open(encoding="utf-8", newline="") as fh:
             for r in csv.DictReader(fh):
-                p, m, y = float(r["model"]), float(r["mid"]), int(r["hit"])
+                p, m, y = float(r["model"]), float(r.get("ref") or r["mid"]), int(r["hit"])
                 n += 1
                 for i, q in enumerate((p, m, blend(p, m, weight))):
                     s[i] += _loss(q, y)

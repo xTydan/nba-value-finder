@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 import numpy as np
+import pandas as pd
 import requests
 
 from .common import CODES, ET, LOG, TEAMS, USER_AGENT, name_key, parse_time, team_name
@@ -25,7 +26,13 @@ PLAYS = {"None": [0.989, 0.985, 0.981, 0.961, 0.956], "Available": [0.991, 0.991
 MISSED = [1, 2, 3, 4, 5.5, 7.5, 11.5, 19, 30]
 RETURNS = [0.48, 0.27, 0.19, 0.14, 0.11, 0.09, 0.066, 0.05, 0.026]
 UNCERTAIN = (0.03, 0.90)            # chances in between are played through as separate line-ups
-KNOWN_HOURS = 8                     # so close to the start ESPN's list is enough when the league's report cannot be read
+KNOWN_HOURS = 3.0                   # so close to the start ESPN's list is enough when the league's report cannot be read
+LAST_HOUR = 1.0                     # and by now everything is known, whatever the report looks like
+# The second of two nights: teams hand in their report for it only on the day (by 1 pm), and until then a regular who is not
+# on any list sits out in 12% of the games, not in 2%. Whoever has rested before does it again: 4 of 4 for some stars.
+# Chance to sit = (nights missed + REST[0]) / (nights + REST[1]), earlier seasons fade by REST[2]. Fitted on 14,585 nights.
+REST = (0.86, 6.55, 0.5)
+REGULAR = 20.0                      # minutes per game
 REPORT = "https://ak-static.cms.nba.com/referee/injury/Injury-Report_{}.pdf"
 STATUSES = "Out|Doubtful|Questionable|Probable|Available"
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
@@ -132,19 +139,39 @@ def waiting_chance(status: str, missed: int, hours: float) -> float:
 
 
 def line_ups_known(game: dict[str, Any], league: dict[tuple[str, str], dict[str, Any]], now: datetime) -> bool:
-    """Both teams have handed in their injury report for this game (due at 5 pm the day before), or the start is near."""
-    if parse_time(game["tip"]) - now <= timedelta(hours=KNOWN_HOURS):
+    """Both teams have handed in their injury report for this game: due at 5 pm the day before, on the second of two nights
+    only at 1 pm of the day itself. Until then nobody knows who will rest."""
+    if all((league.get((game["date_et"], t)) or {}).get("submitted") for t in (game["home"], game["away"])):
         return True
-    return all((league.get((game["date_et"], t)) or {}).get("submitted") for t in (game["home"], game["away"]))
+    return parse_time(game["tip"]) - now <= timedelta(hours=LAST_HOUR if league else KNOWN_HOURS)
+
+
+def rest_risk(games: pd.DataFrame, players: pd.DataFrame, season: int) -> dict[int, float]:
+    """Chance of every regular to sit out the second of two nights, from how often he did so before."""
+    g = games[games.final & (games.season > season - 5)]
+    days = pd.concat([g[["gid", "day", "season", side]].rename(columns={side: "team"}) for side in ("home", "away")]).sort_values(["team", "day"])
+    days["next"], days["gap"] = days.groupby("team").gid.shift(-1), days.groupby("team").day.shift(-1) - days.day
+    p = players[players.played & (players.season > season - 5)]
+    minutes = p.groupby(["season", "pid"]).mm.agg(["mean", "size"])
+    first = p[["gid", "pid", "team"]].merge(days[days.gap == 1][["gid", "team", "season", "next"]], on=["gid", "team"]).merge(minutes, left_on=["season", "pid"], right_index=True)
+    first = first[(first["mean"] >= REGULAR) & (first["size"] >= 10)]
+    took_part = set(zip(p.gid, p.pid))
+    w = REST[2] ** (season - first.season)
+    sat = np.array([(int(a), b) not in took_part for a, b in zip(first.next, first.pid)], float)
+    k, n = (w * sat).groupby(first.pid).sum(), w.groupby(first.pid).sum()
+    now = minutes[(minutes["mean"] >= REGULAR) & (minutes["size"] >= 5)]
+    regulars = now.loc[season].index if season in now.index.get_level_values(0) else []
+    return {int(pid): float((k.get(pid, 0.0) + REST[0]) / (n.get(pid, 0.0) + REST[1])) for pid in regulars}
 
 
 # ---------------------------------------------------------------- everything together
 def players_status(game: dict[str, Any], team: str, roster: list[dict[str, Any]], now: datetime, espn: dict[int, dict[str, Any]],
                    league: dict[tuple[str, str], dict[str, Any]], nightly: dict[tuple[str, int], tuple[str, str]], nba_id: dict[int, int],
-                   nba_gid: str | None, missed: dict[int, int] | None = None) -> dict[int, dict[str, Any]]:
+                   nba_gid: str | None, missed: dict[int, int] | None = None, rest: dict[int, float] | None = None) -> dict[int, dict[str, Any]]:
     """{player: {"p": chance to play, "status", "why", "source"}} for the roster of one team.
 
-    league   newest report of the league (parse_report)      nightly  last report in the season files (history.official_report)"""
+    league   newest report of the league (parse_report)      nightly  last report in the season files (history.official_report)
+    rest     only on the second of two nights: chance of the regulars to sit it out (rest_risk)"""
     hours = max(0.0, (parse_time(game["tip"]) - now).total_seconds() / 3600)
     report = league.get((game["date_et"], team)) or {}
     listed = dict(report.get("players") or {}) if report.get("submitted") else {}
@@ -177,8 +204,10 @@ def players_status(game: dict[str, Any], team: str, roster: list[dict[str, Any]]
         else:
             status, source = "None", ""
         p_ = waiting_chance(status, (missed or {}).get(pid, 1), hours) if source == "ESPN" and status in ("Waiting", "Day-To-Day") else chance(status, hours)
+        if rest and status == "None" and not report.get("submitted") and pid in rest and 1 - rest[pid] < p_:
+            p_, status, why = 1 - rest[pid], "Unconfirmed", "drugi mecz z rzędu, raportu jeszcze nie ma"
         out[pid] = dict(p=round(p_, 3), status=status, why=why, source=source, note=(entry or {}).get("note") or "")
     return out
 
 
-__all__ = ["players_status", "line_ups_known", "league_report", "parse_report", "chance", "espn_status", "UNCERTAIN", "TEAMS"]
+__all__ = ["players_status", "line_ups_known", "rest_risk", "league_report", "parse_report", "chance", "espn_status", "UNCERTAIN", "TEAMS"]

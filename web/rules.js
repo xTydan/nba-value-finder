@@ -18,7 +18,8 @@
     else return m;
     m.ok = m.liquidity >= rules.min_liquidity;
     if (!m.ok || m.model == null) return m;
-    m.fair = blend(m.model, m.mid, m.w);
+    // the market's opinion: a bookmaker without his margin (ref), on games together with a two-sided book; see market.opinion
+    m.fair = blend(m.model, m.ref == null ? m.mid : m.kind === 'prop' || m.book !== 'both' ? m.ref : blend(m.ref, m.mid, .5), m.w);
     for (const [side, p, q, price] of [['yes', m.fair, m.model, m.ask], ['no', 1 - m.fair, 1 - m.model, 1 - m.bid]]) {
       if (m.book !== 'both' && m.book !== side) continue;
       const c = cost(price, m.fee);
@@ -26,7 +27,7 @@
     }
     return m;
   }
-  const isValue = (m, rules, plays = 1) => Boolean(m.best && m.best.edge >= rules.min_edge && m.best.odds >= rules.min_odds && m.best.odds <= rules.max_odds && (m.kind !== 'prop' || plays >= rules.plays));
+  const isValue = (m, rules, plays = 1) => Boolean(m.best && m.best.edge >= rules.min_edge && m.best.odds >= rules.min_odds && m.best.odds <= rules.max_odds && m.ref != null && (m.best.side === 'yes' ? m.ref : 1 - m.ref) >= m.best.cost && (m.kind !== 'prop' || plays >= rules.plays));
   /* quarter Kelly in units of 1% of the bankroll */
   function stake(p, c, rules) { const o = 1 / c, k = (p * o - 1) / (o - 1); return Math.min(rules.stake[1], Math.max(rules.stake[0], rules.kelly * k / .01)); }
   const api = { blend, cost, judge, isValue, stake };
