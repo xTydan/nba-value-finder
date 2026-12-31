@@ -76,7 +76,7 @@
     price: 'Kurs, jaki naprawdę dostajesz: najlepsza cena sprzedaży plus opłata Polymarket.',
     stake: "Ile jednostek postawić według ¼ Kelly'ego. Jednostka (j.) to 1% budżetu.",
     limit: 'Najwyższa cena na Polymarket (przed opłatą), przy której typ nadal ma wymaganą przewagę. Powyżej niej przestaje być value.',
-    onlyValue: 'Zostawia tylko linie, których kurs daje value: przewagę co najmniej 3 punktów procentowych nad ceną.',
+    onlyValue: 'Zostawia tylko linie, których kurs daje value: przewagę co najmniej 2 punktów procentowych nad ceną.',
     allLines: 'Pokazuje wszystkie linie zawodnika, a nie tylko tę z szansą najbliższą 50%.',
     sort: 'Najlepsza cena: value na górze, potem największa przewaga nad kursem. Najpewniejsze: szansa modelu najdalej od 50%. Najwyższa średnia: według prognozy statystyki.',
     // a game

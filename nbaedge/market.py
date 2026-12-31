@@ -8,7 +8,7 @@ Rules (taken over from CS2EDGE, adjusted to what the NBA backtest showed):
   offers on Polymarket's player lines alone say next to nothing, so without a bookmaker's line there is no pick;
 * a pick needs his confirmation: at the bookmaker's chance alone it must not lose money either;
 * the price paid is the best ask plus Polymarket's taker fee;
-* a pick needs an edge of 3 points on the fair chance, odds of at most 4.0 and a book that can be trusted. On player lines
+* a pick needs an edge of 2 points on the fair chance (on the archived lines 2 brought as much per bet as 3), odds of at most 4.0 and a book that can be trusted. On player lines
   usually only "over" is on offer, see polymarket.judge; then only "over" can be a pick;
 * stake: a quarter of the Kelly fraction, 1 unit = 1% of the bankroll, between 0.5 and 3 units, but at most 1 unit until
   100 picks have been graded: before that nobody knows whether the edges are real. When the picks of one night
@@ -24,7 +24,7 @@ from .common import LOG, clean, name_key
 from .live import GameForecast, PlayerForecast
 from .polymarket import fee
 
-MIN_EDGE = 0.03
+MIN_EDGE = 0.02
 MAX_ODDS = 4.0
 MIN_ODDS = 1.15                    # shorter odds pay too little for the risk of a wrong line-up
 MIN_DEPTH = 25.0                   # dollars that must be on offer at an acceptable price
@@ -185,12 +185,17 @@ def choose(ps: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return list(best.values())
 
 
+def top_cost(p: dict[str, Any]) -> float:
+    """The most a pick may cost, fee included: the required edge is still there and the bookmaker still agrees."""
+    return min(p["fair"] - MIN_EDGE, 1.0 if p.get("ref") is None else p["ref"])
+
+
 def limit_price(p: dict[str, Any]) -> float:
-    """The highest price at which the pick still has the required edge."""
+    """The highest price at which the pick is still one."""
     lo, hi = 0.0, 1.0
     for _ in range(30):
         c = (lo + hi) / 2
-        if c + fee(c, p["fee"]) <= p["fair"] - MIN_EDGE:
+        if c + fee(c, p["fee"]) <= top_cost(p):
             lo = c
         else:
             hi = c

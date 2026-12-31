@@ -77,7 +77,7 @@ def test_pick_limits():
     assert mk.is_pick(good)
     small = m(model=0.50)
     mk.value(small, 0.45)
-    assert not mk.is_pick(small)                                   # edge under 3 points
+    assert not mk.is_pick(small)                                   # edge under 2 points
     long = m(bid=0.10, ask=0.12, model=0.60, ref=0.14)
     mk.value(long, 0.45)
     assert long["best"]["edge"] > 0.03 and long["best"]["odds"] > 4 and not mk.is_pick(long)
@@ -129,6 +129,7 @@ def test_limit_price_keeps_the_edge():
     limit = mk.limit_price(dict(fee=0.05, fair=x["best"]["fair"]))
     assert x["best"]["price"] < limit < x["best"]["fair"] - mk.MIN_EDGE
     assert x["best"]["fair"] - (limit + pm.fee(limit, 0.05)) >= mk.MIN_EDGE - 1e-9
+    assert mk.limit_price(dict(fee=0.0, fair=0.60, ref=0.52)) == pytest.approx(0.52, abs=2e-3)       # not above what the bookmaker thinks
 
 
 def test_player_names():

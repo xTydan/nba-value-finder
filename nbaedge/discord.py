@@ -29,7 +29,7 @@ import xlsxwriter
 
 from . import journal
 from .common import DATA, LOG, NOW, TEAMS, WARSAW, iso, parse_time, utcnow, write_json
-from .market import MIN_EDGE
+from .market import top_cost
 
 WEBHOOK = re.compile(r"https://(?:\w+\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/[\w-]+")
 PER_MESSAGE = 10                    # embeds Discord takes in one message
@@ -120,7 +120,7 @@ def short(x: dict[str, Any]) -> str:
 def embed(x: dict[str, Any]) -> dict[str, Any]:
     at = parse_time(x["tip"])
     market = x["ref"] if x.get("ref") is not None else x["mid"]                # both are chances of the side that is bet on
-    fields = [("Kurs", f"**{x['odds']:.2f}** Polymarket"), ("Stawka", f"{num(x['units'])} j."), ("Graj do kursu", lowest(1 / (x["fair"] - MIN_EDGE))),
+    fields = [("Kurs", f"**{x['odds']:.2f}** Polymarket"), ("Stawka", f"{num(x['units'])} j."), ("Graj do kursu", lowest(1 / top_cost(x))),
               ("Uczciwa szansa", pct(x["fair"])), ("Model / rynek", f"{pct(x['model'])} / {pct(market)}"), ("Oczekiwany zysk", f"{signed(100 * x['ev'])}%")]
     link = f"\n[Otwórz na Polymarket]({x['url']})" if str(x.get("url") or "").startswith("https://polymarket.com/") else ""
     return dict(title=plain(bet(x))[:256], url=f"{PAGE}{x['gid']}", color=COLOR, description=f"{match(x)}, <t:{int(at.timestamp())}:f>{link}", fields=[dict(name=k, value=v, inline=True) for k, v in fields])
