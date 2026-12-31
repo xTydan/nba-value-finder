@@ -36,7 +36,7 @@ STAT_PAR = dict(objective="poisson", learning_rate=0.03, num_leaves=31, min_data
                 bagging_freq=1, lambda_l2=20, verbosity=-1, seed=SEED, deterministic=True, force_row_wise=True)
 MIN_ROUNDS, PLAY_ROUNDS, STAT_ROUNDS = 300, 250, 300
 SHAPE_ROWS = 60000
-PROPS_WEIGHT = 0.45                 # from archived bookmaker lines, see data/bookmaker-lines-check.json
+PROPS_WEIGHT = 0.35                 # model's part next to a bookmaker's line: on 2,211 archived lines 0.25 to 0.5 did equally well, so the careful end
 TOTAL_WEIGHT = 0.35                 # no closing totals to fit it on: as cautious as the margin
 
 

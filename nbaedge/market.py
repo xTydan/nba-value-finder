@@ -2,17 +2,22 @@
 
 Rules (taken over from CS2EDGE, adjusted to what the NBA backtest showed):
 * fair chance = model blended with the market on the log-odds scale. On 9,200 games the blend beat both the model and the
-  closing line; on 2,400 archived player lines it beat both the model and the bookmaker. When model and market disagree a
+  closing line; on 2,200 archived player lines it beat both the model and the bookmaker. When model and market disagree a
   lot, the market often knows something, so a value bet rests on the fair chance, not on the model alone;
+* the market is a bookmaker's line without his margin (bookmaker.py), for games together with Polymarket's own middle. The
+  offers on Polymarket's player lines alone say next to nothing, so without a bookmaker's line there is no pick;
+* a pick needs his confirmation: at the bookmaker's chance alone it must not lose money either;
 * the price paid is the best ask plus Polymarket's taker fee;
 * a pick needs an edge of 3 points on the fair chance, odds of at most 4.0 and a book that can be trusted. On player lines
   usually only "over" is on offer, see polymarket.judge; then only "over" can be a pick;
-* stake: a quarter of the Kelly fraction, 1 unit = 1% of the bankroll, between 0.5 and 3 units. When the picks of one night
+* stake: a quarter of the Kelly fraction, 1 unit = 1% of the bankroll, between 0.5 and 3 units, but at most 1 unit until
+  100 picks have been graded: before that nobody knows whether the edges are real. When the picks of one night
   add up to more than 20 units, all of them are made smaller: they share the model's mistakes, so they are not separate bets.
 """
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import Any
 
 from .common import LOG, clean, name_key
@@ -26,6 +31,7 @@ MIN_DEPTH = 25.0                   # dollars that must be on offer at an accepta
 KELLY = 0.25
 UNIT = 0.01
 STAKE = (0.5, 3.0)
+TRIAL = (100, 1.0)                 # until so many picks are graded no stake is higher than this
 NIGHT = 20.0                       # units on all picks of one game date
 PLAYS_NEEDED = 0.80                # no pick on a player whose participation is in doubt (his "no" is priced on news, not on form)
 
@@ -46,11 +52,15 @@ def cost(price: float | None, rate: float) -> float | None:
     return price + fee(price, rate) if price is not None and 0 < price < 1 else None
 
 
-def stake(p: float, c: float) -> float:
+def top_stake(graded: int) -> float:
+    return TRIAL[1] if graded < TRIAL[0] else STAKE[1]
+
+
+def stake(p: float, c: float, top: float = STAKE[1]) -> float:
     """Units: quarter Kelly on the fair chance p at cost c."""
     odds = 1 / c
     full = (p * odds - 1) / (odds - 1)
-    return round(min(STAKE[1], max(STAKE[0], KELLY * full / UNIT)), 1)
+    return round(min(top, max(STAKE[0], KELLY * full / UNIT)), 1)
 
 
 def share_out(picks: list[dict[str, Any]]) -> None:
@@ -93,12 +103,20 @@ def weight(m: dict[str, Any], w: dict[str, float]) -> float:
     return w["props"] if m["kind"] == "prop" else w["game"] if m["kind"] in ("ml", "spread") else w["total"]
 
 
+def opinion(m: dict[str, Any]) -> float | None:
+    """What the market thinks of "yes": the bookmaker, on games together with a two-sided book of Polymarket."""
+    ref = m.get("ref")
+    if ref is None:
+        return m["mid"]
+    return ref if m["kind"] == "prop" or m["book"] != "both" else blend(ref, m["mid"], 0.5)
+
+
 def value(m: dict[str, Any], w: float) -> None:
     """Fair chance and the value of both sides at the present prices; called again by the page when prices move."""
     m["fair"] = m["best"] = None
     if m.get("model") is None or not m["ok"]:
         return
-    m["fair"] = clean(blend(m["model"], m["mid"], w))
+    m["fair"] = clean(blend(m["model"], opinion(m), w))
     sides = {}
     for side, p, q, price in (("yes", m["fair"], m["model"], m["ask"]), ("no", 1 - m["fair"], 1 - m["model"], 1 - (m["bid"] or 0.0))):
         if m["book"] not in ("both", side):
@@ -114,11 +132,14 @@ def is_pick(m: dict[str, Any], plays: float | None = None) -> bool:
     b = m.get("best")
     if not b or b["edge"] < MIN_EDGE or not MIN_ODDS <= b["odds"] <= MAX_ODDS:
         return False
+    if m.get("ref") is None or (m["ref"] if b["side"] == "yes" else 1 - m["ref"]) < b["cost"]:
+        return False
     return m["kind"] != "prop" or (plays or 0) >= PLAYS_NEEDED
 
 
-def attach(g: GameForecast, event: dict[str, Any] | None, w: dict[str, float], roster: dict[str, int]) -> list[dict[str, Any]]:
-    """All markets of a game with the model's chance, sorted by kind and line."""
+def attach(g: GameForecast, event: dict[str, Any] | None, w: dict[str, float], roster: dict[str, int],
+           ref: Callable[[dict[str, Any]], float | None] = lambda m: None) -> list[dict[str, Any]]:
+    """All markets of a game with the model's chance, sorted by kind and line. ref: the bookmaker's chance (bookmaker.anchor)."""
     out, lost = [], set()
     for m in (event or {}).get("markets") or []:
         m = dict(m)
@@ -129,7 +150,7 @@ def attach(g: GameForecast, event: dict[str, Any] | None, w: dict[str, float], r
                     lost.add(m["player"])
                 continue
         p = chance(m, g)
-        m["model"] = clean(p)
+        m["model"], m["ref"] = clean(p), ref(m)
         m["w"] = weight(m, w)
         value(m, m["w"])
         out.append(m)
@@ -140,7 +161,7 @@ def attach(g: GameForecast, event: dict[str, Any] | None, w: dict[str, float], r
     return out
 
 
-def picks(markets: list[dict[str, Any]], g: GameForecast) -> list[dict[str, Any]]:
+def picks(markets: list[dict[str, Any]], g: GameForecast, top: float = STAKE[1]) -> list[dict[str, Any]]:
     """Every bet of one game that has value at its price. What can really be bought is checked next, then choose()."""
     out = []
     for m in markets:
@@ -151,7 +172,7 @@ def picks(markets: list[dict[str, Any]], g: GameForecast) -> list[dict[str, Any]
         # prices of the token that is bought: "no" at 1 - bid is an order against the bid for "yes"
         bid, ask = (m["bid"], m["ask"]) if b["side"] == "yes" else tuple(clean(1 - x) if x is not None else None for x in (m["ask"], m["bid"]))
         out.append(dict(gid=g.game["gid"], market=m["id"], kind=m["kind"], stat=m["stat"], pid=m.get("pid"), player=m["player"], team=m["team"], line=m["line"], **b,
-                        mid=clean(m["mid"] if b["side"] == "yes" else 1 - m["mid"]), bid=bid, ask=ask, units=stake(b["fair"], b["cost"]), liquidity=m["liquidity"], fee=m["fee"],
+                        mid=clean(m["mid"] if b["side"] == "yes" else 1 - m["mid"]), ref=clean(m["ref"] if b["side"] == "yes" else 1 - m["ref"]), bid=bid, ask=ask, units=stake(b["fair"], b["cost"], top), liquidity=m["liquidity"], fee=m["fee"],
                         token=(m["tokens"] or [None, None])[0 if b["side"] == "yes" else 1]))
     return sorted(out, key=lambda x: -x["ev"])
 

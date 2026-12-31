@@ -10,9 +10,11 @@ Strona: https://xtydan.github.io/nba-value-finder/
 2. **Skład na dziś.** Oficjalny raport NBA o kontuzjach i lista ESPN dają szansę na grę każdego zawodnika. Niepewni są liczeni w obu wariantach, do 16 składów na drużynę. Dopóki raportu nie ma, szansa powrotu zależy od liczby opuszczonych meczów (po jednym 48%, po pięciu ok. 12%). Minuty nieobecnych przechodzą na resztę.
 3. **Mecz.** Siła składów, dopasowanie drużyn, parkiet, zmęczenie i tempo dają przewagę i sumę punktów. Rozkład przewagi jest zmierzony na dawnych meczach, bo mecz nie może skończyć się remisem i zwykła krzywa myli się przy małych handicapach.
 4. **Propsy.** Minuty × tempo × statystyki poprawione o siłę rywali × to, na co pozwala dzisiejszy przeciwnik, a potem poprawka z uczenia maszynowego. Wynikiem jest szansa każdej liczby punktów, zbiórek, asyst itd., więc model odpowiada na dowolną linię.
-5. **Uczciwa szansa.** Model połączony z ceną rynku: 40% wagi modelu przy meczach, 45% przy propsach. Typ powstaje, gdy uczciwa szansa jest o co najmniej 3 punkty procentowe wyższa niż pełny koszt (cena i opłata Polymarket), kurs nie przekracza 4.00 i znany jest raport o kontuzjach obu drużyn (zwykle wieczorem dzień przed meczem).
-   Na propsach zwykle da się kupić tylko „powyżej” (po drugiej stronie stoi sztuczna oferta za 1–9 centów). Szansa rynku to wtedy cena pomniejszona o typowy narzut sprzedawcy, 3–4 centy, i typ może być tylko na „powyżej”.
-6. **Stawka.** Jedna czwarta Kelly'ego, najwyżej 3 jednostki na typ i ok. 20 na całą noc. Jednostka to 1% budżetu.
+5. **Uczciwa szansa.** Model połączony z rynkiem: 40% wagi modelu przy zwycięzcy i handicapie, 35% przy sumie punktów i propsach. Rynkiem są linie DraftKings bez marży (publikuje je ESPN), a przy meczach po połowie z ceną Polymarket. Gdy linia DraftKings jest inna niż na Polymarket, model przelicza ją na tę drugą. Sama cena propsa z Polymarket niewiele mówi: na 1 138 liniach z 28–30.12.2026 „powyżej” kosztowało średnio 52 centy, a wchodziło w 45%.
+6. **Typ.** Uczciwa szansa jest o co najmniej 3 punkty procentowe wyższa niż pełny koszt (cena i opłata Polymarket), według samych linii DraftKings cena też się opłaca, a kurs nie przekracza 4.00. Bez linii DraftKings typu nie ma. Obie drużyny muszą też złożyć raport o kontuzjach: zwykle wieczorem dzień przed meczem, a przy drugim meczu z rzędu dopiero w dniu gry. Zanim to zrobią, szansa na grę zależy od tego, jak często zawodnik odpuszczał takie mecze (Embiid i LeBron 4 na 4 w tym sezonie).
+   Na propsach zwykle da się kupić tylko „powyżej” (po drugiej stronie stoi sztuczna oferta za 1–9 centów), więc typ może być tylko na „powyżej”.
+7. **Stawka.** Jedna czwarta Kelly'ego, najwyżej 3 jednostki na typ i ok. 20 na całą noc. Do 100 rozliczonych typów najwyżej 1 jednostka. Jednostka to 1% budżetu.
+8. **Rozliczenie.** Zawodnik, który nie zagrał, to zwrot, jak u większości bukmacherów. Na Polymarket „powyżej” wtedy przegrywa. Historia pokazuje, ile to zmienia.
 
 ## Czy działa
 
@@ -49,6 +51,7 @@ Prawdziwy sprawdzian to zakładka **Historia**: każda prognoza jest zapisana pr
 | Terminarz, świeże wyniki, składy, kontuzje | ESPN |
 | Oficjalny raport o kontuzjach | NBA (PDF co 15 minut) |
 | Kursy | Polymarket |
+| Linie bukmachera (szansa rynku) | DraftKings przez ESPN |
 
 Żadne źródło nie wymaga klucza.
 
@@ -72,7 +75,7 @@ python -m pytest
 
 ## Pliki
 
-- `nbaedge/`: model i zbieranie danych. Kolejność czytania: `history`, `book`, `ratings`, `forecast`, `shapes`, `live`, `market`, `journal`, `build`. Uczenie: `learn`.
+- `nbaedge/`: model i zbieranie danych. Kolejność czytania: `history`, `book`, `ratings`, `forecast`, `shapes`, `live`, `polymarket`, `bookmaker`, `market`, `journal`, `build`. Uczenie: `learn`.
 - `models/`: nauczone modele i raport z testów.
 - `data/journal.json`, `data/lines/`: zapis prognoz, typów i linii propsów z wynikami.
 - `web/`: strona. Zasady zakładów są w `rules.js` i test pilnuje, żeby były takie same jak w `market.py`.

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from nbaedge import build as B, espn, forecast as fc, history, polymarket, shapes
+from nbaedge import bookmaker, build as B, espn, forecast as fc, history, polymarket, shapes
 from nbaedge.book import replay
 from nbaedge.common import CODES, MODELS, TEAMS, day_number, iso, read_json
 from nbaedge.history import STATS
@@ -150,6 +150,11 @@ def prices(games, now):
     return [e for e in out if e]
 
 
+def bookmaker_lines(games):
+    """A bookmaker who agrees with the model of the invented league on its stars and on the winner's price."""
+    return lambda gids: {g.gid: dict(game=dict(ml=(None, 0.55), spread=(4.5, 0.45), total=(200.5, 0.8)), props={(10 * TEAMS[g.home][0] * 1000, "pts"): (5.5, 0.93)}) for g in games.itertuples() if g.gid in gids}
+
+
 @pytest.fixture
 def refresh(world, tmp_path, monkeypatch):
     games, players, stints = world
@@ -166,6 +171,7 @@ def refresh(world, tmp_path, monkeypatch):
             def f(*a, **k):
                 raise error("no answer")
             return f
+        monkeypatch.setattr(bookmaker, "all_lines", (lambda gids: {g: dict(game={}, props={}, failed=True) for g in gids}) if "bookmaker" in broken else bookmaker_lines(games))
         monkeypatch.setattr(espn, "schedule", fail(espn.ESPNError) if "espn" in broken else lambda n, back, ahead: broken.get("fixtures") or schedule_of(games, now))
         monkeypatch.setattr(espn, "injuries", fail(espn.ESPNError) if "espn" in broken else lambda: broken.get("injuries", {}))
         monkeypatch.setattr(espn, "rosters", lambda codes: {} if "espn" in broken else {c: B.recent_roster(players, c) for c in codes})
@@ -191,8 +197,8 @@ def test_refresh(refresh, world):
         minutes = sum(p["min"] * p["plays"] for p in g["teams"][side]["players"])
         assert 225 < minutes < 258                                                   # five on court for 48 minutes
     props = json.loads((out / "data" / "props.json").read_text())["games"]
-    assert props and all(len(row) == 9 for x in props for row in x["lines"])
-    assert r["picks"] and all(p["edge"] >= 0.03 and p["odds"] <= 4 and p["url"].startswith("https://polymarket.com/event/nba-") for p in r["picks"])
+    assert props and all(len(row) == 10 for x in props for row in x["lines"])
+    assert r["picks"] and all(p["edge"] >= 0.03 and p["odds"] <= 4 and p["ref"] >= p["cost"] - 1e-9 and p["units"] <= 1 and p["url"].startswith("https://polymarket.com/event/nba-") for p in r["picks"])
     j = read_json(folders["data"] / "journal.json")
     assert len(j["games"]) == len(coming) and all(x["status"] == "pending" and x["url"] for x in j["picks"])
 
@@ -200,18 +206,25 @@ def test_refresh(refresh, world):
 def test_a_line_with_nothing_on_offer_gives_way_to_the_next_one(refresh):
     first, out, _ = refresh()
     gone = {p["token"] for p in first["picks"] if p["kind"] == "prop"}
-    assert gone and all(len(row) == 9 for x in json.loads((out / "data" / "props.json").read_text())["games"] for row in x["lines"])
+    assert gone and all(len(row) == 10 for x in json.loads((out / "data" / "props.json").read_text())["games"] for row in x["lines"])
     r, out, _ = refresh(depth=lambda wanted: {t: 1.5 if t in gone else 500.0 for t, _ in wanted})
     assert not gone & {p["token"] for p in r["picks"]}
     assert len({(p["gid"], p["pid"]) for p in r["picks"] if p["kind"] == "prop"}) == sum(p["kind"] == "prop" for p in r["picks"])      # still one line of a player
-    thin = [row for x in json.loads((out / "data" / "props.json").read_text())["games"] for row in x["lines"] if len(row) == 10]
-    assert len(thin) == len(gone) and all(row[9] == 1.5 for row in thin)              # and the page does not show them as value
+    thin = [row for x in json.loads((out / "data" / "props.json").read_text())["games"] for row in x["lines"] if len(row) == 11]
+    assert len(thin) == len(gone) and all(row[10] == 1.5 for row in thin)              # and the page does not show them as value
 
 
 def test_no_picks_before_the_injury_reports(refresh):
     r, *_ = refresh(no_reports=True)
     coming = [g for g in r["games"] if g["state"] == "pre"]
     assert coming and not any(g["known"] for g in coming) and all(g["p"] is not None for g in coming) and not r["picks"]
+
+
+def test_no_picks_without_the_bookmaker(refresh):
+    r, out, _ = refresh(bookmaker=True)
+    coming = [g for g in r["games"] if g["state"] == "pre"]
+    assert coming and all(g["p"] is not None for g in coming) and not r["picks"] and not next(s for s in r["sources"] if "DraftKings" in s["name"])["ok"]
+    assert all(row[9] is None for x in json.loads((out / "data" / "props.json").read_text())["games"] for row in x["lines"])
 
 
 def test_next_refresh():
