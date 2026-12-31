@@ -65,7 +65,10 @@ def price(odds: Any) -> float | None:
 
 def fair(a: Any, b: Any) -> float | None:
     """Chance of the first side without the bookmaker's margin, which is taken off both sides equally in log-odds."""
-    pa, pb = price(a), price(b)
+    return fair_of(price(a), price(b))
+
+
+def fair_of(pa: float | None, pb: float | None) -> float | None:
     if pa is None or pb is None or not MARGIN[0] <= pa + pb <= MARGIN[1]:
         return None
     return expit((logit(pa) - logit(pb)) / 2)
@@ -94,7 +97,8 @@ def parse_game(item: dict[str, Any]) -> dict[str, tuple[float | None, float]]:
 
 def parse_props(items: list[dict[str, Any]]) -> dict[tuple[int, str], tuple[float, float]]:
     """{(player, statistic): (line, chance of more)}. Both sides of a line come one after the other, "over" first; the
-    one-sided list of milestones ("6+") repeats the price of "over", so it is used to check the order."""
+    one-sided list of milestones ("6+") repeats the price of "over", so it is used to check the order: where it repeats the
+    other price a line is left out, and should ESPN ever list "under" first, all lines are turned round."""
     pairs: dict[tuple[int, str, float], list[Any]] = {}
     steps: dict[tuple[int, str, int], Any] = {}
     for x in items:
@@ -112,22 +116,20 @@ def parse_props(items: list[dict[str, Any]]) -> dict[tuple[int, str], tuple[floa
             pairs.setdefault((int(who[1]), TWO_WAY[kind], value), []).append(odds)
         elif kind in MILESTONES:
             steps[(int(who[1]), MILESTONES[kind], int(math.ceil(value)))] = odds
+    both = {k: (price(x[0]), price(x[1])) for k, x in pairs.items() if len(x) == 2}
+    told = {k: price(steps.get((k[0], k[1], int(k[2]) + 1))) for k in both}
+    first = {k for k, (a, b) in both.items() if a != b and told[k] == a}
+    second = {k for k, (a, b) in both.items() if a != b and told[k] == b}
+    turned = len(second) > len(first)
+    if turned:
+        LOG.warning("DraftKings: 'under' comes first on %s of %s checked lines", len(second), len(first) + len(second))
     out: dict[tuple[int, str], tuple[float, float]] = {}
-    turned = checked = 0
-    for (pid, stat, line), odds in pairs.items():
-        if len(odds) != 2:
+    for (pid, stat, line), (a, b) in both.items():
+        if (pid, stat, line) in (first if turned else second):
             continue
-        over, under = odds
-        step = price(steps.get((pid, stat, int(line) + 1)))
-        if step is not None and price(over) != price(under):
-            checked += 1
-            if price(under) == step:
-                over, under, turned = under, over, turned + 1
-        p = fair(over, under)
+        p = fair_of(b, a) if turned else fair_of(a, b)
         if p is not None and ((pid, stat) not in out or abs(p - 0.5) < abs(out[(pid, stat)][1] - 0.5)):
             out[(pid, stat)] = (line, p)
-    if turned:
-        LOG.warning("DraftKings: %s of %s checked lines had 'under' first", turned, checked)
     return out
 
 

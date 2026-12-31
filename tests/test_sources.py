@@ -196,11 +196,14 @@ def test_bookmaker_game_lines():
 
 def test_bookmaker_player_lines():
     items = [prop_bet(7, "Total Points", 24.5, "-120"), prop_bet(7, "Total Points", 24.5, "-110"), prop_bet(7, "Points Milestones", 25, "-120"), prop_bet(7, "Points Milestones", 30, "+240"),
-             prop_bet(7, "Total Rebounds", 6.5, "+105"), prop_bet(7, "Total Rebounds", 6.5, "-135"), prop_bet(7, "Rebounds Milestones", 7, "-135"),      # listed the other way round
+             prop_bet(7, "Total Rebounds", 6.5, "+105"), prop_bet(7, "Total Rebounds", 6.5, "-135"),
+             prop_bet(9, "Total Points", 9.5, "+105"), prop_bet(9, "Total Points", 9.5, "-135"), prop_bet(9, "Points Milestones", 10, "-135"),       # contradicts the order: left out
              prop_bet(8, "Total Assists", 4.5, "-110"), prop_bet(8, "First Basket", 0.5, "+600"), {"type": {}, "athlete": None}]
     p = bk.parse_props(items)
     assert set(p) == {(7, "pts"), (7, "reb")}                                          # one side alone says nothing
-    assert p[(7, "pts")] == (24.5, pytest.approx(0.511, abs=0.002)) and p[(7, "reb")][1] > 0.5
+    assert p[(7, "pts")] == (24.5, pytest.approx(0.511, abs=0.002)) and p[(7, "reb")][1] < 0.5
+    turned = [prop_bet(k, *x) for k in (1, 2) for x in (("Total Points", 9.5, "+105"), ("Total Points", 9.5, "-135"), ("Points Milestones", 10, "-135"))]
+    assert all(x[1] > 0.5 for x in bk.parse_props(turned).values()) and len(bk.parse_props(turned)) == 2
 
 
 def test_bookmaker_on_another_line():

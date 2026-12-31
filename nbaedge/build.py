@@ -189,6 +189,17 @@ def market_rows(markets: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{k: m.get(k) for k in ("kind", "team", "line", "bid", "ask", "model", "w", "fee", "liquidity", "ref")} | {"token": token(m)} | ({"thin": m["thin"]} if "thin" in m else {}) for m in markets]
 
 
+def closest(offers: list[tuple[GameForecast, dict[str, Any]]]) -> None:
+    """For the log: how many prices could be compared with a bookmaker and which came closest to being a pick."""
+    seen = [(g, m, m["best"]) for g, m in offers if m.get("best") and m.get("ref") is not None]
+    good = [x for x in seen if x[2]["edge"] >= market.MIN_EDGE]
+    LOG.info("%s offers to compare with the bookmaker, %s with an edge of %.0f points, %s of them confirmed by him", len(seen), len(good), 100 * market.MIN_EDGE, sum(market.is_pick(m, 1.0) for _, m, _ in good))
+    for g, m, b in sorted(seen, key=lambda x: -x[2]["edge"])[:12]:
+        side = lambda p: 100 * (p if b["side"] == "yes" else 1 - p)  # noqa: E731,B023
+        LOG.info("  %s %s %s %s: cost %.1f, model %.1f, bookmaker %.1f, edge %.1f, $%.0f", m.get("player") or f"{g.game['away']}-{g.game['home']} {m['kind']} {m.get('team') or ''}", b["side"], m["line"], m["stat"] or "",
+                 100 * b["cost"], side(m["model"]), side(m["ref"]), 100 * b["edge"], m["liquidity"] or 0)
+
+
 def prop_rows(markets: list[dict[str, Any]]) -> list[list[Any]]:
     """Player lines, short form: player, statistic, line, bid, ask, model, fee, liquidity, token, the bookmaker's chance and, when
     next to nothing is on offer, how many dollars."""
@@ -332,6 +343,7 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
         ps[:] = pick_rows(market.choose([p for p in ps if p["depth"] is None or p["depth"] >= market.MIN_DEPTH]), g, ev["url"] if ev else "")
         all_picks += ps
     market.share_out(all_picks)
+    closest([(g, m) for g, _, markets, _ in ready for m in markets])
     for g, ev, markets, rows in ready:
         journal.record(j, g, markets, rows, now, blend["game"])
         gm = g.game
