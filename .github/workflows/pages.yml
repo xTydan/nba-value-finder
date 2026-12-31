@@ -100,4 +100,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WAIT: ${{ needs.build.outputs.wait }}
-        run: gh workflow run timer.yml --repo "$GITHUB_REPOSITORY" --ref main -f minutes="$WAIT"
+        run: |
+          # GitHub sometimes answers with an error; on 31 December 2026 a single one stopped the refreshes for three hours
+          for pause in 0 20 60 180 300 600; do
+            sleep "$pause"
+            gh workflow run timer.yml --repo "$GITHUB_REPOSITORY" --ref main -f minutes="$WAIT" && exit 0
+          done
+          exit 1
