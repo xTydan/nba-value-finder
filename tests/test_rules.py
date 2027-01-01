@@ -123,6 +123,15 @@ def test_a_night_has_a_budget():
     assert sum(p["units"] for p in picks[:16]) == pytest.approx(mk.NIGHT, abs=1) and picks[-1]["units"] == 2.0 and picks[-1]["scale"] == 1
 
 
+def test_a_pick_needs_five_percent():
+    """A favourite may have 2 points of edge and still pay too little."""
+    for ask, good in ((0.76, True), (0.78, False)):
+        x = m(kind="prop", stat="pts", pid=1, bid=None, ask=ask, fee=0.0, model=0.81, ref=0.81)
+        mk.value(x, 0.35)
+        assert x["best"]["edge"] > mk.MIN_EDGE and mk.is_pick(x, 0.97) is good
+    assert mk.limit_price(dict(fee=0.0, fair=0.84, ref=0.90)) == pytest.approx(0.80, abs=2e-3)
+
+
 def test_limit_price_keeps_the_edge():
     x = m(model=0.75)
     mk.value(x, 0.45)
@@ -143,7 +152,7 @@ def test_player_names():
 # ---------------------------------------------------------------- the browser judges like the server
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_rules_js(tmp_path):
-    rules = dict(min_edge=mk.MIN_EDGE, max_odds=mk.MAX_ODDS, min_odds=mk.MIN_ODDS, kelly=mk.KELLY, stake=list(mk.STAKE), max_gap=pm.MAX_GAP, far=pm.FAR, margin=pm.MARGIN, min_liquidity=pm.MIN_LIQUIDITY, plays=mk.PLAYS_NEEDED)
+    rules = dict(min_edge=mk.MIN_EDGE, min_ev=mk.MIN_EV, max_odds=mk.MAX_ODDS, min_odds=mk.MIN_ODDS, kelly=mk.KELLY, stake=list(mk.STAKE), max_gap=pm.MAX_GAP, far=pm.FAR, margin=pm.MARGIN, min_liquidity=pm.MIN_LIQUIDITY, plays=mk.PLAYS_NEEDED)
     cases = [dict(kind=kind, bid=b, ask=round(b + s, 3), model=q, liquidity=liq, fee=f, w=w, plays=pl, ref=ref)
              for kind, w in (("ml", 0.35), ("prop", 0.45)) for b in (0.0, 0.01, 0.08, 0.22, 0.48, 0.81, 0.95) for s in (0.01, 0.05, 0.12, 0.3, 0.48, 0.9) for q in (0.04, 0.35, 0.62, 0.97)
              for liq in (50, 5000) for f in (0.0, 0.05) for pl in (0.5, 0.97) for ref in (None, 0.15, 0.55, 0.9) if b + s < 1]
@@ -166,7 +175,7 @@ def test_rules_js(tmp_path):
         if b:
             assert side == b["side"] and cost == pytest.approx(b["cost"], abs=1e-4) and edge == pytest.approx(b["edge"], abs=5e-4)     # the server rounds to 4 places
             assert units == pytest.approx(mk.stake(b["fair"], b["cost"]), abs=0.12)
-            if abs(b["edge"] - mk.MIN_EDGE) > 1e-3 and abs(b["odds"] - mk.MAX_ODDS) > 1e-2 and abs(b["odds"] - mk.MIN_ODDS) > 1e-2:
+            if abs(b["edge"] - mk.MIN_EDGE) > 1e-3 and abs(b["ev"] - mk.MIN_EV) > 5e-3 and abs(b["odds"] - mk.MAX_ODDS) > 1e-2 and abs(b["odds"] - mk.MIN_ODDS) > 1e-2:
                 if c["ref"] is not None and abs((c["ref"] if side == "yes" else 1 - c["ref"]) - cost) < 1e-3:
                     continue
                 assert val == mk.is_pick(x, c["plays"]), (c, b)

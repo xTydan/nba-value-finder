@@ -27,7 +27,7 @@
     }
     return m;
   }
-  const isValue = (m, rules, plays = 1) => Boolean(m.best && m.best.edge >= rules.min_edge && m.best.odds >= rules.min_odds && m.best.odds <= rules.max_odds && m.ref != null && (m.best.side === 'yes' ? m.ref : 1 - m.ref) >= m.best.cost && (m.kind !== 'prop' || plays >= rules.plays));
+  const isValue = (m, rules, plays = 1) => Boolean(m.best && m.best.edge >= rules.min_edge && m.best.ev >= rules.min_ev && m.best.odds >= rules.min_odds && m.best.odds <= rules.max_odds && m.ref != null && (m.best.side === 'yes' ? m.ref : 1 - m.ref) >= m.best.cost && (m.kind !== 'prop' || plays >= rules.plays));
   /* quarter Kelly in units of 1% of the bankroll */
   function stake(p, c, rules) { const o = 1 / c, k = (p * o - 1) / (o - 1); return Math.min(rules.stake[1], Math.max(rules.stake[0], rules.kelly * k / .01)); }
   const api = { blend, cost, judge, isValue, stake };

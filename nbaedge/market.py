@@ -8,8 +8,9 @@ Rules (taken over from CS2EDGE, adjusted to what the NBA backtest showed):
   offers on Polymarket's player lines alone say next to nothing, so without a bookmaker's line there is no pick;
 * a pick needs his confirmation: at the bookmaker's chance alone it must not lose money either;
 * the price paid is the best ask plus Polymarket's taker fee;
-* a pick needs an edge of 2 points on the fair chance (on the archived lines 2 brought as much per bet as 3), odds of at most 4.0 and a book that can be trusted. On player lines
-  usually only "over" is on offer, see polymarket.judge; then only "over" can be a pick;
+* a pick needs an edge of 2 points on the fair chance (on the archived lines 2 brought as much per bet as 3) and a value (fair
+  chance x odds - 1) of 5%, odds of at most 4.0 and a book that can be trusted. On the first night the prices of picks below 5%
+  hardly moved towards them (2% on average, 7% for the others). On player lines usually only "over" is on offer, see polymarket.judge; then only "over" can be a pick;
 * stake: a quarter of the Kelly fraction, 1 unit = 1% of the bankroll, between 0.5 and 3 units, but at most 1 unit until
   100 picks have been graded: before that nobody knows whether the edges are real. When the picks of one night
   add up to more than 20 units, all of them are made smaller: they share the model's mistakes, so they are not separate bets.
@@ -25,6 +26,7 @@ from .live import GameForecast, PlayerForecast
 from .polymarket import fee
 
 MIN_EDGE = 0.02
+MIN_EV = 0.05
 MAX_ODDS = 4.0
 MIN_ODDS = 1.15                    # shorter odds pay too little for the risk of a wrong line-up
 MIN_DEPTH = 25.0                   # dollars that must be on offer at an acceptable price
@@ -130,7 +132,7 @@ def value(m: dict[str, Any], w: float) -> None:
 
 def is_pick(m: dict[str, Any], plays: float | None = None) -> bool:
     b = m.get("best")
-    if not b or b["edge"] < MIN_EDGE or not MIN_ODDS <= b["odds"] <= MAX_ODDS:
+    if not b or b["edge"] < MIN_EDGE or b["ev"] < MIN_EV or not MIN_ODDS <= b["odds"] <= MAX_ODDS:
         return False
     if m.get("ref") is None or (m["ref"] if b["side"] == "yes" else 1 - m["ref"]) < b["cost"]:
         return False
@@ -186,8 +188,8 @@ def choose(ps: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def top_cost(p: dict[str, Any]) -> float:
-    """The most a pick may cost, fee included: the required edge is still there and the bookmaker still agrees."""
-    return min(p["fair"] - MIN_EDGE, 1.0 if p.get("ref") is None else p["ref"])
+    """The most a pick may cost, fee included: the required edge and value are still there and the bookmaker still agrees."""
+    return min(p["fair"] - MIN_EDGE, p["fair"] / (1 + MIN_EV), 1.0 if p.get("ref") is None else p["ref"])
 
 
 def limit_price(p: dict[str, Any]) -> float:
