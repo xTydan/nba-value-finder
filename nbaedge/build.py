@@ -192,8 +192,8 @@ def market_rows(markets: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def closest(offers: list[tuple[GameForecast, dict[str, Any]]]) -> None:
     """For the log: how many prices could be compared with a bookmaker and which came closest to being a pick."""
     seen = [(g, m, m["best"]) for g, m in offers if m.get("best") and m.get("ref") is not None]
-    good = [x for x in seen if x[2]["edge"] >= market.MIN_EDGE]
-    LOG.info("%s offers to compare with the bookmaker, %s with an edge of %.0f points, %s of them confirmed by him", len(seen), len(good), 100 * market.MIN_EDGE, sum(market.is_pick(m, 1.0) for _, m, _ in good))
+    good = [x for x in seen if x[2]["edge"] >= market.MIN_EDGE and x[2]["ev"] >= market.MIN_EV]
+    LOG.info("%s offers to compare with the bookmaker, %s with an edge of %.0f points and a value of %.0f%%, %s of them confirmed by him", len(seen), len(good), 100 * market.MIN_EDGE, 100 * market.MIN_EV, sum(market.is_pick(m, 1.0) for _, m, _ in good))
     for g, m, b in sorted(seen, key=lambda x: -x[2]["edge"])[:12]:
         side = lambda p: 100 * (p if b["side"] == "yes" else 1 - p)  # noqa: E731,B023
         LOG.info("  %s %s %s %s: cost %.1f, model %.1f, bookmaker %.1f, edge %.1f, $%.0f", m.get("player") or f"{g.game['away']}-{g.game['home']} {m['kind']} {m.get('team') or ''}", b["side"], m["line"], m["stat"] or "",
@@ -401,7 +401,7 @@ def build(now: datetime, out: Path, models_dir: Path = MODELS, data: Path = DATA
     payload = dict(
         version=MODEL_VERSION, generated_at=iso(now), trained_at=params.get("trained_at"), last_game=str(games[games.final].date_et.max()), player_games=int(players.played.sum()),
         games_known=int(games.final.sum()), possessions=int(stints.n.sum()), sources=src.rows, blend=blend,
-        rules=dict(min_edge=market.MIN_EDGE, max_odds=market.MAX_ODDS, min_odds=market.MIN_ODDS, kelly=market.KELLY, stake=[market.STAKE[0], top], trial=list(market.TRIAL), night=market.NIGHT,
+        rules=dict(min_edge=market.MIN_EDGE, min_ev=market.MIN_EV, max_odds=market.MAX_ODDS, min_odds=market.MIN_ODDS, kelly=market.KELLY, stake=[market.STAKE[0], top], trial=list(market.TRIAL), night=market.NIGHT,
                    max_gap=polymarket.MAX_GAP, far=polymarket.FAR, margin=polymarket.MARGIN,
                    min_liquidity=polymarket.MIN_LIQUIDITY, plays=market.PLAYS_NEEDED, void_days=journal.VOID_AFTER.days),
         teams={t: dict(name=team_name(t), city=v[2], nick=v[3], color=v[4], espn=v[0]) for t, v in TEAMS.items()},

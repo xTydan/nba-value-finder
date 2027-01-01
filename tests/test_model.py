@@ -198,7 +198,7 @@ def test_refresh(refresh, world):
         assert 225 < minutes < 258                                                   # five on court for 48 minutes
     props = json.loads((out / "data" / "props.json").read_text())["games"]
     assert props and all(len(row) == 10 for x in props for row in x["lines"])
-    assert r["picks"] and all(p["edge"] >= 0.02 and p["odds"] <= 4 and p["ref"] >= p["cost"] - 1e-9 and p["units"] <= 1 and p["url"].startswith("https://polymarket.com/event/nba-") for p in r["picks"])
+    assert r["picks"] and all(p["edge"] >= 0.02 and p["ev"] >= 0.05 and p["odds"] <= 4 and p["ref"] >= p["cost"] - 1e-9 and p["units"] <= 1 and p["url"].startswith("https://polymarket.com/event/nba-") for p in r["picks"])
     j = read_json(folders["data"] / "journal.json")
     assert len(j["games"]) == len(coming) and all(x["status"] == "pending" and x["url"] for x in j["picks"])
 
