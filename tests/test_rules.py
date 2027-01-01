@@ -254,7 +254,7 @@ def test_grading(tmp_path):
     assert total["status"] == "won" and total["profit"] == pytest.approx(1 / total["cost"] - 1, abs=1e-3) and total["profit_units"] == pytest.approx(1.5 * total["profit"], abs=2e-3)
     assert points["status"] == "lost" and points["actual"] == 25 and points["profit"] == -1
     assert assists["status"] == "void" and assists["profit"] == 0 == assists["profit_units"]         # he did not play: given back
-    assert assists["dnp"]["status"] == "lost" and assists["dnp"]["profit"] == -1                      # but on Polymarket "over" loses
+    assert assists["dnp"] is True
     e = j["games"]["1"]
     assert e["correct"] and e["hs"] == 118 and "lines" not in e
     rows = list(csv.DictReader((tmp_path / "2026-12.csv").open()))
@@ -300,7 +300,7 @@ def test_old_picks_on_absent_players_are_given_back(tmp_path):
     journal.grade(j, {}, {}, NOW, tmp_path)
     journal.grade(j, {}, {}, NOW, tmp_path)
     assert [x["status"] for x in j["picks"]] == ["void", "void", "lost"]
-    assert old["dnp"] == dict(status="lost", profit=-1.0, profit_units=-3.0) and under["dnp"]["profit"] == 1.0 and "dnp" not in played
+    assert old["dnp"] and under["dnp"] and under["profit"] == old["profit_units"] == 0 and "dnp" not in played
 
 
 def test_lines_written_before_a_column_was_added(tmp_path):
@@ -312,6 +312,17 @@ def test_lines_written_before_a_column_was_added(tmp_path):
     rows = list(csv.DictReader(path.open()))
     assert [r["ref"] for r in rows] == ["", "0.55"] and rows[0]["hit"] == "1" and all(None not in r for r in rows)
     assert journal.summary(j, tmp_path)["lines"]["lines"] == 2
+
+
+def test_an_absent_player_counts_for_nothing(tmp_path):
+    """Polymarket: "If ... does not take the court ... this market will resolve to the last fair market price." So the chance is about a game he plays."""
+    g = SimpleNamespace(players={7: SimpleNamespace(plays=0.85, at_least=lambda stat, k: 0.6)})
+    assert mk.chance(dict(kind="prop", pid=7, stat="pts", line=20.5), g) == 0.6
+    j = dict(version=1, games={}, picks=[])
+    journal.record(j, game(), [m(kind="prop", id=str(pid), stat="pts", pid=pid, line=20.5, model=0.6, bid=0.5, ask=0.52, ref=0.55) for pid in (7, 8)], [], NOW, 0.35)
+    journal.grade(j, {1: dict(hs=118, as_=106)}, {1: {7: dict(pts=25.0)}}, NOW + timedelta(hours=9), tmp_path)
+    rows = list(csv.DictReader(next(tmp_path.glob("*.csv")).open()))
+    assert [(r["actual"], r["hit"]) for r in rows] == [("25", "1"), ("", "")] and journal.summary(j, tmp_path)["lines"]["lines"] == 1
 
 
 def test_postponed_game_is_void(tmp_path):

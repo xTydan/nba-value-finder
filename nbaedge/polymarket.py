@@ -25,6 +25,7 @@ MAX_GAP = 1.0                      # log-odds between bid and ask up to which bo
 FAR = 0.10                         # an offer this close to 0 or 1 opposite a real one is only a placeholder
 MARGIN = 0.15                      # log-odds between a market maker's offer and his own estimate, see `judge`
 MIN_LIQUIDITY = 100.0
+ABSENT = "last fair market price"            # from the rules of the player lines
 DEFAULT_FEE = 0.05
 PROPS = {"points": "pts", "rebounds": "reb", "assists": "ast", "threes": "fg3m", "steals": "stl", "blocks": "blk", "turnovers": "tov",
          "points_rebounds_assists": "pra", "points_rebounds": "pr", "points_assists": "pa", "rebounds_assists": "ra", "steals_blocks": "bs"}
@@ -96,7 +97,8 @@ def parse_market(m: dict[str, Any], home: str, away: str) -> dict[str, Any] | No
         line = float(t["line"]) if line is None else line
         if line == int(line):
             return None
-        out.update(kind="prop", stat=PROPS[kind], player=t["name"].strip(), line=line)
+        # without the player the market is settled at the last fair price, close to a refund; see events()
+        out.update(kind="prop", stat=PROPS[kind], player=t["name"].strip(), line=line, refund=ABSENT in str(m.get("description") or "").lower())
     else:
         return None
     bid, ask = _num(m.get("bestBid")), _num(m.get("bestAsk"))
@@ -177,6 +179,10 @@ def events(now: datetime, days: int = 3) -> list[dict[str, Any]]:
             out += [e for e in (parse_event(ev) for ev in data.get("events") or []) if e]
             cursor = data.get("next_cursor")
             if not cursor:
+                props = [m for e in out for m in e["markets"] if m["kind"] == "prop"]
+                other = [m for m in props if not m["refund"]]
+                (LOG.warning if other else LOG.info)("Polymarket: %s of %s player lines are settled at the last fair price when he does not play%s", len(props) - len(other), len(props),
+                                                     f", not {other[0]['player']} {other[0]['stat']}" if other else "")
                 return out
     LOG.warning("Polymarket: more pages than expected, the list may be incomplete")
     return out
