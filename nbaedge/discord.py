@@ -83,7 +83,7 @@ SITE = "https://xtydan.github.io/nba-value-finder/"
 SHEET = "https://view.officeapps.live.com/op/view.aspx?src=" + quote(SITE + FILE, safe="")
 ROI = {"Wszystkie": "ROI"}          # results of balance() shown above the table
 NOTES = ("Kurs, stawka i szansa pochodzą z chwili, gdy typ pierwszy raz się pojawił.", "Kurs zawiera opłatę Polymarket.",
-         "Zawodnik nie zagrał: typ liczy się jako zwrot, jak u większości bukmacherów. Na Polymarket „powyżej” wtedy przegrywa, a „poniżej” wygrywa.")
+         "Zawodnik nie zagrał: typ liczy się jako zwrot, jak u większości bukmacherów. Polymarket rozlicza wtedy po ostatniej uczciwej cenie, więc wynik może być tam trochę inny.")
 STAT = {"pts": "pkt", "reb": "zb.", "ast": "as.", "fg3m": "trójek", "stl": "przechw.", "blk": "bl.", "tov": "strat", "pra": "pkt+zb+as", "pr": "pkt+zb", "pa": "pkt+as", "ra": "zb+as", "bs": "bl+przechw."}
 KIND = {"prop": "Zawodnik", "ml": "Zwycięzca", "spread": "Handicap", "total": "Suma punktów", "team_total": "Punkty drużyny"}
 

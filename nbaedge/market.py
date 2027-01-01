@@ -97,8 +97,8 @@ def chance(m: dict[str, Any], g: GameForecast) -> float | None:
     if m["kind"] == "team_total":
         return g.team_over(m["team"], m["line"])
     p = g.players.get(m.get("pid") or 0)
-    # Polymarket: a player who does not play leaves "no" as the winner, there is no refund
-    return p.plays * p.at_least(m["stat"], math.floor(m["line"]) + 1) if p else None
+    # only if he plays: without him Polymarket settles both sides at the last fair price, which is close to a refund
+    return p.at_least(m["stat"], math.floor(m["line"]) + 1) if p else None
 
 
 def weight(m: dict[str, Any], w: dict[str, float]) -> float:

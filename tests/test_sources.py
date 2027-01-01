@@ -212,7 +212,7 @@ def test_bookmaker_on_another_line():
     g = SimpleNamespace(players={7: SimpleNamespace(plays=0.9, at_least=curve)}, home_covers=lambda x: 0.5 - 0.03 * (x - 3.5), over=lambda x: 0.5 - 0.02 * (x - 226.5))
     ref = bk.anchor(g, dict(game=dict(ml=(None, 0.58), spread=(3.5, 0.55), total=(226.5, 0.48)), props={(7, "pts"): (24.5, 0.50)}))
     same, lower = (ref(dict(kind="prop", pid=7, stat="pts", line=x)) for x in (24.5, 21.5))
-    assert same == pytest.approx(0.45, abs=1e-3) and lower == pytest.approx(0.9 * bk.expit(bk.logit(0.60) - bk.logit(0.44)), abs=1e-3)
+    assert same == pytest.approx(0.50, abs=1e-3) and lower == pytest.approx(bk.expit(bk.logit(0.60) - bk.logit(0.44)), abs=1e-3)
     assert ref(dict(kind="prop", pid=7, stat="reb", line=5.5)) is None and ref(dict(kind="prop", pid=None, stat="pts", line=5.5)) is None
     assert ref(dict(kind="ml", line=None)) == 0.58 and ref(dict(kind="spread", line=3.5)) == pytest.approx(0.55) and ref(dict(kind="spread", line=5.5)) < 0.55
     assert ref(dict(kind="total", line=226.5)) == pytest.approx(0.48) and ref(dict(kind="team_total", line=110.5, team="DEN")) is None

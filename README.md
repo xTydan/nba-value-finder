@@ -14,7 +14,7 @@ Strona: https://xtydan.github.io/nba-value-finder/
 6. **Typ.** Uczciwa szansa jest o co najmniej 2 punkty procentowe wyższa niż pełny koszt (cena i opłata Polymarket), średni zysk wynosi co najmniej 5%, według samych linii DraftKings cena też się opłaca, a kurs nie przekracza 4.00. Bez linii DraftKings typu nie ma. Obie drużyny muszą też złożyć raport o kontuzjach: zwykle wieczorem dzień przed meczem, a przy drugim meczu z rzędu dopiero w dniu gry. Zanim to zrobią, szansa na grę zależy od tego, jak często zawodnik odpuszczał takie mecze (Embiid i LeBron 4 na 4 w tym sezonie).
    Na propsach zwykle da się kupić tylko „powyżej” (po drugiej stronie stoi sztuczna oferta za 1–9 centów), więc typ może być tylko na „powyżej”.
 7. **Stawka.** Jedna czwarta Kelly'ego, najwyżej 3 jednostki na typ i ok. 20 na całą noc. Do 100 rozliczonych typów najwyżej 1 jednostka. Jednostka to 1% budżetu.
-8. **Rozliczenie.** Zawodnik, który nie zagrał, to zwrot, jak u większości bukmacherów. Na Polymarket „powyżej” wtedy przegrywa. Historia pokazuje, ile to zmienia.
+8. **Rozliczenie.** Zawodnik, który nie zagrał, to zwrot, jak u większości bukmacherów. Polymarket rozlicza wtedy obie strony po ostatniej uczciwej cenie, czyli prawie jak zwrot. Dlatego szanse na propsach dotyczą meczu, w którym zawodnik zagra.
 
 ## Czy działa
 

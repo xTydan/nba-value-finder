@@ -7,8 +7,8 @@ A pick counts from the moment it first appears, at the price of that moment, wha
 following the list would have got. The closing line value compares it with the last price of the same offer before the start:
 above zero, the market has moved towards the pick.
 
-A pick on a player who did not take the court is given back, as most bookmakers do. Polymarket does not: there "under" wins
-and "over" loses. So the pick keeps what it would have brought there (`dnp`), and the page tells the difference.
+A pick on a player who did not take the court is given back, as most bookmakers do. Polymarket settles both sides at the last
+fair market price, which nobody publishes; it is close to a refund, a little more or less.
 """
 from __future__ import annotations
 
@@ -138,7 +138,7 @@ def grade(j: dict[str, Any], finals: dict[int, dict[str, Any]], boxes: dict[int,
         rows = []
         for pid, stat, line, model, mid, bid, ask, plays, *ref in e.pop("lines", []):
             v = (box.get(pid) or {}).get(stat)
-            rows.append([e["date"], gid, pid, stat, line, model, mid, bid, ask, plays, "" if v is None else int(v), int(v is not None and v > line), *(ref or [None])])
+            rows.append([e["date"], gid, pid, stat, line, model, mid, bid, ask, plays, "" if v is None else int(v), "" if v is None else int(v > line), *(ref or [None])])
         _append(lines_dir / f"{e['date'][:7]}.csv", rows)
         done += 1
     for x in j["picks"]:
@@ -163,8 +163,7 @@ def give_back(j: dict[str, Any]) -> None:
     """Picks on players who did not take the court count as returned, also those graded before this rule."""
     for x in j["picks"]:
         if x["kind"] == "prop" and x["status"] in ("won", "lost") and x.get("actual") is None:
-            x["dnp"] = dict(status=x["status"], profit=x["profit"], profit_units=x["profit_units"])
-            x.update(status="void", profit=0.0, profit_units=0.0, clv=None)
+            x.update(dnp=True, status="void", profit=0.0, profit_units=0.0, clv=None)
 
 
 def _append(path: Path, rows: list[list[Any]]) -> None:
@@ -234,6 +233,8 @@ def summary(j: dict[str, Any], lines_dir: Path, weight: float = 0.45) -> dict[st
     for path in sorted(lines_dir.glob("*.csv")):
         with path.open(encoding="utf-8", newline="") as fh:
             for r in csv.DictReader(fh):
+                if not r["actual"]:                             # he did not play, so the line was not decided
+                    continue
                 p, m, y = float(r["model"]), float(r.get("ref") or r["mid"]), int(r["hit"])
                 n += 1
                 for i, q in enumerate((p, m, blend(p, m, weight))):

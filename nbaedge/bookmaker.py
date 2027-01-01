@@ -196,8 +196,8 @@ def anchor(g: GameForecast, dk: dict[str, Any] | None) -> Callable[[dict[str, An
         kind, line = m["kind"], m.get("line")
         if kind == "prop":
             p, his = g.players.get(m.get("pid") or 0), props.get((m.get("pid") or 0, m["stat"]))
-            # his bets are void when the player stays out; on Polymarket "over" loses then
-            return clean(p.plays * moved(more(p, m["stat"], his[0]), his[1], more(p, m["stat"], line))) if p and his else None
+            # both are about a player who takes the court: without him the bookmaker gives the stake back and Polymarket the last fair price
+            return clean(moved(more(p, m["stat"], his[0]), his[1], more(p, m["stat"], line))) if p and his else None
         if kind == "ml" and "ml" in game:
             return clean(game["ml"][1])
         if kind == "spread" and "spread" in game:
